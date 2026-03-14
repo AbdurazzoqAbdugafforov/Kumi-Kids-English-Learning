@@ -121,7 +121,7 @@ export default function TestsPage() {
         >
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h1 className="text-4xl font-black text-kumi-text flex items-center gap-2">
+              <h1 className="text-3xl sm:text-4xl font-black text-kumi-text flex items-center gap-2">
                 <Rocket className="w-8 h-8 text-kumi-blue" />
                 Tests Zone
               </h1>
@@ -168,7 +168,7 @@ export default function TestsPage() {
           </div>
         </KumiCard>
 
-        <KumiCard bordered variant="blue" className="min-w-[200px]">
+        <KumiCard bordered variant="blue" className="w-full lg:w-auto">
           <p className="text-xs font-extrabold text-kumi-muted uppercase tracking-wide">
             Ready now
           </p>
@@ -218,7 +218,7 @@ export default function TestsPage() {
         </div>
 
         {/* Difficulty pills */}
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           {["", "easy", "medium", "hard"].map((d) => (
             <button
               key={d}

@@ -272,7 +272,7 @@ export default function GamesPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-4xl font-black text-kumi-text flex items-center gap-3">
+          <h1 className="text-3xl sm:text-4xl font-black text-kumi-text flex items-center gap-3">
             <Gamepad2 className="w-9 h-9 text-kumi-green-dark" />
             {isParentsMode ? "Fun Games" : "Fun Games \u{1F3AE}"}
           </h1>
@@ -285,7 +285,7 @@ export default function GamesPage() {
         <KumiCard
           variant="yellow"
           bordered
-          className="flex items-center gap-3 shrink-0"
+          className="flex items-center gap-3 w-full sm:w-auto"
         >
           <Trophy className="w-5 h-5 text-kumi-yellow-dark" />
           <div>
@@ -296,7 +296,7 @@ export default function GamesPage() {
         <KumiCard
           variant="green"
           bordered
-          className="flex items-center gap-3 shrink-0"
+          className="flex items-center gap-3 w-full sm:w-auto"
         >
           <div>
             <p className="text-xl font-black text-kumi-text">

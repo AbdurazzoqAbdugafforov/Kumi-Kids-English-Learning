@@ -6,11 +6,11 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-kumi-bg">
+    <div className="min-h-screen bg-kumi-bg overflow-x-hidden">
       <DashboardNav />
       {/* Main content offset for sidebar */}
       <main className="lg:pl-64 pt-16 lg:pt-0 min-h-screen">
-        <div className="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           {children}
         </div>
       </main>

@@ -435,7 +435,7 @@ export function LuckyMachineGame({
             </p>
           </div>
 
-          <div className="grid gap-2 grid-cols-3">
+          <div className="grid gap-2 grid-cols-1 sm:grid-cols-3">
             <KumiCard variant="blue" bordered className="text-center p-3">
               <p className="text-3xl">1️⃣</p>
               <p className="mt-1 text-xs font-black text-kumi-text">
@@ -487,8 +487,8 @@ export function LuckyMachineGame({
                   <div
                     className="absolute top-2 flex justify-center transition-all duration-300"
                     style={{
-                      left: "50%",
-                      transform: `translateX(calc(-50% + ${(targetIndex - 2) * 72}px))`,
+                      left: `${((targetIndex + 0.5) / SLOT_COUNT) * 100}%`,
+                      transform: "translateX(-50%)",
                     }}
                   >
                     <div className="flex flex-col items-center">
