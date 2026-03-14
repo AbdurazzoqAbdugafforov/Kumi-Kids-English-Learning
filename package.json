@@ -11,6 +11,7 @@
     "reset:users": "tsx src/scripts/reset-users-progress.ts"
   },
   "dependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.6",
     "@types/node": "^20.14.11",
     "@types/react": "^18.3.3",
@@ -34,7 +35,6 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^2.4.6",
     "dotenv": "^17.3.1",
     "eslint": "^8.57.0",
     "eslint-config-next": "14.2.5",
