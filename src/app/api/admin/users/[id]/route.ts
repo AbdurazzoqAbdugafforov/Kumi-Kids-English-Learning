@@ -1,0 +1,71 @@
+import { NextRequest, NextResponse } from "next/server";
+import connectDB from "@/lib/db";
+import User from "@/models/User";
+import { getUserFromRequest } from "@/lib/auth";
+
+// PATCH — change role
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  try {
+    const caller = getUserFromRequest(req);
+    if (!caller || caller.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+    await connectDB();
+    const { role } = (await req.json()) as { role: string };
+    if (role !== "student" && role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Invalid role" },
+        { status: 400 },
+      );
+    }
+    const updated = await User.findByIdAndUpdate(
+      params.id,
+      { role },
+      { new: true, select: "-password" },
+    ).lean();
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
+      );
+    }
+    return NextResponse.json({ success: true, data: { user: updated } });
+  } catch (error) {
+    console.error("[Admin Users PATCH/:id]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+// DELETE — remove user
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  try {
+    const caller = getUserFromRequest(req);
+    if (!caller || caller.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+    await connectDB();
+    await User.findByIdAndDelete(params.id);
+    return NextResponse.json({ success: true, data: { deleted: true } });
+  } catch (error) {
+    console.error("[Admin Users DELETE/:id]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}

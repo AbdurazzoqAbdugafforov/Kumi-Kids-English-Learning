@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Gift, Sparkles, CalendarDays, Trophy } from "lucide-react";
+import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
+import { KumiButton } from "@/components/ui/KumiButton";
+import { KumiBadge } from "@/components/ui/KumiBadge";
+import { useAuth } from "@/components/providers/AuthProvider";
+
+type EventState = {
+  event: {
+    id: string;
+    title: string;
+    rewardXp: number;
+    rewardCoins: number;
+    mission: string;
+    endsAt: string;
+    requirements: {
+      weeklySessions: number;
+      minAverageScore: number;
+    };
+  };
+  claimed: boolean;
+  status: {
+    eligible: boolean;
+    expired: boolean;
+    progress: {
+      sessionsCompleted: number;
+      requiredSessions: number;
+      averageScore: number;
+      requiredAverage: number;
+    };
+  };
+  user: {
+    coins: number;
+    xp: number;
+  };
+};
+
+export default function SeasonalEventPage() {
+  const { refresh } = useAuth();
+  const [data, setData] = useState<EventState | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [claiming, setClaiming] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/seasonal-event");
+      const json = await res.json();
+      if (!res.ok) {
+        setMessage(json.message || "Event not available");
+        setData(null);
+      } else {
+        setData(json.data as EventState);
+      }
+    } catch {
+      setMessage("Could not load event");
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const claimReward = async () => {
+    setClaiming(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/seasonal-event", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) {
+        setMessage(json.message || "Could not claim reward");
+      } else {
+        setData(json.data as EventState);
+        setMessage("Reward claimed! 🎉");
+        await refresh();
+      }
+    } catch {
+      setMessage("Could not claim reward");
+    } finally {
+      setClaiming(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-kumi-blue border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <KumiCard bordered>
+        <p className="font-bold text-kumi-muted">
+          {message ?? "No event found."}
+        </p>
+      </KumiCard>
+    );
+  }
+
+  const endDate = new Date(data.event.endsAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  return (
+    <div className="space-y-6 animate-slide-up">
+      <KumiCard
+        bordered
+        className="bg-gradient-to-r from-kumi-purple/10 to-kumi-yellow/10"
+      >
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <p className="text-sm font-bold text-kumi-muted">Seasonal Event</p>
+            <h1 className="text-3xl font-black text-kumi-text mt-1 inline-flex items-center gap-2">
+              <Sparkles className="w-7 h-7 text-kumi-purple" />
+              {data.event.title}
+            </h1>
+          </div>
+          <KumiBadge
+            variant={
+              data.claimed ? "green" : data.status.eligible ? "blue" : "purple"
+            }
+            label={
+              data.claimed
+                ? "Reward Claimed"
+                : data.status.expired
+                  ? "Event Ended"
+                  : data.status.eligible
+                    ? "Mission Complete"
+                    : "Active Event"
+            }
+          />
+        </div>
+      </KumiCard>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <KumiCard bordered className="lg:col-span-2 space-y-4">
+          <KumiCardTitle className="inline-flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-kumi-yellow-dark" /> Mission
+          </KumiCardTitle>
+          <p className="text-lg font-bold text-kumi-text">
+            {data.event.mission}
+          </p>
+          <p className="text-sm text-kumi-muted inline-flex items-center gap-2">
+            <CalendarDays className="w-4 h-4" /> Ends on {endDate}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/10 px-3 py-2">
+              <p className="text-xs font-bold text-kumi-muted">
+                Tests this week
+              </p>
+              <p className="text-lg font-black text-kumi-text">
+                {data.status.progress.sessionsCompleted}/
+                {data.status.progress.requiredSessions}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-kumi-green/30 bg-kumi-green/10 px-3 py-2">
+              <p className="text-xs font-bold text-kumi-muted">Average score</p>
+              <p className="text-lg font-black text-kumi-text">
+                {data.status.progress.averageScore}% /{" "}
+                {data.status.progress.requiredAverage}%
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            <KumiBadge label={`+${data.event.rewardXp} XP`} variant="blue" />
+            <KumiBadge
+              label={`+${data.event.rewardCoins} Coins`}
+              variant="yellow"
+            />
+          </div>
+
+          <KumiButton
+            variant={
+              data.claimed
+                ? "outline"
+                : data.status.eligible
+                  ? "primary"
+                  : "secondary"
+            }
+            disabled={
+              data.claimed ||
+              claiming ||
+              !data.status.eligible ||
+              data.status.expired
+            }
+            loading={claiming}
+            icon={<Gift className="w-4 h-4" />}
+            onClick={claimReward}
+          >
+            {data.claimed
+              ? "Already Claimed"
+              : data.status.expired
+                ? "Event Ended"
+                : data.status.eligible
+                  ? "Claim Event Reward"
+                  : "Complete Mission First"}
+          </KumiButton>
+
+          {message && (
+            <p className="text-sm font-bold text-kumi-muted">{message}</p>
+          )}
+        </KumiCard>
+
+        <KumiCard bordered className="space-y-2">
+          <KumiCardTitle>Your Balance</KumiCardTitle>
+          <p className="text-sm font-bold text-kumi-muted">Coins</p>
+          <p className="text-3xl font-black text-kumi-text">
+            {data.user.coins}
+          </p>
+          <p className="text-sm font-bold text-kumi-muted pt-2">XP</p>
+          <p className="text-3xl font-black text-kumi-text">{data.user.xp}</p>
+        </KumiCard>
+      </div>
+    </div>
+  );
+}

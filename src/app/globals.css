@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Global resets & base ─────────────────────────────────────────────────── */
+:root {
+  --font-display: "Nunito", "Comic Sans MS", cursive;
+  --font-body: "Nunito", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fffbf0;
+  color: #1a1a2e;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.kids-mode {
+  background-color: #fffbf0;
+}
+
+body.kids-mode .kumi-gradient-text {
+  background: linear-gradient(135deg, #e5c235, #00c853);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+body.parents-mode {
+  background-color: #fffdf7;
+}
+
+body.parents-mode .kumi-gradient-text {
+  background: linear-gradient(135deg, #e5c235, #0288d1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Scrollbar (kids-friendly) ────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ffd93d;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e5c235;
+}
+
+/* ── Focus ring ───────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 3px solid #ffd93d;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ── Selection ────────────────────────────────────────────────────────────── */
+::selection {
+  background: #ffd93d40;
+}
+
+/* ── Utilities ────────────────────────────────────────────────────────────── */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .kumi-gradient {
+    background: linear-gradient(135deg, #ffd93d 0%, #4fc3f7 50%, #69f0ae 100%);
+  }
+
+  .kumi-gradient-text {
+    background: linear-gradient(135deg, #e5c235, #0288d1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .quiz-card-enter {
+    animation: fade-in-up 260ms ease-out;
+  }
+
+  .quiz-option-selected {
+    animation: option-glow 280ms ease-out;
+  }
+
+  .quiz-option-idle {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .quiz-option-idle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.07);
+  }
+}
+
+@keyframes option-glow {
+  0% {
+    box-shadow: 0 0 0 rgba(2, 136, 209, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(2, 136, 209, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(2, 136, 209, 0);
+  }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

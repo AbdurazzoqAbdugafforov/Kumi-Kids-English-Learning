@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from "next/server";
+import connectDB from "@/lib/db";
+import { Lesson } from "@/models/Lesson";
+import { getUserFromRequest } from "@/lib/auth";
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  try {
+    const user = getUserFromRequest(req);
+    if (!user || user.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+    await connectDB();
+    const lesson = await Lesson.findById(params.id).lean();
+    if (!lesson)
+      return NextResponse.json(
+        { success: false, message: "Not found" },
+        { status: 404 },
+      );
+    return NextResponse.json({ success: true, data: { lesson } });
+  } catch (error) {
+    console.error("[Admin Lessons GET/:id]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  try {
+    const user = getUserFromRequest(req);
+    if (!user || user.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+    await connectDB();
+    const body = await req.json();
+    const lesson = await Lesson.findByIdAndUpdate(params.id, body, {
+      new: true,
+    }).lean();
+    if (!lesson)
+      return NextResponse.json(
+        { success: false, message: "Not found" },
+        { status: 404 },
+      );
+    return NextResponse.json({ success: true, data: { lesson } });
+  } catch (error) {
+    console.error("[Admin Lessons PUT/:id]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  try {
+    const user = getUserFromRequest(req);
+    if (!user || user.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+    await connectDB();
+    await Lesson.findByIdAndDelete(params.id);
+    return NextResponse.json({ success: true, data: { deleted: true } });
+  } catch (error) {
+    console.error("[Admin Lessons DELETE/:id]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}

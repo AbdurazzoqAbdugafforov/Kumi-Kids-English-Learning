@@ -1,0 +1,203 @@
+import { NextRequest, NextResponse } from "next/server";
+import connectDB from "@/lib/db";
+import User from "@/models/User";
+import Progress from "@/models/Progress";
+import SeasonalEvent from "@/models/SeasonalEvent";
+import { getUserFromRequest } from "@/lib/auth";
+import { SEASONAL_EVENT } from "@/lib/gamification";
+
+type EventShape = {
+  eventId: string;
+  title: string;
+  mission: string;
+  rewardXp: number;
+  rewardCoins: number;
+  endsAt: Date | string;
+  requirements: { weeklySessions: number; minAverageScore: number };
+};
+
+async function getActiveEvent(): Promise<EventShape> {
+  const dbEvent = await SeasonalEvent.findOne({ isActive: true })
+    .sort({ createdAt: -1 })
+    .lean();
+  if (dbEvent) return dbEvent as unknown as EventShape;
+  return {
+    eventId: SEASONAL_EVENT.id,
+    title: SEASONAL_EVENT.title,
+    mission: SEASONAL_EVENT.mission,
+    rewardXp: SEASONAL_EVENT.rewardXp,
+    rewardCoins: SEASONAL_EVENT.rewardCoins,
+    endsAt: SEASONAL_EVENT.endsAt,
+    requirements: {
+      weeklySessions: SEASONAL_EVENT.requirements.weeklySessions,
+      minAverageScore: SEASONAL_EVENT.requirements.minAverageScore,
+    },
+  };
+}
+
+function getWeekStart(now: Date) {
+  const weekStart = new Date(now);
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - 6);
+  return weekStart;
+}
+
+async function getEventStatus(userId: string, event: EventShape) {
+  const now = new Date();
+  const expired = now > new Date(event.endsAt);
+  const weekStart = getWeekStart(now);
+
+  const rows = await Progress.find({
+    userId,
+    date: { $gte: weekStart, $lte: now },
+  })
+    .select("score")
+    .lean();
+
+  const sessionsCompleted = rows.length;
+  const averageScore = sessionsCompleted
+    ? Math.round(
+        rows.reduce((sum, row) => sum + (row.score ?? 0), 0) /
+          sessionsCompleted,
+      )
+    : 0;
+
+  const requiredSessions = event.requirements.weeklySessions;
+  const requiredAverage = event.requirements.minAverageScore;
+
+  const eligible =
+    !expired &&
+    sessionsCompleted >= requiredSessions &&
+    averageScore >= requiredAverage;
+
+  return {
+    expired,
+    eligible,
+    progress: {
+      sessionsCompleted,
+      requiredSessions,
+      averageScore,
+      requiredAverage,
+    },
+  };
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const authUser = getUserFromRequest(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
+    await connectDB();
+
+    const user = await User.findById(authUser.userId)
+      .select("coins xp seasonalClaims")
+      .lean();
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
+      );
+    }
+
+    const event = await getActiveEvent();
+    const claims = user.seasonalClaims ?? [];
+    const claimed = claims.includes(event.eventId);
+    const status = await getEventStatus(authUser.userId, event);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        event,
+        claimed,
+        status,
+        user: {
+          coins: user.coins ?? 0,
+          xp: user.xp ?? 0,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("[SeasonalEvent GET]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const authUser = getUserFromRequest(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
+    await connectDB();
+
+    const user = await User.findById(authUser.userId);
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
+      );
+    }
+
+    const event = await getActiveEvent();
+    const claims = user.seasonalClaims ?? [];
+    if (claims.includes(event.eventId)) {
+      return NextResponse.json(
+        { success: false, message: "Reward already claimed" },
+        { status: 409 },
+      );
+    }
+
+    const status = await getEventStatus(authUser.userId, event);
+    if (status.expired) {
+      return NextResponse.json(
+        { success: false, message: "This event has ended" },
+        { status: 400 },
+      );
+    }
+
+    if (!status.eligible) {
+      return NextResponse.json(
+        { success: false, message: "Mission is not completed yet" },
+        { status: 400 },
+      );
+    }
+
+    user.seasonalClaims = [...claims, event.eventId];
+    user.coins = (user.coins ?? 0) + event.rewardCoins;
+    user.xp = (user.xp ?? 0) + event.rewardXp;
+
+    await user.save();
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        event,
+        claimed: true,
+        status: { ...status, eligible: true, expired: false },
+        user: {
+          coins: user.coins,
+          xp: user.xp,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("[SeasonalEvent POST]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}

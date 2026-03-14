@@ -1,0 +1,86 @@
+import { NextRequest, NextResponse } from "next/server";
+import connectDB from "@/lib/db";
+import User from "@/models/User";
+import { getUserFromRequest } from "@/lib/auth";
+
+const ALLOWED_SOURCES = new Set(["lucky-machine-spin"]);
+
+export async function POST(req: NextRequest) {
+  try {
+    const authUser = getUserFromRequest(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
+    const body = (await req.json()) as {
+      coins?: number;
+      source?: string;
+    };
+
+    const source = String(body.source ?? "").trim();
+    const coins = Number(body.coins ?? 0);
+
+    if (!ALLOWED_SOURCES.has(source)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid spend source" },
+        { status: 400 },
+      );
+    }
+
+    if (!Number.isFinite(coins)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid spend amount" },
+        { status: 400 },
+      );
+    }
+
+    const spendCoins = Math.max(0, Math.min(100, Math.floor(coins)));
+    if (spendCoins <= 0) {
+      return NextResponse.json(
+        { success: false, message: "Spend amount must be positive" },
+        { status: 400 },
+      );
+    }
+
+    await connectDB();
+
+    const user = await User.findById(authUser.userId);
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
+      );
+    }
+
+    if (user.coins < spendCoins) {
+      return NextResponse.json(
+        { success: false, message: "Not enough coins" },
+        { status: 400 },
+      );
+    }
+
+    user.coins -= spendCoins;
+    await user.save();
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          source,
+          coinsSpent: spendCoins,
+          newCoins: user.coins,
+        },
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("[Progress Game Spend]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
