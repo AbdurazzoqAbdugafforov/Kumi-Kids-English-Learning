@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Metadata } from "next";
 import {
   Star,
   BookOpen,
@@ -15,10 +16,41 @@ import {
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiBadge } from "@/components/ui/KumiBadge";
+import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  ...buildPageMetadata({
+    title: "Learn English Through Play",
+    pathname: "/",
+    description:
+      "Help children build English skills with short lessons, mini tests, and game-based learning in KUMI KIDS.",
+    keywords: [
+      "english for kids",
+      "learn english online",
+      "kids vocabulary games",
+      "children language learning",
+      "esl games for kids",
+    ],
+  }),
+};
 
 export default function HomePage() {
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "KUMI KIDS",
+    url: getSiteUrl().toString(),
+    inLanguage: "en",
+    description:
+      "Gamified English learning platform for children with lessons, tests, and educational mini-games.",
+  };
+
   return (
     <div className="min-h-screen bg-kumi-bg text-kumi-text relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-kumi-blue/15 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-kumi-yellow/20 blur-3xl" />
 

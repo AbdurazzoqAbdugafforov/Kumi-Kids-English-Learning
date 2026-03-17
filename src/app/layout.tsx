@@ -3,6 +3,7 @@ import { Nunito } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { DisplayModeProvider } from "@/components/providers/DisplayModeProvider";
+import { buildPageMetadata, getSiteUrl, seoDefaults } from "@/lib/seo";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -12,13 +13,40 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getSiteUrl(),
   title: {
-    default: "KUMI KIDS — English Learning",
+    default: seoDefaults.defaultTitle,
     template: "%s | KUMI KIDS",
   },
-  description:
-    "KUMI KIDS is a gamified English learning platform for kids. Earn XP, beat challenges, and grow every day!",
-  keywords: ["english learning", "kids", "education", "language", "games"],
+  ...buildPageMetadata({
+    description: seoDefaults.defaultDescription,
+    pathname: "/",
+    keywords: [
+      "english learning for kids",
+      "kids english app",
+      "gamified education",
+      "vocabulary games",
+      "kids quiz platform",
+      "esl for children",
+    ],
+  }),
+  applicationName: seoDefaults.siteName,
+  appleWebApp: {
+    capable: true,
+    title: seoDefaults.siteName,
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+    address: false,
+    email: false,
+  },
+  icons: {
+    icon: [{ url: "/kumi-kids-logo.svg", type: "image/svg+xml" }],
+    shortcut: ["/kumi-kids-logo.svg"],
+    apple: [{ url: "/kumi-kids-logo.svg" }],
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
@@ -32,9 +60,23 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: seoDefaults.siteName,
+    url: getSiteUrl().toString(),
+    logo: `${getSiteUrl().toString()}kumi-kids-logo.svg`,
+  };
+
   return (
     <html lang="en" className={nunito.variable}>
       <body className={`${nunito.className} min-h-screen bg-kumi-bg`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
+        />
         <AuthProvider>
           <DisplayModeProvider>{children}</DisplayModeProvider>
         </AuthProvider>

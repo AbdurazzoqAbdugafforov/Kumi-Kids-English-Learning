@@ -31,6 +31,12 @@ cp .env.local.example .env.local
 # Edit .env.local with your MongoDB URI and JWT secret
 ```
 
+For production SEO (canonical URLs, sitemap host, Open Graph URLs), set:
+
+```bash
+NEXT_PUBLIC_APP_URL=https://your-domain.com
+```
+
 ### 3. Seed the database (optional)
 
 ```bash

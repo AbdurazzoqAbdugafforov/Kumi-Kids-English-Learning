@@ -31,30 +31,51 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     const loadLeaders = async () => {
       try {
-        const response = await fetch("/api/users/leaderboard");
+        const response = await fetch("/api/users/leaderboard", {
+          cache: "no-store",
+        });
         if (!response.ok) {
-          setLeaders([]);
+          if (active) {
+            setLeaders([]);
+          }
           return;
         }
 
         const contentType = response.headers.get("content-type") ?? "";
         if (!contentType.includes("application/json")) {
-          setLeaders([]);
+          if (active) {
+            setLeaders([]);
+          }
           return;
         }
 
         const json = await response.json();
-        setLeaders(json.data?.leaders ?? []);
+        if (active) {
+          setLeaders(json.data?.leaders ?? []);
+        }
       } catch {
-        setLeaders([]);
+        if (active) {
+          setLeaders([]);
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
     loadLeaders();
+
+    const intervalId = window.setInterval(loadLeaders, 5000);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   return (

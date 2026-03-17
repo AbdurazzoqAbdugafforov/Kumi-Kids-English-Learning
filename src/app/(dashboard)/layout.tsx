@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Dashboard",
+    template: "%s | KUMI KIDS",
+  },
+  ...buildPageMetadata({
+    title: "Student Dashboard",
+    pathname: "/dashboard",
+    noIndex: true,
+    description:
+      "Private learning dashboard for KUMI KIDS students and administrators.",
+  }),
+};
 
 export default function DashboardLayout({
   children,

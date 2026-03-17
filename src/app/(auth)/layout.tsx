@@ -1,3 +1,19 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Account",
+    template: "%s | KUMI KIDS",
+  },
+  ...buildPageMetadata({
+    title: "Account",
+    pathname: "/login",
+    noIndex: true,
+    description: "Secure account access for KUMI KIDS learners and parents.",
+  }),
+};
+
 export default function AuthLayout({
   children,
 }: {

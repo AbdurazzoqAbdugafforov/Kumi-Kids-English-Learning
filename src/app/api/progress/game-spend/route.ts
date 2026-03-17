@@ -3,7 +3,7 @@ import connectDB from "@/lib/db";
 import User from "@/models/User";
 import { getUserFromRequest } from "@/lib/auth";
 
-const ALLOWED_SOURCES = new Set(["lucky-machine-spin"]);
+const ALLOWED_SOURCES = new Set(["lucky-machine-spin", "house-builder-build"]);
 
 export async function POST(req: NextRequest) {
   try {

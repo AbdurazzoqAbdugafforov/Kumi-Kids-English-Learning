@@ -12,6 +12,9 @@ import { SpellingScrambleGame } from "@/components/games/SpellingScramble";
 import { MissingWordGame } from "@/components/games/MissingWord";
 import { CategoryPickerGame } from "@/components/games/CategoryPicker";
 import { LuckyMachineGame } from "@/components/games/LuckyMachine";
+import { HouseBuilderGame } from "@/components/games/HouseBuilder";
+import { FlashCardSprintGame } from "@/components/games/FlashCardSprint";
+import { RhymeMatchGame } from "@/components/games/RhymeMatch";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useDisplayMode } from "@/components/providers/DisplayModeProvider";
 
@@ -22,8 +25,10 @@ type GameId =
   | "spelling"
   | "missing-word"
   | "category-pick"
-  | "lucky-machine";
-
+  | "lucky-machine"
+  | "house-builder"
+  | "flash-sprint"
+  | "rhyme-match";
 interface GameMeta {
   id: GameId;
   emoji: string;
@@ -74,6 +79,42 @@ const GAMES: GameMeta[] = [
     borderClass: "border-kumi-yellow/50",
     accentClass: "text-kumi-yellow-dark",
     badgeVariant: "yellow",
+  },
+  {
+    id: "house-builder",
+    emoji: "🏡",
+    title: "House Builder 3D",
+    description: "Coin sarflab 3D uy qismlarini bosqichma-bosqich quring.",
+    what: "Rejalash, qurish va coin boshqaruvi",
+    difficulty: 2,
+    bgClass: "bg-kumi-blue/10",
+    borderClass: "border-kumi-blue/30",
+    accentClass: "text-kumi-blue-dark",
+    badgeVariant: "blue",
+  },
+  {
+    id: "flash-sprint",
+    emoji: "⚡",
+    title: "Flash Card Sprint",
+    description: "Artiklni to‘g‘ri tanlab so‘zni yutib oling.",
+    what: "Tezkor artikl va so‘z birikmalari",
+    difficulty: 1,
+    bgClass: "bg-kumi-yellow/10",
+    borderClass: "border-kumi-yellow/40",
+    accentClass: "text-kumi-yellow-dark",
+    badgeVariant: "yellow",
+  },
+  {
+    id: "rhyme-match",
+    emoji: "🎵",
+    title: "Rhyme Match",
+    description: "Ohangdosh so‘zni toping va boshing.",
+    what: "Talaffuz va ohang",
+    difficulty: 1,
+    bgClass: "bg-kumi-blue/10",
+    borderClass: "border-kumi-blue/30",
+    accentClass: "text-kumi-blue-dark",
+    badgeVariant: "blue",
   },
   {
     id: "spelling",
@@ -141,7 +182,7 @@ interface GameRewardPayload {
 
 interface GameSpendPayload {
   coins: number;
-  source: "lucky-machine-spin";
+  source: "lucky-machine-spin" | "house-builder-build";
 }
 
 function loadPlays(): Record<string, number> {
@@ -350,6 +391,8 @@ export default function GamesPage() {
             {active === "animal-guess" && <AnimalGuessGame key={gameKey} />}
             {active === "count100" && <CountToHundredGame key={gameKey} />}
             {active === "spelling" && <SpellingScrambleGame key={gameKey} />}
+            {active === "flash-sprint" && <FlashCardSprintGame key={gameKey} />}
+            {active === "rhyme-match" && <RhymeMatchGame key={gameKey} />}
             {active === "missing-word" && (
               <MissingWordGame key={gameKey} onReward={grantReward} />
             )}
@@ -360,6 +403,13 @@ export default function GamesPage() {
               <LuckyMachineGame
                 key={gameKey}
                 onReward={grantReward}
+                availableCoins={wallet.coins}
+                onSpendCoins={spendCoins}
+              />
+            )}
+            {active === "house-builder" && (
+              <HouseBuilderGame
+                key={gameKey}
                 availableCoins={wallet.coins}
                 onSpendCoins={spendCoins}
               />
