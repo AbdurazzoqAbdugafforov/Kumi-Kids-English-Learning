@@ -183,6 +183,19 @@ export default function LessonDetailPage({
       }
     }
 
+    // Backfill missing completion timestamps so the 07:00 unlock window does not shift on every refresh
+    const missingCompletedAt = Object.keys(scores).filter(
+      (lessonId) =>
+        scores[lessonId] >= 67 && completionTimes[lessonId] === undefined,
+    );
+    if (missingCompletedAt.length > 0) {
+      const now = Date.now();
+      missingCompletedAt.forEach((lessonId) => {
+        completionTimes[lessonId] = now;
+        window.localStorage.setItem(`${timePrefix}${lessonId}`, String(now));
+      });
+    }
+
     let unlocked = 1;
     for (let day = 1; day <= 30; day++) {
       const dayLesson = LESSONS.find((l) => l.day === day);

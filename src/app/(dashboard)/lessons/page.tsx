@@ -100,7 +100,21 @@ export default function LessonsPage() {
         if (!isNaN(num)) times[k.replace(timePrefix, "")] = num;
       }
     }
-    setCompletionTimes(times);
+    // Backfill missing completion timestamps so the 07:00 unlock timer stops moving every refresh
+    const missingCompletedAt = Object.keys(scores).filter(
+      (lessonId) => scores[lessonId] >= 67 && times[lessonId] === undefined,
+    );
+    if (missingCompletedAt.length > 0) {
+      const now = Date.now();
+      const updatedTimes = { ...times };
+      missingCompletedAt.forEach((lessonId) => {
+        updatedTimes[lessonId] = now;
+        window.localStorage.setItem(`${timePrefix}${lessonId}`, String(now));
+      });
+      setCompletionTimes(updatedTimes);
+    } else {
+      setCompletionTimes(times);
+    }
     const key = `kumi-lessons-started-${userScope}-${todayKey()}`;
     try {
       const raw = window.localStorage.getItem(key);
