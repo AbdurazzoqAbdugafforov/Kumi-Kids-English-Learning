@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 export const revalidate = 60 * 60 * 24;
 
 const PUBLIC_PATHS: string[] = ["/", "/login", "/register"];
-const BASE_URL = "https://www.kumi-kids.uz";
+const BASE_URL = "https://kumi-kids.uz";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
