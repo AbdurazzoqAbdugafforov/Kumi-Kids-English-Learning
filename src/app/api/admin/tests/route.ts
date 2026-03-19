@@ -44,17 +44,50 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const parsed = createTestSchema.safeParse(body);
-    if (!parsed.success) {
+
+    // Allow bulk JSON uploads: accept array or { tests: [...] }
+    const bulkPayload = Array.isArray(body?.tests)
+      ? body.tests
+      : Array.isArray(body)
+        ? body
+        : null;
+
+    if (bulkPayload) {
+      const parsedBulk = createTestSchema.array().safeParse(bulkPayload);
+      if (!parsedBulk.success) {
+        return NextResponse.json(
+          { success: false, message: parsedBulk.error.errors[0].message },
+          { status: 400 },
+        );
+      }
+
+      await connectDB();
+
+      const tests = await Test.insertMany(
+        parsedBulk.data.map((t) => ({ ...t, createdBy: user.userId })),
+      );
+
       return NextResponse.json(
-        { success: false, message: parsed.error.errors[0].message },
+        { success: true, data: { tests } },
+        { status: 201 },
+      );
+    }
+
+    const singlePayload = body?.tests ?? body;
+    const parsedSingle = createTestSchema.safeParse(singlePayload);
+    if (!parsedSingle.success) {
+      return NextResponse.json(
+        { success: false, message: parsedSingle.error.errors[0].message },
         { status: 400 },
       );
     }
 
     await connectDB();
 
-    const test = await Test.create({ ...parsed.data, createdBy: user.userId });
+    const test = await Test.create({
+      ...parsedSingle.data,
+      createdBy: user.userId,
+    });
 
     return NextResponse.json(
       { success: true, data: { test } },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, ChangeEvent } from "react";
 import {
   ShieldCheck,
   Plus,
@@ -133,6 +133,10 @@ export default function AdminPage() {
   const [testView, setTestView] = useState<TestView>("list");
   const [editingTest, setEditingTest] = useState<TestSummary | null>(null);
   const [deletingTest, setDeletingTest] = useState<string | null>(null);
+  const [importingTests, setImportingTests] = useState(false);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // ── Lessons state ──────────────────────────────────────────────────
   const [lessons, setLessons] = useState<LessonSummary[]>([]);
@@ -189,6 +193,56 @@ export default function AdminPage() {
     } finally {
       setTestsLoading(false);
     }
+  };
+
+  const handleImportTests = async (file: File) => {
+    setImportError(null);
+    setImportMessage(null);
+    setImportingTests(true);
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+
+      const testsPayload = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.tests)
+          ? parsed.tests
+          : [parsed];
+
+      if (testsPayload.length === 0) {
+        throw new Error("JSON bo'sh yoki noto'g'ri format");
+      }
+
+      const res = await fetch("/api/admin/tests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tests: testsPayload }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message ?? "JSON importda xatolik");
+      }
+
+      setImportMessage(`Import qilindi: ${testsPayload.length} ta test`);
+      await loadTests();
+    } catch (err: unknown) {
+      setImportError(
+        err instanceof Error ? err.message : "JSON importda xatolik",
+      );
+    } finally {
+      setImportingTests(false);
+    }
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleImportTests(file);
+    }
+    // Allow selecting the same file again later
+    e.target.value = "";
   };
 
   const loadLessons = async () => {
@@ -589,6 +643,91 @@ export default function AdminPage() {
       {/* ── TESTS TAB ───────────────────────────────────────────────────── */}
       {activeTab === "tests" && (
         <>
+          <KumiCard padding="md" className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <p className="text-lg font-black text-kumi-text flex items-center gap-2">
+                  <Save className="w-4 h-4" />
+                  JSON import
+                </p>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  JSON fayl orqali bitta yoki bir nechta testni yuklang.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="file"
+                  accept="application/json"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <KumiButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  icon={<Save className="w-4 h-4" />}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importingTests}
+                >
+                  {importingTests ? "Yuklanmoqda..." : "JSON yuklash"}
+                </KumiButton>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+              <div className="bg-black/5 rounded-xl p-3 font-mono text-xs text-kumi-text">
+                <p className="font-black mb-1 text-sm">Namuna</p>
+                <pre className="whitespace-pre-wrap leading-snug">
+                  {`{
+  "tests": [
+    {
+      "title": "Sample vocab test",
+      "description": "Animals",
+      "difficulty": "easy",
+      "category": "Vocabulary",
+      "timeLimit": 300,
+      "isPublished": true,
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "question": "Dog so'zi qanday?",
+          "options": ["It", "Mushuk", "Qush"],
+          "answer": "It",
+          "points": 10
+        }
+      ]
+    }
+  ]
+}`}
+                </pre>
+              </div>
+              <div className="space-y-2 text-sm font-semibold">
+                <p className="text-kumi-text">Format qoidalari:</p>
+                <ul className="list-disc list-inside space-y-1 text-kumi-muted">
+                  <li>JSON faylda bir test yoki tests massivini yuboring.</li>
+                  <li>
+                    Har bir savolda kamida 2 ta variant va to'g'ri javob
+                    bo'lishi kerak.
+                  </li>
+                  <li>
+                    Rasmli savol uchun <code>type: "picture_matching"</code> va{" "}
+                    <code>imageUrl</code> kiriting.
+                  </li>
+                </ul>
+                {importMessage && (
+                  <p className="text-kumi-green-dark text-sm font-black">
+                    {importMessage}
+                  </p>
+                )}
+                {importError && (
+                  <p className="text-kumi-coral text-sm font-black">
+                    {importError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </KumiCard>
+
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <KumiCard variant="blue" bordered className="text-center">

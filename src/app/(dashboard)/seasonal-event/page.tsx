@@ -111,6 +111,40 @@ export default function SeasonalEventPage() {
     year: "numeric",
   });
 
+  const sessionsPct = Math.min(
+    100,
+    Math.round(
+      (data.status.progress.sessionsCompleted /
+        data.status.progress.requiredSessions) *
+        100,
+    ),
+  );
+  const averagePct = Math.min(
+    100,
+    Math.round(
+      (data.status.progress.averageScore /
+        data.status.progress.requiredAverage) *
+        100,
+    ),
+  );
+
+  // Use API-provided display value if available
+  const sessionsDisplay =
+    data.status.progress.sessionsDisplay ??
+    Math.min(
+      data.status.progress.sessionsCompleted,
+      data.status.progress.requiredSessions,
+    );
+
+  // Mission complete logic (fix: define before render)
+  const missionComplete =
+    data.status.missionComplete ??
+    (!data.status.expired &&
+      data.status.progress.sessionsCompleted >=
+        data.status.progress.requiredSessions &&
+      data.status.progress.averageScore >=
+        data.status.progress.requiredAverage);
+
   return (
     <div className="space-y-6 animate-slide-up">
       <KumiCard
@@ -127,14 +161,14 @@ export default function SeasonalEventPage() {
           </div>
           <KumiBadge
             variant={
-              data.claimed ? "green" : data.status.eligible ? "blue" : "purple"
+              data.claimed ? "green" : missionComplete ? "blue" : "purple"
             }
             label={
               data.claimed
                 ? "Reward Claimed"
                 : data.status.expired
                   ? "Event Ended"
-                  : data.status.eligible
+                  : missionComplete
                     ? "Mission Complete"
                     : "Active Event"
             }
@@ -147,29 +181,49 @@ export default function SeasonalEventPage() {
           <KumiCardTitle className="inline-flex items-center gap-2">
             <Trophy className="w-5 h-5 text-kumi-yellow-dark" /> Mission
           </KumiCardTitle>
-          <p className="text-lg font-bold text-kumi-text">
+          <p className="text-lg font-bold text-kumi-text whitespace-pre-line">
             {data.event.mission}
           </p>
           <p className="text-sm text-kumi-muted inline-flex items-center gap-2">
             <CalendarDays className="w-4 h-4" /> Ends on {endDate}
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/10 px-3 py-2">
-              <p className="text-xs font-bold text-kumi-muted">
-                Tests this week
-              </p>
-              <p className="text-lg font-black text-kumi-text">
-                {data.status.progress.sessionsCompleted}/
-                {data.status.progress.requiredSessions}
-              </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/10 px-3 py-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-kumi-muted">
+                <span>Tests this week</span>
+                <span className="text-kumi-text">
+                  {sessionsDisplay}/{data.status.progress.requiredSessions}
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-white/60 overflow-hidden">
+                <div
+                  className="h-full bg-kumi-blue rounded-full transition-all"
+                  style={{ width: `${sessionsPct}%` }}
+                />
+              </div>
+              {data.status.progress.sessionsCompleted >
+                data.status.progress.requiredSessions && (
+                <p className="text-[11px] font-semibold text-kumi-muted">
+                  Completed {data.status.progress.sessionsCompleted} total this
+                  week
+                </p>
+              )}
             </div>
-            <div className="rounded-2xl border border-kumi-green/30 bg-kumi-green/10 px-3 py-2">
-              <p className="text-xs font-bold text-kumi-muted">Average score</p>
-              <p className="text-lg font-black text-kumi-text">
-                {data.status.progress.averageScore}% /{" "}
-                {data.status.progress.requiredAverage}%
-              </p>
+            <div className="rounded-2xl border border-kumi-green/30 bg-kumi-green/10 px-3 py-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-kumi-muted">
+                <span>Average score</span>
+                <span className="text-kumi-text">
+                  {data.status.progress.averageScore}% /{" "}
+                  {data.status.progress.requiredAverage}%
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-white/60 overflow-hidden">
+                <div
+                  className="h-full bg-kumi-green rounded-full transition-all"
+                  style={{ width: `${averagePct}%` }}
+                />
+              </div>
             </div>
           </div>
 
@@ -185,14 +239,14 @@ export default function SeasonalEventPage() {
             variant={
               data.claimed
                 ? "outline"
-                : data.status.eligible
+                : missionComplete
                   ? "primary"
                   : "secondary"
             }
             disabled={
               data.claimed ||
               claiming ||
-              !data.status.eligible ||
+              !missionComplete ||
               data.status.expired
             }
             loading={claiming}
@@ -203,7 +257,7 @@ export default function SeasonalEventPage() {
               ? "Already Claimed"
               : data.status.expired
                 ? "Event Ended"
-                : data.status.eligible
+                : missionComplete
                   ? "Claim Event Reward"
                   : "Complete Mission First"}
           </KumiButton>

@@ -54,7 +54,12 @@ async function getEventStatus(userId: string, event: EventShape) {
     .select("score")
     .lean();
 
+  // Clamp sessionsCompleted for display logic
   const sessionsCompleted = rows.length;
+  const sessionsDisplay = Math.min(
+    sessionsCompleted,
+    event.requirements.weeklySessions,
+  );
   const averageScore = sessionsCompleted
     ? Math.round(
         rows.reduce((sum, row) => sum + (row.score ?? 0), 0) /
@@ -65,16 +70,32 @@ async function getEventStatus(userId: string, event: EventShape) {
   const requiredSessions = event.requirements.weeklySessions;
   const requiredAverage = event.requirements.minAverageScore;
 
-  const eligible =
+  // Mission is only complete if enough tests AND average is high enough
+  const missionComplete =
     !expired &&
     sessionsCompleted >= requiredSessions &&
     averageScore >= requiredAverage;
+
+  // Show status for UI: missionComplete, eligible, expired
+  return {
+    expired,
+    eligible: missionComplete,
+    missionComplete,
+    progress: {
+      sessionsCompleted,
+      sessionsDisplay,
+      requiredSessions,
+      averageScore,
+      requiredAverage,
+    },
+  };
 
   return {
     expired,
     eligible,
     progress: {
       sessionsCompleted,
+      sessionsDisplay,
       requiredSessions,
       averageScore,
       requiredAverage,
