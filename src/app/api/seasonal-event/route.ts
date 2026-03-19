@@ -79,20 +79,11 @@ async function getEventStatus(userId: string, event: EventShape) {
   // Show status for UI: missionComplete, eligible, expired
   return {
     expired,
-    eligible: missionComplete,
+    eligible:
+      !expired &&
+      sessionsCompleted >= requiredSessions &&
+      averageScore >= requiredAverage,
     missionComplete,
-    progress: {
-      sessionsCompleted,
-      sessionsDisplay,
-      requiredSessions,
-      averageScore,
-      requiredAverage,
-    },
-  };
-
-  return {
-    expired,
-    eligible,
     progress: {
       sessionsCompleted,
       sessionsDisplay,

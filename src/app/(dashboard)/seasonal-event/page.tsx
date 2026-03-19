@@ -24,11 +24,13 @@ type EventState = {
   status: {
     eligible: boolean;
     expired: boolean;
+    missionComplete?: boolean;
     progress: {
       sessionsCompleted: number;
       requiredSessions: number;
       averageScore: number;
       requiredAverage: number;
+      sessionsDisplay?: number;
     };
   };
   user: {
