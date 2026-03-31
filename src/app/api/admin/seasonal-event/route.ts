@@ -5,28 +5,51 @@ import SeasonalEvent from "@/models/SeasonalEvent";
 import { getUserFromRequest } from "@/lib/auth";
 import { SEASONAL_EVENT } from "@/lib/gamification";
 
-async function getOrSeedEvent() {
+function parseDateLocal(input: string) {
+  const [datePart, timePart] = input.split("T");
+  const [year, month, day] = datePart.split("-").map(Number);
+  const [hour = 0, minute = 0] = (timePart ?? "").split(":").map(Number);
+  return new Date(year, month - 1, day, hour, minute, 0, 0);
+}
+
+function atSevenAM(input: string | Date) {
+  const base =
+    input instanceof Date ? new Date(input) : parseDateLocal(String(input));
+  base.setHours(7, 0, 0, 0);
+  return base;
+}
+
+async function getActiveEvent() {
   const existingEvent = await SeasonalEvent.findOne({ isActive: true })
     .sort({ createdAt: -1 })
     .lean();
 
   if (existingEvent) return existingEvent;
 
-  const createdEvent = await SeasonalEvent.create({
-    eventId: SEASONAL_EVENT.id,
-    title: SEASONAL_EVENT.title,
-    mission: SEASONAL_EVENT.mission,
-    rewardXp: SEASONAL_EVENT.rewardXp,
-    rewardCoins: SEASONAL_EVENT.rewardCoins,
-    endsAt: new Date(SEASONAL_EVENT.endsAt),
-    requirements: {
-      weeklySessions: SEASONAL_EVENT.requirements.weeklySessions,
-      minAverageScore: SEASONAL_EVENT.requirements.minAverageScore,
-    },
-    isActive: true,
-  });
+  const anyEvent = await SeasonalEvent.findOne({})
+    .select("_id")
+    .lean();
 
-  return createdEvent.toObject();
+  if (!anyEvent) {
+    const createdEvent = await SeasonalEvent.create({
+      eventId: SEASONAL_EVENT.id,
+      title: SEASONAL_EVENT.title,
+      mission: SEASONAL_EVENT.mission,
+      rewardXp: SEASONAL_EVENT.rewardXp,
+      rewardCoins: SEASONAL_EVENT.rewardCoins,
+      startsAt: atSevenAM(SEASONAL_EVENT.startsAt),
+      endsAt: new Date(SEASONAL_EVENT.endsAt),
+      requirements: {
+        weeklySessions: SEASONAL_EVENT.requirements.weeklySessions,
+        minAverageScore: SEASONAL_EVENT.requirements.minAverageScore,
+      },
+      isActive: true,
+    });
+
+    return createdEvent.toObject();
+  }
+
+  return null;
 }
 
 // GET /api/admin/seasonal-event — current event + claim stats
@@ -41,7 +64,13 @@ export async function GET(req: NextRequest) {
     }
 
     await connectDB();
-    const event = await getOrSeedEvent();
+    const event = await getActiveEvent();
+    if (!event) {
+      return NextResponse.json(
+        { success: false, message: "Active event not found" },
+        { status: 404 },
+      );
+    }
 
     const claimCount = await User.countDocuments({
       seasonalClaims: event.eventId,
@@ -77,6 +106,7 @@ export async function PUT(req: NextRequest) {
       mission,
       rewardXp,
       rewardCoins,
+      startsAt,
       endsAt,
       weeklySessions,
       minAverageScore,
@@ -99,6 +129,7 @@ export async function PUT(req: NextRequest) {
     if (mission !== undefined) event.mission = String(mission).trim();
     if (rewardXp !== undefined) event.rewardXp = Number(rewardXp);
     if (rewardCoins !== undefined) event.rewardCoins = Number(rewardCoins);
+    if (startsAt !== undefined) event.startsAt = atSevenAM(startsAt);
     if (endsAt !== undefined) event.endsAt = new Date(endsAt);
     if (weeklySessions !== undefined)
       event.requirements.weeklySessions = Number(weeklySessions);
@@ -162,6 +193,7 @@ export async function POST(req: NextRequest) {
         mission,
         rewardXp,
         rewardCoins,
+        startsAt,
         endsAt,
         weeklySessions,
         minAverageScore,
@@ -171,11 +203,17 @@ export async function POST(req: NextRequest) {
       const cleanTitle = String(title ?? "").trim();
       const cleanMission = String(mission ?? "").trim();
 
-      if (!cleanEventId || !cleanTitle || !cleanMission || !endsAt) {
+      if (
+        !cleanEventId ||
+        !cleanTitle ||
+        !cleanMission ||
+        !startsAt ||
+        !endsAt
+      ) {
         return NextResponse.json(
           {
             success: false,
-            message: "eventId, title, mission, endsAt required",
+            message: "eventId, title, mission, startsAt, endsAt required",
           },
           { status: 400 },
         );
@@ -207,6 +245,7 @@ export async function POST(req: NextRequest) {
         mission: cleanMission,
         rewardXp: Number(rewardXp ?? 100),
         rewardCoins: Number(rewardCoins ?? 100),
+        startsAt: atSevenAM(startsAt),
         endsAt: new Date(endsAt),
         requirements: {
           weeklySessions: Number(weeklySessions ?? 3),
@@ -227,6 +266,46 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("[Admin SeasonalEvent POST]", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+// DELETE /api/admin/seasonal-event — deactivate current event
+export async function DELETE(req: NextRequest) {
+  try {
+    const authUser = getUserFromRequest(req);
+    if (!authUser || authUser.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+
+    await connectDB();
+
+    const event = await SeasonalEvent.findOne({ isActive: true }).sort({
+      createdAt: -1,
+    });
+
+    if (!event) {
+      return NextResponse.json(
+        { success: false, message: "Active event not found" },
+        { status: 404 },
+      );
+    }
+
+    event.isActive = false;
+    await event.save();
+
+    return NextResponse.json({
+      success: true,
+      data: { message: "Event deactivated" },
+    });
+  } catch (error) {
+    console.error("[Admin SeasonalEvent DELETE]", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
       { status: 500 },

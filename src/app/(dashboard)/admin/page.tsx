@@ -17,6 +17,7 @@ import {
   Sparkles,
   RefreshCw,
   Save,
+  Crown,
 } from "lucide-react";
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
@@ -78,13 +79,30 @@ interface UserSummary {
   createdAt: string;
 }
 
-type Tab = "tests" | "lessons" | "users" | "event";
+type Tab = "tests" | "lessons" | "users" | "event" | "shop";
 type TestView = "list" | "create" | "edit";
 type LessonView = "list" | "create" | "edit";
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+
+  const formatDateInput = (
+    value?: string | Date | null,
+    withTime: boolean = false,
+  ) => {
+    if (!value) return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const yyyy = date.getFullYear();
+    const mm = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    if (!withTime) return `${yyyy}-${mm}-${dd}`;
+    const hh = pad(date.getHours());
+    const min = pad(date.getMinutes());
+    return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+  };
 
   const [activeTab, setActiveTab] = useState<Tab>("tests");
   const [loggingOut, setLoggingOut] = useState(false);
@@ -96,6 +114,7 @@ export default function AdminPage() {
     mission: string;
     rewardXp: number;
     rewardCoins: number;
+    startsAt?: string;
     endsAt: string;
     requirements: { weeklySessions: number; minAverageScore: number };
     isActive: boolean;
@@ -104,9 +123,22 @@ export default function AdminPage() {
   const [eventLoading, setEventLoading] = useState(false);
   const [eventSaving, setEventSaving] = useState(false);
   const [eventResetting, setEventResetting] = useState(false);
+  const [eventDeleting, setEventDeleting] = useState(false);
   const [eventCreating, setEventCreating] = useState(false);
   const [eventMsg, setEventMsg] = useState<string | null>(null);
   const [eventForm, setEventForm] = useState<EventConfig | null>(null);
+  const [shopLoading, setShopLoading] = useState(false);
+  const [shopSaving, setShopSaving] = useState(false);
+  const [shopMsg, setShopMsg] = useState<string | null>(null);
+  const [shopItems, setShopItems] = useState<
+    { id: string; name: string; price: number; rarity: string }[]
+  >([]);
+  const [shopPromo, setShopPromo] = useState<{
+    featuredId: string;
+    discountPercent: number;
+    endsAt: string;
+    isActive: boolean;
+  } | null>(null);
   const [newEventForm, setNewEventForm] = useState({
     eventId: "",
     title: "",
@@ -115,6 +147,7 @@ export default function AdminPage() {
     rewardCoins: 100,
     weeklySessions: 3,
     minAverageScore: 60,
+    startsAt: "",
     endsAt: "",
   });
 
@@ -291,12 +324,81 @@ export default function AdminPage() {
         setEventMsg(json.message ?? "Event yuklanmadi");
         return;
       }
-      setEventForm(json.data.event);
+      const e = json.data.event;
+      setEventForm({
+        ...e,
+        startsAt: formatDateInput(e.startsAt, false),
+        endsAt: formatDateInput(e.endsAt, true),
+      });
       setEventClaimCount(json.data.claimCount ?? 0);
     } catch {
       setEventMsg("Network error");
     } finally {
       setEventLoading(false);
+    }
+  };
+
+  const loadShopPromo = async () => {
+    setShopLoading(true);
+    setShopMsg(null);
+    try {
+      const res = await fetch("/api/admin/avatar-shop");
+      const json = await res.json();
+      if (!res.ok) {
+        setShopMsg(json.message ?? "Shop yuklanmadi");
+        return;
+      }
+      setShopItems(json.data.items ?? []);
+      const promo = json.data.promo;
+      if (promo) {
+        setShopPromo({
+          featuredId: promo.featuredId,
+          discountPercent: Number(promo.discountPercent ?? 0),
+          endsAt: promo.endsAt ?? "",
+          isActive: Boolean(promo.isActive),
+        });
+      } else {
+        const first = json.data.items?.[0]?.id ?? "";
+        setShopPromo({
+          featuredId: first,
+          discountPercent: 0,
+          endsAt: "",
+          isActive: false,
+        });
+      }
+    } catch {
+      setShopMsg("Network error");
+    } finally {
+      setShopLoading(false);
+    }
+  };
+
+  const handleSaveShopPromo = async () => {
+    if (!shopPromo) return;
+    setShopSaving(true);
+    setShopMsg(null);
+    try {
+      const res = await fetch("/api/admin/avatar-shop", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          featuredId: shopPromo.featuredId,
+          discountPercent: shopPromo.discountPercent,
+          endsAt: shopPromo.endsAt,
+          isActive: shopPromo.isActive,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setShopMsg(json.message ?? "Saqlashda xatolik");
+        return;
+      }
+      setShopMsg("✅ Shop promo saqlandi");
+      await loadShopPromo();
+    } catch {
+      setShopMsg("Network error");
+    } finally {
+      setShopSaving(false);
     }
   };
 
@@ -313,6 +415,7 @@ export default function AdminPage() {
           mission: eventForm.mission,
           rewardXp: eventForm.rewardXp,
           rewardCoins: eventForm.rewardCoins,
+          startsAt: eventForm.startsAt,
           endsAt: eventForm.endsAt,
           weeklySessions: eventForm.requirements.weeklySessions,
           minAverageScore: eventForm.requirements.minAverageScore,
@@ -363,14 +466,46 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteEvent = async () => {
+    if (
+      !confirm(
+        "Joriy seasonal event o'chiriladi (faolsizlanadi). Davom etasizmi?",
+      )
+    ) {
+      return;
+    }
+    setEventDeleting(true);
+    setEventMsg(null);
+    try {
+      const res = await fetch("/api/admin/seasonal-event", {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setEventMsg(json.message ?? "Event o'chirilmadi");
+        return;
+      }
+      setEventForm(null);
+      setEventClaimCount(0);
+      setEventMsg("Event o'chirildi");
+    } catch {
+      setEventMsg("Network error");
+    } finally {
+      setEventDeleting(false);
+    }
+  };
+
   const handleCreateNewEvent = async () => {
     if (
       !newEventForm.eventId.trim() ||
       !newEventForm.title.trim() ||
       !newEventForm.mission.trim() ||
+      !newEventForm.startsAt ||
       !newEventForm.endsAt
     ) {
-      setEventMsg("Event ID, sarlavha, missiya va tugash sanasi majburiy");
+      setEventMsg(
+        "Event ID, sarlavha, missiya, boshlanish va tugash sanasi majburiy",
+      );
       return;
     }
     if (
@@ -396,6 +531,7 @@ export default function AdminPage() {
           rewardCoins: Number(newEventForm.rewardCoins),
           weeklySessions: Number(newEventForm.weeklySessions),
           minAverageScore: Number(newEventForm.minAverageScore),
+          startsAt: newEventForm.startsAt,
           endsAt: newEventForm.endsAt,
         }),
       });
@@ -427,6 +563,7 @@ export default function AdminPage() {
       loadLessons();
       loadUsers();
       loadEvent();
+      loadShopPromo();
     }
   }, [user, authLoading, router]);
 
@@ -637,6 +774,17 @@ export default function AdminPage() {
         >
           <Sparkles className="w-4 h-4" />
           Season Event
+        </button>
+        <button
+          onClick={() => setActiveTab("shop")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
+            activeTab === "shop"
+              ? "bg-kumi-yellow text-kumi-text shadow-sm"
+              : "bg-black/5 text-kumi-muted hover:bg-black/10"
+          }`}
+        >
+          <Crown className="w-4 h-4" />
+          Avatar Shop
         </button>
       </div>
 
@@ -1170,14 +1318,21 @@ export default function AdminPage() {
                 />
               ))}
             </div>
-          ) : !eventForm ? (
-            <KumiCard bordered>
-              <p className="font-bold text-kumi-muted">
-                {eventMsg ?? "Event topilmadi"}
-              </p>
-            </KumiCard>
           ) : (
             <div className="space-y-4">
+              {!eventForm && (
+                <KumiCard bordered className="space-y-2">
+                  <p className="font-bold text-kumi-muted">
+                    {eventMsg ?? "Active event not found"}
+                  </p>
+                  <p className="text-sm text-kumi-muted">
+                    Quyidan yangi event yarating — event avtomatik 07:00 da
+                    boshlanadi.
+                  </p>
+                </KumiCard>
+              )}
+              {eventForm && (
+                <>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <KumiCard variant="blue" bordered className="text-center">
                   <p className="text-3xl font-black text-white">
@@ -1209,7 +1364,7 @@ export default function AdminPage() {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <KumiCardTitle className="inline-flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-kumi-purple" />
-                    Seasonal Event sozlamalari
+                    Joriy seasonal event
                   </KumiCardTitle>
                   <div className="flex items-center gap-2">
                     <KumiButton
@@ -1222,6 +1377,15 @@ export default function AdminPage() {
                       Reset Claims
                     </KumiButton>
                     <KumiButton
+                      variant="danger"
+                      size="sm"
+                      icon={<Trash2 className="w-4 h-4" />}
+                      loading={eventDeleting}
+                      onClick={handleDeleteEvent}
+                    >
+                      Eventni o'chirish
+                    </KumiButton>
+                    <KumiButton
                       variant="success"
                       size="sm"
                       icon={<Save className="w-4 h-4" />}
@@ -1232,11 +1396,16 @@ export default function AdminPage() {
                     </KumiButton>
                   </div>
                 </div>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  Bu yerda joriy event ma'lumotlarini tahrirlaysiz. "Reset
+                  Claims" hamma foydalanuvchilarning event claim holatini
+                  tiklaydi. "Eventni o'chirish" esa eventni faolsizlantiradi.
+                </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Sarlavha
+                      Event sarlavhasi
                     </label>
                     <input
                       className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
@@ -1260,7 +1429,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Missiya matni
+                    Missiya (foydalanuvchiga ko'rinadi)
                   </label>
                   <textarea
                     rows={2}
@@ -1309,7 +1478,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Haftalik test
+                      Haftalik testlar soni
                     </label>
                     <input
                       type="number"
@@ -1329,7 +1498,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Min average %
+                      Minimum o'rtacha %
                     </label>
                     <input
                       type="number"
@@ -1352,25 +1521,35 @@ export default function AdminPage() {
 
                 <div>
                   <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Tugash sanasi
+                    Boshlanish sanasi (soat 07:00 da start bo'ladi)
                   </label>
                   <input
-                    type="datetime-local"
+                    type="date"
                     className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                    value={
-                      eventForm.endsAt
-                        ? new Date(eventForm.endsAt).toISOString().slice(0, 16)
-                        : ""
-                    }
+                    value={eventForm.startsAt ?? ""}
                     onChange={(e) =>
-                      setEventForm({ ...eventForm, endsAt: e.target.value })
+                      setEventForm({ ...eventForm, startsAt: e.target.value })
                     }
                   />
                 </div>
 
+                <div>
+                  <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                    Tugash vaqti
+                  </label>
+                    <input
+                      type="datetime-local"
+                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                      value={eventForm.endsAt ?? ""}
+                      onChange={(e) =>
+                        setEventForm({ ...eventForm, endsAt: e.target.value })
+                      }
+                    />
+                </div>
+
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-kumi-muted">
-                    Holat:
+                    Event holati:
                   </span>
                   <button
                     onClick={() =>
@@ -1395,12 +1574,14 @@ export default function AdminPage() {
                   </p>
                 )}
               </KumiCard>
+                </>
+              )}
 
               <KumiCard bordered className="space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <KumiCardTitle className="inline-flex items-center gap-2">
                     <Plus className="w-5 h-5 text-kumi-green" />
-                    Yangi Event yaratish
+                    Yangi seasonal event yaratish
                   </KumiCardTitle>
                   <KumiButton
                     variant="primary"
@@ -1412,6 +1593,9 @@ export default function AdminPage() {
                     Yangi Event
                   </KumiButton>
                 </div>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  Yangi event yaratganda eski event avtomatik nofaol bo'ladi.
+                </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -1432,7 +1616,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Sarlavha
+                      Event sarlavhasi
                     </label>
                     <input
                       placeholder="Bahor challenge"
@@ -1450,7 +1634,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Missiya matni
+                    Missiya (foydalanuvchiga ko'rinadi)
                   </label>
                   <textarea
                     rows={2}
@@ -1502,7 +1686,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Haftalik test
+                      Haftalik testlar soni
                     </label>
                     <input
                       type="number"
@@ -1519,7 +1703,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Min average %
+                      Minimum o'rtacha %
                     </label>
                     <input
                       type="number"
@@ -1539,7 +1723,24 @@ export default function AdminPage() {
 
                 <div>
                   <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Tugash sanasi
+                    Boshlanish sanasi (soat 07:00 da start bo'ladi)
+                  </label>
+                  <input
+                    type="date"
+                    className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-green outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                    value={newEventForm.startsAt}
+                    onChange={(e) =>
+                      setNewEventForm({
+                        ...newEventForm,
+                        startsAt: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                    Tugash vaqti
                   </label>
                   <input
                     type="datetime-local"
@@ -1553,6 +1754,131 @@ export default function AdminPage() {
                     }
                   />
                 </div>
+              </KumiCard>
+            </div>
+          )}
+        </>
+      )}
+      {activeTab === "shop" && (
+        <>
+          {shopLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-16 rounded-2xl bg-black/5 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <KumiCard bordered className="space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <KumiCardTitle className="inline-flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-kumi-yellow-dark" />
+                    Avatar Shop Discount
+                  </KumiCardTitle>
+                  <KumiButton
+                    variant="success"
+                    size="sm"
+                    icon={<Save className="w-4 h-4" />}
+                    loading={shopSaving}
+                    onClick={handleSaveShopPromo}
+                  >
+                    Saqlash
+                  </KumiButton>
+                </div>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  Featured avatar uchun chegirma va tugash vaqtini belgilang.
+                  Aktiv bo'lsa, shopda avtomatik ko'rinadi.
+                </p>
+
+                {shopPromo ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                        Featured avatar
+                      </label>
+                      <select
+                        className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                        value={shopPromo.featuredId}
+                        onChange={(e) =>
+                          setShopPromo({
+                            ...shopPromo,
+                            featuredId: e.target.value,
+                          })
+                        }
+                      >
+                        {shopItems.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name} — {item.price} coins
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                        Discount %
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={90}
+                        className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                        value={shopPromo.discountPercent}
+                        onChange={(e) =>
+                          setShopPromo({
+                            ...shopPromo,
+                            discountPercent: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                        Tugash vaqti
+                      </label>
+                      <input
+                        type="datetime-local"
+                        className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                        value={shopPromo.endsAt ?? ""}
+                        onChange={(e) =>
+                          setShopPromo({
+                            ...shopPromo,
+                            endsAt: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="flex items-end gap-3">
+                      <button
+                        onClick={() =>
+                          setShopPromo({
+                            ...shopPromo,
+                            isActive: !shopPromo.isActive,
+                          })
+                        }
+                        className={`px-4 py-2 rounded-2xl text-sm font-extrabold border-2 transition-all ${
+                          shopPromo.isActive
+                            ? "bg-kumi-green/20 border-kumi-green text-kumi-green-dark"
+                            : "bg-black/5 border-black/15 text-kumi-muted"
+                        }`}
+                      >
+                        {shopPromo.isActive ? "✅ Aktiv" : "⏸ Nofaol"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm font-bold text-kumi-muted">
+                    Promo ma'lumotlari topilmadi.
+                  </p>
+                )}
+
+                {shopMsg && (
+                  <p className="text-sm font-bold text-kumi-muted">
+                    {shopMsg}
+                  </p>
+                )}
               </KumiCard>
             </div>
           )}

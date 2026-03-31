@@ -12,27 +12,52 @@ type EventShape = {
   mission: string;
   rewardXp: number;
   rewardCoins: number;
+  startsAt?: Date | string;
   endsAt: Date | string;
   requirements: { weeklySessions: number; minAverageScore: number };
 };
 
-async function getActiveEvent(): Promise<EventShape> {
+async function getActiveEvent(): Promise<EventShape | null> {
   const dbEvent = await SeasonalEvent.findOne({ isActive: true })
     .sort({ createdAt: -1 })
     .lean();
-  if (dbEvent) return dbEvent as unknown as EventShape;
-  return {
-    eventId: SEASONAL_EVENT.id,
-    title: SEASONAL_EVENT.title,
-    mission: SEASONAL_EVENT.mission,
-    rewardXp: SEASONAL_EVENT.rewardXp,
-    rewardCoins: SEASONAL_EVENT.rewardCoins,
-    endsAt: SEASONAL_EVENT.endsAt,
-    requirements: {
-      weeklySessions: SEASONAL_EVENT.requirements.weeklySessions,
-      minAverageScore: SEASONAL_EVENT.requirements.minAverageScore,
-    },
-  };
+  if (dbEvent) {
+    const now = new Date();
+    const startsAt = dbEvent.startsAt ? new Date(dbEvent.startsAt) : null;
+    const endsAt = dbEvent.endsAt ? new Date(dbEvent.endsAt) : null;
+    if (startsAt && now < startsAt) return null;
+    if (endsAt && now > endsAt) return null;
+    return dbEvent as unknown as EventShape;
+  }
+
+  const anyEvent = await SeasonalEvent.findOne({})
+    .select("_id")
+    .lean();
+
+  if (!anyEvent) {
+    const now = new Date();
+    const startsAt = SEASONAL_EVENT.startsAt
+      ? new Date(SEASONAL_EVENT.startsAt)
+      : null;
+    const endsAt = new Date(SEASONAL_EVENT.endsAt);
+    if (startsAt && now < startsAt) return null;
+    if (now > endsAt) return null;
+    return {
+      eventId: SEASONAL_EVENT.id,
+      title: SEASONAL_EVENT.title,
+      mission: SEASONAL_EVENT.mission,
+      rewardXp: SEASONAL_EVENT.rewardXp,
+      rewardCoins: SEASONAL_EVENT.rewardCoins,
+      startsAt: SEASONAL_EVENT.startsAt,
+      endsAt: SEASONAL_EVENT.endsAt,
+      requirements: {
+        weeklySessions: SEASONAL_EVENT.requirements.weeklySessions,
+        minAverageScore: SEASONAL_EVENT.requirements.minAverageScore,
+      },
+    };
+  }
+
+  return null;
 }
 
 function getWeekStart(now: Date) {
@@ -44,6 +69,8 @@ function getWeekStart(now: Date) {
 
 async function getEventStatus(userId: string, event: EventShape) {
   const now = new Date();
+  const startsAt = event.startsAt ? new Date(event.startsAt) : null;
+  const notStarted = startsAt ? now < startsAt : false;
   const expired = now > new Date(event.endsAt);
   const weekStart = getWeekStart(now);
 
@@ -73,14 +100,17 @@ async function getEventStatus(userId: string, event: EventShape) {
   // Mission is only complete if enough tests AND average is high enough
   const missionComplete =
     !expired &&
+    !notStarted &&
     sessionsCompleted >= requiredSessions &&
     averageScore >= requiredAverage;
 
   // Show status for UI: missionComplete, eligible, expired
   return {
     expired,
+    notStarted,
     eligible:
       !expired &&
+      !notStarted &&
       sessionsCompleted >= requiredSessions &&
       averageScore >= requiredAverage,
     missionComplete,
@@ -118,6 +148,12 @@ export async function GET(req: NextRequest) {
     }
 
     const event = await getActiveEvent();
+    if (!event) {
+      return NextResponse.json(
+        { success: false, message: "Event is not active" },
+        { status: 404 },
+      );
+    }
     const claims = user.seasonalClaims ?? [];
     const claimed = claims.includes(event.eventId);
     const status = await getEventStatus(authUser.userId, event);
@@ -164,6 +200,12 @@ export async function POST(req: NextRequest) {
     }
 
     const event = await getActiveEvent();
+    if (!event) {
+      return NextResponse.json(
+        { success: false, message: "Event is not active" },
+        { status: 404 },
+      );
+    }
     const claims = user.seasonalClaims ?? [];
     if (claims.includes(event.eventId)) {
       return NextResponse.json(
@@ -176,6 +218,12 @@ export async function POST(req: NextRequest) {
     if (status.expired) {
       return NextResponse.json(
         { success: false, message: "This event has ended" },
+        { status: 400 },
+      );
+    }
+    if (status.notStarted) {
+      return NextResponse.json(
+        { success: false, message: "This event has not started yet" },
         { status: 400 },
       );
     }

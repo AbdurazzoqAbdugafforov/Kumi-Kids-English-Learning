@@ -281,8 +281,10 @@ export default function DashboardPage() {
       {/* Hero greeting */}
       <KumiCard
         bordered
-        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10"
+        className="relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 shadow-[0_18px_40px_rgba(59,130,246,0.12)]"
       >
+        <div className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-kumi-yellow/25 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-kumi-blue/20 blur-2xl" />
         <div>
           <p className="text-kumi-muted font-bold text-lg">{getGreeting()},</p>
           <h1 className="text-4xl font-black text-kumi-text leading-tight">
@@ -310,7 +312,7 @@ export default function DashboardPage() {
               alt={user.name}
               width={72}
               height={72}
-              className="rounded-full border-4 border-kumi-yellow shadow-kumi"
+              className="rounded-full border-4 border-kumi-yellow shadow-kumi ring-2 ring-white/70"
               unoptimized
             />
           ) : (
@@ -330,7 +332,11 @@ export default function DashboardPage() {
       {/* Stats row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* XP Card */}
-        <KumiCard variant="blue" bordered className="flex flex-col gap-2">
+        <KumiCard
+          variant="blue"
+          bordered
+          className="flex flex-col gap-2 shadow-[0_14px_30px_rgba(59,130,246,0.18)]"
+        >
           <div className="flex items-center gap-2 mb-1">
             <Star className="w-5 h-5 text-kumi-yellow fill-kumi-yellow" />
             <KumiCardTitle className="!text-white">Your XP</KumiCardTitle>
@@ -352,7 +358,7 @@ export default function DashboardPage() {
         <KumiCard
           variant="green"
           bordered
-          className="flex flex-col justify-center items-center text-center gap-1"
+          className="flex flex-col justify-center items-center text-center gap-1 shadow-[0_14px_30px_rgba(34,197,94,0.18)]"
         >
           <CheckCircle2 className="w-8 h-8 text-kumi-green-dark" />
           <p className="text-3xl font-black text-kumi-text">

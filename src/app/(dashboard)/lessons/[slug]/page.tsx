@@ -167,8 +167,10 @@ export default function LessonDetailPage({
     if (typeof window === "undefined" || loading) return;
     const scorePrefix = `kumi-lesson-score-${userScope}-`;
     const timePrefix = `kumi-lesson-completed-at-${userScope}-`;
+    const extraPrefix = "kumi-extra-passed-";
     const scores: Record<string, number> = {};
     const completionTimes: Record<string, number> = {};
+    const extra: Record<string, boolean> = {};
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key?.startsWith(scorePrefix)) {
@@ -181,12 +183,22 @@ export default function LessonDetailPage({
         const num = Number(raw);
         if (!isNaN(num)) completionTimes[key.replace(timePrefix, "")] = num;
       }
+      if (key?.startsWith(extraPrefix)) {
+        const raw = localStorage.getItem(key);
+        if (raw === "true") extra[key.replace(extraPrefix, "")] = true;
+      }
     }
 
     // Backfill missing completion timestamps so the 07:00 unlock window does not shift on every refresh
-    const missingCompletedAt = Object.keys(scores).filter(
+    const isPassed = (lessonId: string) =>
+      (scores[lessonId] ?? 0) >= 67 || extra[lessonId] === true;
+    const passedIds = new Set([
+      ...Object.keys(scores),
+      ...Object.keys(extra),
+    ]);
+    const missingCompletedAt = Array.from(passedIds).filter(
       (lessonId) =>
-        scores[lessonId] >= 67 && completionTimes[lessonId] === undefined,
+        isPassed(lessonId) && completionTimes[lessonId] === undefined,
     );
     if (missingCompletedAt.length > 0) {
       const now = Date.now();
@@ -200,8 +212,7 @@ export default function LessonDetailPage({
     for (let day = 1; day <= 30; day++) {
       const dayLesson = LESSONS.find((l) => l.day === day);
       if (!dayLesson) break;
-      const dayScore = scores[dayLesson.id];
-      if (dayScore === undefined || dayScore < 67) break;
+      if (!isPassed(dayLesson.id)) break;
       // If no timestamp saved, treat completion as right now → require 24h wait
       const completedAt = completionTimes[dayLesson.id] ?? Date.now();
       const nextUnlock = getNextDayAt7AM(completedAt);
@@ -378,11 +389,13 @@ export default function LessonDetailPage({
           `kumi-lesson-score-${userScope}-${lesson.id}`,
           String(overall),
         );
-        // Save completion timestamp so the next lesson unlocks 24h later at 7 AM
-        localStorage.setItem(
-          `kumi-lesson-completed-at-${userScope}-${lesson.id}`,
-          String(Date.now()),
-        );
+        if (overall >= 67) {
+          // Save completion timestamp so the next lesson unlocks at 7 AM next day
+          localStorage.setItem(
+            `kumi-lesson-completed-at-${userScope}-${lesson.id}`,
+            String(Date.now()),
+          );
+        }
       }
       setStage("result");
       return;

@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
+import AvatarShopPromo from "@/models/AvatarShopPromo";
 import { getUserFromRequest } from "@/lib/auth";
-import { AVATAR_SHOP_ITEMS } from "@/lib/gamification";
+import { AVATAR_SHOP_ITEMS, FEATURED_AVATAR } from "@/lib/gamification";
 
 function findItem(avatarId: string) {
   return AVATAR_SHOP_ITEMS.find((item) => item.id === avatarId);
+}
+
+async function getActivePromo() {
+  const now = new Date();
+  const promo = await AvatarShopPromo.findOne({ key: "default" }).lean();
+  if (!promo || !promo.isActive) return null;
+  const ends = new Date(promo.endsAt);
+  if (Number.isNaN(ends.getTime()) || ends <= now) return null;
+  return promo;
 }
 
 export async function GET(req: NextRequest) {
@@ -31,10 +41,47 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    // Compute featured info (only active if before endsAt)
+    const now = new Date();
+    let featured = null;
+    try {
+      const promo = await getActivePromo();
+      const source = promo
+        ? {
+            id: promo.featuredId,
+            discountPercent: promo.discountPercent,
+            endsAt: promo.endsAt,
+          }
+        : FEATURED_AVATAR;
+      const ends = new Date(source.endsAt);
+      if (now < ends) {
+        const featuredItem = findItem(source.id);
+        if (featuredItem) {
+          const discounted = Math.max(
+            0,
+            Math.round(
+              (featuredItem.price * (100 - source.discountPercent)) / 100,
+            ),
+          );
+          featured = {
+            id: source.id,
+            name: featuredItem.name,
+            originalPrice: featuredItem.price,
+            discountedPrice: discounted,
+            discountPercent: source.discountPercent,
+            endsAt: ends.toISOString(),
+          };
+        }
+      }
+    } catch (e) {
+      featured = null;
+    }
+
     return NextResponse.json({
       success: true,
       data: {
         shopItems: AVATAR_SHOP_ITEMS,
+        featured,
         user: {
           coins: user.coins ?? 0,
           avatar: user.avatar ?? "",
@@ -100,15 +147,33 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      // Apply featured discount if applicable
+      const now = new Date();
+      let finalPrice = item.price;
+      const promo = await getActivePromo();
+      const source = promo
+        ? {
+            id: promo.featuredId,
+            discountPercent: promo.discountPercent,
+            endsAt: promo.endsAt,
+          }
+        : FEATURED_AVATAR;
+      if (source && source.id === item.id && new Date(source.endsAt) > now) {
+        finalPrice = Math.max(
+          0,
+          Math.round((item.price * (100 - source.discountPercent)) / 100),
+        );
+      }
+
       const coins = user.coins ?? 0;
-      if (coins < item.price) {
+      if (coins < finalPrice) {
         return NextResponse.json(
           { success: false, message: "Not enough coins" },
           { status: 400 },
         );
       }
 
-      user.coins = coins - item.price;
+      user.coins = coins - finalPrice;
       owned.add(item.id);
       user.ownedAvatars = Array.from(owned);
       await user.save();

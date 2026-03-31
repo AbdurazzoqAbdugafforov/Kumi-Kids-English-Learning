@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Gamepad2, Star, Trophy, RefreshCw, ChevronLeft } from "lucide-react";
 import { KumiCard } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
@@ -166,7 +166,6 @@ const GAMES: GameMeta[] = [
   },
 ];
 
-const LS_KEY = "kumi-games-plays";
 const REWARD_LS_KEY = "kumi-games-rewards";
 
 interface RewardState {
@@ -183,15 +182,6 @@ interface GameRewardPayload {
 interface GameSpendPayload {
   coins: number;
   source: "lucky-machine-spin" | "house-builder-build";
-}
-
-function loadPlays(): Record<string, number> {
-  if (typeof window === "undefined") return {};
-  try {
-    return JSON.parse(localStorage.getItem(LS_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
 }
 
 function loadRewards(): RewardState {
@@ -228,13 +218,12 @@ export default function GamesPage() {
   const { user, refresh } = useAuth();
   const { isParentsMode } = useDisplayMode();
   const [active, setActive] = useState<GameId | null>(null);
-  const [plays, setPlays] = useState<Record<string, number>>({});
   const [rewards, setRewards] = useState<RewardState>({ xp: 0, coins: 0 });
   const [wallet, setWallet] = useState<RewardState>({ xp: 0, coins: 0 });
   const [gameKey, setGameKey] = useState(0);
+  const activeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setPlays(loadPlays());
     setRewards(loadRewards());
   }, []);
 
@@ -245,6 +234,11 @@ export default function GamesPage() {
       coins: Number(user.coins ?? 0),
     });
   }, [user]);
+
+  useEffect(() => {
+    if (!active) return;
+    activeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [active]);
 
   const grantReward = (reward: GameRewardPayload) => {
     setRewards((prev) => {
@@ -297,15 +291,10 @@ export default function GamesPage() {
   };
 
   const launchGame = (id: GameId) => {
-    const current = loadPlays();
-    const updated = { ...current, [id]: (current[id] ?? 0) + 1 };
-    localStorage.setItem(LS_KEY, JSON.stringify(updated));
-    setPlays(updated);
     setActive(id);
     setGameKey((k) => k + 1);
   };
 
-  const totalPlays = Object.values(plays).reduce((s, v) => s + v, 0);
   const activeMeta = GAMES.find((g) => g.id === active);
 
   return (
@@ -323,17 +312,6 @@ export default function GamesPage() {
               : "O'yin o'ynab ingliz tilini o'rgan! \u{1F680}"}
           </p>
         </div>
-        <KumiCard
-          variant="yellow"
-          bordered
-          className="flex items-center gap-3 w-full sm:w-auto"
-        >
-          <Trophy className="w-5 h-5 text-kumi-yellow-dark" />
-          <div>
-            <p className="text-xl font-black text-kumi-text">{totalPlays}</p>
-            <p className="text-xs font-bold text-kumi-muted">O'yin o'ynaldi</p>
-          </div>
-        </KumiCard>
         <KumiCard
           variant="green"
           bordered
@@ -353,6 +331,7 @@ export default function GamesPage() {
       {/* Active game panel */}
       {active && activeMeta && (
         <div
+          ref={activeRef}
           className={`rounded-3xl border-2 ${activeMeta.borderClass} ${activeMeta.bgClass} p-5 space-y-4 animate-slide-up`}
         >
           <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -419,20 +398,19 @@ export default function GamesPage() {
       )}
 
       {/* Fun games grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         {GAMES.map((game) => {
           const isActive = active === game.id;
-          const playCount = plays[game.id] ?? 0;
           return (
             <div
               key={game.id}
-              className={`rounded-3xl border-2 p-5 transition-all duration-200 ${
+              className={`rounded-3xl border-2 p-4 sm:p-5 transition-all duration-200 ${
                 isActive
                   ? `${game.bgClass} ${game.borderClass} shadow-md`
                   : "bg-white border-black/10 hover:border-black/20 hover:shadow-sm"
               }`}
             >
-              <div className="flex items-start gap-3 mb-3">
+              <div className="flex items-start gap-2 sm:gap-3 mb-3">
                 <span className="text-4xl leading-none">{game.emoji}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -452,24 +430,18 @@ export default function GamesPage() {
                   </div>
                   <DifficultyStars level={game.difficulty} />
                 </div>
-                {playCount > 0 && (
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-extrabold text-kumi-muted">
-                      {playCount}x
-                    </p>
-                    <p className="text-xs text-kumi-muted">o'ynaldi</p>
-                  </div>
-                )}
               </div>
 
               <p className="text-sm font-semibold text-kumi-muted mb-1">
                 {game.description}
               </p>
-              <p className={`text-xs font-extrabold ${game.accentClass} mb-4`}>
+              <p
+                className={`text-xs font-extrabold ${game.accentClass} mb-4`}
+              >
                 {"📚"} {game.what}
               </p>
 
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <KumiBadge
                   variant={
                     game.difficulty === 1

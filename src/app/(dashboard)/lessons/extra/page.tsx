@@ -10,11 +10,14 @@ import ExtraLessonTutor from "@/components/lessons/ExtraLessonTutor";
 import { findLessonById, LESSONS } from "@/lib/lessons";
 import type { LessonContent } from "@/lib/lessons";
 import { useDisplayMode } from "@/components/providers/DisplayModeProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
 
 function ExtraLessonsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isParentsMode } = useDisplayMode();
+  const { user } = useAuth();
+  const userScope = user?.id ?? "guest";
 
   // ?lesson=lessonId (the BLOCKED regular lesson that needs a prerequisite)
   const blockedLessonId = searchParams.get("lesson") ?? "";
@@ -47,6 +50,10 @@ function ExtraLessonsPageContent() {
     // Ensure it's saved (tutor already saves, but safety check)
     if (typeof window !== "undefined") {
       localStorage.setItem(`kumi-extra-passed-${lessonId}`, "true");
+      localStorage.setItem(
+        `kumi-lesson-completed-at-${userScope}-${lessonId}`,
+        String(Date.now()),
+      );
     }
     router.push("/lessons");
   };

@@ -72,15 +72,18 @@ export default function LessonsPage() {
   const [completionTimes, setCompletionTimes] = useState<
     Record<string, number>
   >({});
+  const [extraPasses, setExtraPasses] = useState<Record<string, boolean>>({});
   const [startedToday, setStartedToday] = useState<string[]>([]);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const userScope = user?.id ?? "guest";
 
-  // Load scores and started today
+  // Load scores, extra passes, and started today
   useEffect(() => {
     if (typeof window === "undefined" || loading) return;
     const scorePrefix = `kumi-lesson-score-${userScope}-`;
+    const extraPrefix = "kumi-extra-passed-";
     const scores: Record<string, number> = {};
+    const extra: Record<string, boolean> = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k?.startsWith(scorePrefix)) {
@@ -88,8 +91,13 @@ export default function LessonsPage() {
         const num = Number(val);
         if (!isNaN(num)) scores[k.replace(scorePrefix, "")] = num;
       }
+      if (k?.startsWith(extraPrefix)) {
+        const val = localStorage.getItem(k);
+        if (val === "true") extra[k.replace(extraPrefix, "")] = true;
+      }
     }
     setLessonScores(scores);
+    setExtraPasses(extra);
     const timePrefix = `kumi-lesson-completed-at-${userScope}-`;
     const times: Record<string, number> = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -101,8 +109,14 @@ export default function LessonsPage() {
       }
     }
     // Backfill missing completion timestamps so the 07:00 unlock timer stops moving every refresh
-    const missingCompletedAt = Object.keys(scores).filter(
-      (lessonId) => scores[lessonId] >= 67 && times[lessonId] === undefined,
+    const isPassed = (lessonId: string) =>
+      (scores[lessonId] ?? 0) >= 67 || extra[lessonId] === true;
+    const passedIds = new Set([
+      ...Object.keys(scores),
+      ...Object.keys(extra),
+    ]);
+    const missingCompletedAt = Array.from(passedIds).filter(
+      (lessonId) => isPassed(lessonId) && times[lessonId] === undefined,
     );
     if (missingCompletedAt.length > 0) {
       const now = Date.now();
@@ -126,14 +140,15 @@ export default function LessonsPage() {
   }, [loading, userScope]);
 
   const { completedDays, unlockedDay, nextUnlockAt } = useMemo(() => {
+    const isPassed = (lessonId: string) =>
+      (lessonScores[lessonId] ?? 0) >= 67 || extraPasses[lessonId] === true;
     const completed: number[] = [];
     let unlocked = 1;
     let nextLock: number | null = null;
     for (let day = 1; day <= 30; day++) {
       const lesson = findLessonByDay(day);
       if (!lesson) break;
-      const score = lessonScores[lesson.id];
-      if (score === undefined || score < 67) break;
+      if (!isPassed(lesson.id)) break;
       completed.push(day);
       // If no timestamp saved, treat completion as right now → require 24h wait
       const completedAt = completionTimes[lesson.id] ?? Date.now();
@@ -150,7 +165,7 @@ export default function LessonsPage() {
       unlockedDay: Math.min(unlocked, 30),
       nextUnlockAt: nextLock,
     };
-  }, [lessonScores, completionTimes]);
+  }, [lessonScores, completionTimes, extraPasses]);
 
   const currentDay = unlockedDay;
 

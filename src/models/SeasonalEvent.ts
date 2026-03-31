@@ -6,6 +6,7 @@ export interface ISeasonalEvent extends Document {
   mission: string;
   rewardXp: number;
   rewardCoins: number;
+  startsAt?: Date;
   endsAt: Date;
   requirements: {
     weeklySessions: number;
@@ -23,6 +24,7 @@ const SeasonalEventSchema = new Schema<ISeasonalEvent>(
     mission: { type: String, required: true },
     rewardXp: { type: Number, required: true, min: 0 },
     rewardCoins: { type: Number, required: true, min: 0 },
+    startsAt: { type: Date },
     endsAt: { type: Date, required: true },
     requirements: {
       weeklySessions: { type: Number, required: true, min: 1 },

@@ -9,7 +9,7 @@ const PUBLIC_PATHS = [
   "/sitemap.xml",
   "/manifest.webmanifest",
 ];
-const ADMIN_PATHS = ["/admin"];
+const ADMIN_PATHS = ["/admin", "/dashboard/admin"];
 const COOKIE_NAME = "kumi_token";
 
 export function middleware(req: NextRequest) {

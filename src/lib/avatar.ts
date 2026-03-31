@@ -32,6 +32,16 @@ export const PREMIUM_AVATAR_IDS = [
   "GalaxyHero",
   "NinjaFox",
   "RoyalLion",
+  "SkyPanda",
+  "BubbleBear",
+  "CyberCat",
+  "StarKoala",
+  "DragonCub",
+  "RainbowBunny",
+  "IcePenguin",
+  "RocketRaccoon",
+  "GoldenLion",
+  "MoonOwl",
 ];
 
 // All valid seeds (used by resolveAvatar)
@@ -44,7 +54,7 @@ export function normalizeAvatarValue(value: string) {
 }
 
 export function avatarUrl(seed: string) {
-  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(seed)}&backgroundColor=ffd166,06d6a0,118ab2,ef476f,a8edea,fed9b7,ffc8dd,caffbf`;
+  return `/avatars/${seed}.svg`;
 }
 
 export function resolveAvatar(value: string): string | null {

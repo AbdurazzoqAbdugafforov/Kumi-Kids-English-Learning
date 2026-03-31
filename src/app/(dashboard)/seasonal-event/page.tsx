@@ -13,17 +13,19 @@ type EventState = {
     title: string;
     rewardXp: number;
     rewardCoins: number;
-    mission: string;
-    endsAt: string;
-    requirements: {
-      weeklySessions: number;
-      minAverageScore: number;
-    };
+      mission: string;
+      endsAt: string;
+      startsAt?: string;
+      requirements: {
+        weeklySessions: number;
+        minAverageScore: number;
+      };
   };
   claimed: boolean;
   status: {
     eligible: boolean;
     expired: boolean;
+    notStarted?: boolean;
     missionComplete?: boolean;
     progress: {
       sessionsCompleted: number;
@@ -112,6 +114,13 @@ export default function SeasonalEventPage() {
     day: "numeric",
     year: "numeric",
   });
+  const startDate = data.event.startsAt
+    ? new Date(data.event.startsAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
 
   const sessionsPct = Math.min(
     100,
@@ -142,6 +151,7 @@ export default function SeasonalEventPage() {
   const missionComplete =
     data.status.missionComplete ??
     (!data.status.expired &&
+      !data.status.notStarted &&
       data.status.progress.sessionsCompleted >=
         data.status.progress.requiredSessions &&
       data.status.progress.averageScore >=
@@ -163,13 +173,21 @@ export default function SeasonalEventPage() {
           </div>
           <KumiBadge
             variant={
-              data.claimed ? "green" : missionComplete ? "blue" : "purple"
+              data.claimed
+                ? "green"
+                : data.status.notStarted
+                  ? "yellow"
+                  : missionComplete
+                    ? "blue"
+                    : "purple"
             }
             label={
               data.claimed
                 ? "Reward Claimed"
                 : data.status.expired
                   ? "Event Ended"
+                  : data.status.notStarted
+                    ? "Starts Soon"
                   : missionComplete
                     ? "Mission Complete"
                     : "Active Event"
@@ -189,6 +207,12 @@ export default function SeasonalEventPage() {
           <p className="text-sm text-kumi-muted inline-flex items-center gap-2">
             <CalendarDays className="w-4 h-4" /> Ends on {endDate}
           </p>
+          {startDate && (
+            <p className="text-sm text-kumi-muted inline-flex items-center gap-2">
+              <CalendarDays className="w-4 h-4" /> Starts on {startDate} at 7:00
+              AM
+            </p>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/10 px-3 py-3 space-y-2">
@@ -249,7 +273,8 @@ export default function SeasonalEventPage() {
               data.claimed ||
               claiming ||
               !missionComplete ||
-              data.status.expired
+              data.status.expired ||
+              data.status.notStarted
             }
             loading={claiming}
             icon={<Gift className="w-4 h-4" />}
@@ -259,6 +284,8 @@ export default function SeasonalEventPage() {
               ? "Already Claimed"
               : data.status.expired
                 ? "Event Ended"
+                : data.status.notStarted
+                  ? "Event Not Started"
                 : missionComplete
                   ? "Claim Event Reward"
                   : "Complete Mission First"}
