@@ -159,10 +159,20 @@ export async function POST(req: NextRequest) {
           }
         : FEATURED_AVATAR;
       if (source && source.id === item.id && new Date(source.endsAt) > now) {
-        finalPrice = Math.max(
+        const discounted = Math.max(
           0,
           Math.round((item.price * (100 - source.discountPercent)) / 100),
         );
+        // Find the closest allowed price to the discounted value
+        const allowedPrices = AVATAR_SHOP_ITEMS.map((a) => a.price);
+        const closestPrice = allowedPrices.reduce(
+          (prev, curr) =>
+            Math.abs(curr - discounted) < Math.abs(prev - discounted)
+              ? curr
+              : prev,
+          allowedPrices[0],
+        );
+        finalPrice = closestPrice;
       }
 
       const coins = user.coins ?? 0;
