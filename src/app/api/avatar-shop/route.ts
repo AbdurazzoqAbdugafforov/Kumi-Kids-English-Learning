@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
               : prev,
           allowedPrices[0],
         );
-        finalPrice = closestPrice;
+        finalPrice = closestPrice as typeof item.price;
       }
 
       const coins = user.coins ?? 0;

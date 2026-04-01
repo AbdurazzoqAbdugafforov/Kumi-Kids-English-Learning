@@ -65,7 +65,22 @@ export default function ModernSidebar({
   ];
 
   return (
-    <aside className="flex flex-col w-64 h-screen bg-gradient-to-b from-yellow-50 via-amber-50/60 to-white border-r-2 border-yellow-100 shadow-xl p-5 gap-4 fixed top-0 left-0 z-40">
+    <aside
+      className="flex flex-col w-64 h-screen bg-gradient-to-b from-yellow-50 via-amber-50/60 to-white border-r-2 border-yellow-100 shadow-xl p-5 gap-4 fixed top-0 left-0 z-40
+        md:w-64 md:h-screen md:top-0 md:left-0
+        w-full h-auto bottom-0 left-0 right-0 top-auto md:fixed md:bottom-auto
+        md:rounded-none rounded-t-3xl
+        md:border-r-2 border-t-2 border-yellow-100
+        md:shadow-xl shadow-2xl
+        md:p-5 p-3
+        md:gap-4 gap-2
+        md:z-40 z-50
+        transition-all duration-300"
+      style={{
+        maxWidth: "100vw",
+        minHeight: "0",
+      }}
+    >
       {/* Brand */}
       <div className="flex items-center gap-3 mb-4">
         <Image
@@ -124,7 +139,7 @@ export default function ModernSidebar({
       </button>
 
       {/* Navigation (scrollable) */}
-      <nav className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-2 pb-4">
+      <nav className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-2 pb-4 md:pb-4 pb-20">
         {navItems.map(({ href, label, icon: Icon }, idx) => {
           const active = pathname === href || pathname?.startsWith(href + "/");
           const colorClass = bubbleColors[idx % bubbleColors.length];
@@ -154,7 +169,7 @@ export default function ModernSidebar({
       </nav>
 
       {/* Logout */}
-      <div className="mt-auto">
+      <div className="mt-auto md:mb-0 mb-2">
         <button
           onClick={onLogout}
           className="flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-yellow-700 hover:bg-yellow-200 transition-all w-full"
