@@ -503,7 +503,7 @@ export function LuckyMachineGame({
                 </div>
 
                 {/* Mystery boxes — no peeking, just aim and drop */}
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {machineSlots.map((slot, index) => {
                     const isActive = index === targetIndex;
                     const isOpened = openedSlotIndex === index && showWinFlash;
@@ -551,7 +551,7 @@ export function LuckyMachineGame({
               </div>
 
               {/* Controls */}
-              <div className="mt-4 grid gap-3 grid-cols-3">
+              <div className="mt-4 grid gap-3 grid-cols-1 sm:grid-cols-3">
                 <KumiButton
                   size="md"
                   variant="secondary"
@@ -758,7 +758,7 @@ export function LuckyMachineGame({
             <Trophy className="h-5 w-5 text-kumi-yellow-dark" />
             <p className="text-lg font-black text-kumi-text">Bugungi natija</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-2xl bg-kumi-yellow/15 p-4 text-center">
               <p className="text-xs font-black uppercase text-kumi-muted">XP</p>
               <p className="text-2xl font-black text-kumi-text">

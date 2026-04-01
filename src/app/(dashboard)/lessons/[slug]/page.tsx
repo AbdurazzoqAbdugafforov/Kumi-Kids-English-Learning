@@ -953,7 +953,7 @@ export default function LessonDetailPage({
                   <p className="text-4xl text-center mb-2">
                     {passed ? "🎉" : "💪"}
                   </p>
-                  <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
                     <div>
                       <p className="text-xl font-black text-kumi-blue">
                         {readingScore}/{lesson.reading.questions.length}

@@ -362,7 +362,7 @@ export default function LessonsPage() {
         </div>
 
         {/* Day grid */}
-        <div className="grid grid-cols-6 sm:grid-cols-10 gap-2">
+        <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 gap-2">
           {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
             const lesson = findLessonByDay(d);
             const isToday = d === currentDay;
