@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { DisplayModeProvider } from "@/components/providers/DisplayModeProvider";
 import { buildPageMetadata, getSiteUrl, seoDefaults } from "@/lib/seo";
+import { Analytics } from "@vercel/analytics/next";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -80,6 +81,7 @@ export default function RootLayout({
         <AuthProvider>
           <DisplayModeProvider>{children}</DisplayModeProvider>
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );
