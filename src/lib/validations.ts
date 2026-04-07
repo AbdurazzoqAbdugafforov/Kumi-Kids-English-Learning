@@ -74,6 +74,19 @@ export const submitProgressSchema = z.object({
   ),
 });
 
+export const gameConfigSchema = z.object({
+  rotationSize: z.number().int().min(3).max(20),
+  items: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        enabled: z.boolean(),
+        weight: z.number().int().min(1).max(10),
+      }),
+    )
+    .min(1),
+});
+
 // ─── Exported Types ───────────────────────────────────────────────────────────
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -81,3 +94,4 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type CreateTestInput = z.infer<typeof createTestSchema>;
 export type UpdateTestInput = z.infer<typeof updateTestSchema>;
 export type SubmitProgressInput = z.infer<typeof submitProgressSchema>;
+export type GameConfigInput = z.infer<typeof gameConfigSchema>;

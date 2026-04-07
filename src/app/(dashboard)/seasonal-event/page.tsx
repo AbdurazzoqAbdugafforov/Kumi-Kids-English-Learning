@@ -13,13 +13,13 @@ type EventState = {
     title: string;
     rewardXp: number;
     rewardCoins: number;
-      mission: string;
-      endsAt: string;
-      startsAt?: string;
-      requirements: {
-        weeklySessions: number;
-        minAverageScore: number;
-      };
+    mission: string;
+    endsAt: string;
+    startsAt?: string;
+    requirements: {
+      weeklySessions: number;
+      minAverageScore: number;
+    };
   };
   claimed: boolean;
   status: {
@@ -188,9 +188,9 @@ export default function SeasonalEventPage() {
                   ? "Event Ended"
                   : data.status.notStarted
                     ? "Starts Soon"
-                  : missionComplete
-                    ? "Mission Complete"
-                    : "Active Event"
+                    : missionComplete
+                      ? "Mission Complete"
+                      : "Active Event"
             }
           />
         </div>
@@ -256,7 +256,7 @@ export default function SeasonalEventPage() {
           <div className="flex flex-wrap gap-2 pt-1">
             <KumiBadge label={`+${data.event.rewardXp} XP`} variant="blue" />
             <KumiBadge
-              label={`+${data.event.rewardCoins} Coins`}
+              label={`+${data.event.rewardCoins} Kumi Dollar`}
               variant="yellow"
             />
           </div>
@@ -286,9 +286,9 @@ export default function SeasonalEventPage() {
                 ? "Event Ended"
                 : data.status.notStarted
                   ? "Event Not Started"
-                : missionComplete
-                  ? "Claim Event Reward"
-                  : "Complete Mission First"}
+                  : missionComplete
+                    ? "Claim Event Reward"
+                    : "Complete Mission First"}
           </KumiButton>
 
           {message && (
@@ -298,7 +298,7 @@ export default function SeasonalEventPage() {
 
         <KumiCard bordered className="space-y-2">
           <KumiCardTitle>Your Balance</KumiCardTitle>
-          <p className="text-sm font-bold text-kumi-muted">Coins</p>
+          <p className="text-sm font-bold text-kumi-muted">Kumi Dollar</p>
           <p className="text-3xl font-black text-kumi-text">
             {data.user.coins}
           </p>

@@ -61,8 +61,8 @@ const CATEGORY_COLORS: Record<string, string> = {
   Vocabulary: "bg-kumi-yellow/20 text-kumi-yellow-dark",
   Grammar: "bg-kumi-blue/15 text-kumi-blue-dark",
   Reading: "bg-kumi-green/20 text-kumi-green-dark",
-  Alphabet: "bg-purple-100 text-purple-700",
-  Numbers: "bg-orange-100 text-orange-700",
+  Alphabet: "bg-kumi-blue/15 text-kumi-blue-dark",
+  Numbers: "bg-kumi-coral/15 text-kumi-coral-dark",
 };
 
 export default function LessonsPage() {
@@ -111,10 +111,7 @@ export default function LessonsPage() {
     // Backfill missing completion timestamps so the 07:00 unlock timer stops moving every refresh
     const isPassed = (lessonId: string) =>
       (scores[lessonId] ?? 0) >= 67 || extra[lessonId] === true;
-    const passedIds = new Set([
-      ...Object.keys(scores),
-      ...Object.keys(extra),
-    ]);
+    const passedIds = new Set([...Object.keys(scores), ...Object.keys(extra)]);
     const missingCompletedAt = Array.from(passedIds).filter(
       (lessonId) => isPassed(lessonId) && times[lessonId] === undefined,
     );
@@ -217,8 +214,8 @@ export default function LessonsPage() {
   return (
     <div className="space-y-6 animate-slide-up">
       {/* Header */}
-      <div className="rounded-3xl border-2 border-kumi-blue/20 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 p-5">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
+      <div className="rounded-3xl border-2 border-kumi-blue/20 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 p-5 sm:p-6 shadow-sm">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-4xl font-black text-kumi-text flex items-center gap-2">
               <Rocket className="w-8 h-8 text-kumi-blue" />
@@ -231,48 +228,96 @@ export default function LessonsPage() {
                 ? "Har kuni kichik, sodda va qiziqarli dars"
                 : "Har kuni kichik, sodda va qiziqarli dars! ✨"}
             </p>
+            <div className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-kumi-blue/25 bg-white/70 px-3 py-1.5">
+              <Sparkles className="w-4 h-4 text-kumi-blue-dark" />
+              <span className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
+                Kunlik o‘sish rejasi
+              </span>
+            </div>
           </div>
-          <KumiBadge
-            variant="blue"
-            size="sm"
-            label="Daily Learning Plan"
-            icon={<Sparkles className="w-3.5 h-3.5" />}
-          />
+          <div className="rounded-2xl border border-kumi-green/30 bg-kumi-green/10 px-4 py-3 min-w-[210px] shadow-sm">
+            <p className="text-xs font-extrabold text-kumi-green-dark uppercase tracking-wide">
+              Progress
+            </p>
+            <p className="mt-1 text-2xl font-black text-kumi-text">
+              {completedDays.length} / 30
+            </p>
+            <p className="text-xs font-semibold text-kumi-muted mt-1">
+              Har kuni bitta dars bilan davom eting
+            </p>
+            <div className="mt-2 rounded-xl bg-white/70 px-2.5 py-1 text-[11px] font-bold text-kumi-green-dark inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Doimiylik = Natija
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KumiCard bordered className="py-3 px-4">
-          <p className="text-xs font-extrabold text-kumi-blue-dark inline-flex items-center gap-1 uppercase tracking-wide">
-            <Layers3 className="w-3.5 h-3.5" />
-            Bugungi kun
-          </p>
+        <KumiCard
+          bordered
+          className="py-3 px-4 bg-gradient-to-br from-kumi-blue/10 to-white"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-kumi-blue-dark inline-flex items-center gap-1 uppercase tracking-wide">
+              <Layers3 className="w-3.5 h-3.5" />
+              Bugungi kun
+            </p>
+            <span className="w-7 h-7 rounded-xl bg-kumi-blue/15 text-kumi-blue-dark inline-flex items-center justify-center">
+              <Calendar className="w-4 h-4" />
+            </span>
+          </div>
           <p className="text-3xl font-black text-kumi-blue mt-1">
             {currentDay ?? "—"}
           </p>
-        </KumiCard>
-        <KumiCard bordered className="py-3 px-4">
-          <p className="text-xs font-extrabold text-kumi-green-dark inline-flex items-center gap-1 uppercase tracking-wide">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Tugatildi
+          <p className="text-[11px] font-semibold text-kumi-muted">
+            Faol dars raqami
           </p>
+        </KumiCard>
+        <KumiCard
+          bordered
+          className="py-3 px-4 bg-gradient-to-br from-kumi-green/10 to-white"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-kumi-green-dark inline-flex items-center gap-1 uppercase tracking-wide">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Tugatildi
+            </p>
+            <span className="w-7 h-7 rounded-xl bg-kumi-green/15 text-kumi-green-dark inline-flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
+            </span>
+          </div>
           <p className="text-3xl font-black text-kumi-green mt-1">
             {completedDays.length}
           </p>
-        </KumiCard>
-        <KumiCard bordered className="py-3 px-4">
-          <p className="text-xs font-extrabold text-kumi-coral-dark inline-flex items-center gap-1 uppercase tracking-wide">
-            <TimerReset className="w-3.5 h-3.5" />
-            Streak
+          <p className="text-[11px] font-semibold text-kumi-muted">
+            Yakunlangan darslar
           </p>
-          <p className="text-3xl font-black text-kumi-coral mt-1">{streak}🔥</p>
+        </KumiCard>
+        <KumiCard
+          bordered
+          className="py-3 px-4 bg-gradient-to-br from-kumi-coral/10 to-white"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-kumi-coral-dark inline-flex items-center gap-1 uppercase tracking-wide">
+              <TimerReset className="w-3.5 h-3.5" />
+              Streak
+            </p>
+            <span className="w-7 h-7 rounded-xl bg-kumi-coral/15 text-kumi-coral-dark inline-flex items-center justify-center">
+              🔥
+            </span>
+          </div>
+          <p className="text-3xl font-black text-kumi-coral mt-1">{streak}</p>
+          <p className="text-[11px] font-semibold text-kumi-muted">
+            Ketma-ket o‘rganish
+          </p>
         </KumiCard>
       </div>
 
       {/* Waiting for next day banner */}
       {isWaitingForNextDay && nextUnlockAt && (
-        <div className="rounded-3xl border-2 border-kumi-blue/30 bg-kumi-blue/8 p-5 flex items-start gap-4">
+        <div className="rounded-3xl border-2 border-kumi-blue/30 bg-kumi-blue/8 p-5 flex items-start gap-4 shadow-sm">
           <Clock className="w-8 h-8 text-kumi-blue-dark shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-extrabold text-kumi-text">
@@ -296,7 +341,7 @@ export default function LessonsPage() {
 
       {/* Today's lesson hero card */}
       {todayLesson && (
-        <div className="rounded-3xl bg-gradient-to-br from-kumi-blue/10 via-kumi-blue/5 to-transparent border-2 border-kumi-blue/25 p-5 space-y-4">
+        <div className="rounded-3xl bg-gradient-to-br from-kumi-blue/10 via-kumi-blue/5 to-kumi-green/5 border-2 border-kumi-blue/25 p-5 space-y-4 shadow-sm">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-kumi-blue-dark" />
             <span className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
@@ -340,19 +385,29 @@ export default function LessonsPage() {
       )}
 
       {/* 30-day calendar grid */}
-      <KumiCard bordered className="space-y-4">
-        <div className="flex items-center justify-between">
+      <KumiCard
+        bordered
+        className="space-y-4 shadow-sm bg-gradient-to-br from-white via-kumi-blue/5 to-kumi-green/5"
+      >
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Star className="w-4 h-4 text-kumi-yellow-dark" />
             <p className="font-extrabold text-kumi-text">30 Kunlik Reja</p>
           </div>
-          <span className="text-xs font-bold text-kumi-muted">
-            {completedDays.length} / 30 bajarildi
-          </span>
+          <div className="inline-flex items-center gap-2 rounded-2xl border border-black/10 bg-white/80 px-2.5 py-1.5">
+            <span className="text-xs font-extrabold text-kumi-muted">
+              {completedDays.length} / 30 bajarildi
+            </span>
+            <KumiBadge
+              size="sm"
+              variant="green"
+              label={`${Math.round((completedDays.length / 30) * 100)}%`}
+            />
+          </div>
         </div>
 
         {/* Progress bar */}
-        <div className="rounded-full bg-black/8 h-3 overflow-hidden">
+        <div className="rounded-full bg-black/8 h-3 overflow-hidden border border-white/60">
           <div
             className="h-full rounded-full bg-gradient-to-r from-kumi-green to-kumi-blue transition-all duration-500"
             style={{
@@ -361,63 +416,121 @@ export default function LessonsPage() {
           />
         </div>
 
-        {/* Day grid */}
-        <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-10 gap-2">
-          {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
-            const lesson = findLessonByDay(d);
-            const isToday = d === currentDay;
-            const isDone = completedDays.includes(d);
-            const isFuture = d > unlockedDay;
-            const isUnlocked = d <= unlockedDay;
-            const isTimeLocked =
-              nextUnlockAt !== null &&
-              completedDays.includes(d) &&
-              d === unlockedDay;
-            const isSelected = d === previewDay;
-            return (
-              <button
-                key={d}
-                onClick={() => {
-                  if (isUnlocked) setSelectedDay(d);
-                }}
-                title={lesson?.title ?? `Kun ${d}`}
-                disabled={!isUnlocked}
-                className={`relative aspect-square rounded-2xl flex flex-col items-center justify-center text-xs font-extrabold transition-all ${
-                  isSelected
-                    ? "ring-2 ring-offset-1 ring-kumi-blue scale-110 z-10"
-                    : ""
-                } ${
-                  isToday
-                    ? "bg-kumi-blue text-white shadow-md"
-                    : isDone
-                      ? "bg-kumi-green/30 text-kumi-green-dark"
-                      : isFuture
-                        ? "bg-black/5 text-kumi-muted/50"
-                        : "bg-black/5 text-kumi-muted"
-                } ${isUnlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
-              >
-                <span>{d}</span>
-                {isDone && !isTimeLocked && (
-                  <CheckCircle2 className="w-2.5 h-2.5 absolute bottom-1" />
-                )}
-                {isTimeLocked && (
-                  <Clock className="w-2.5 h-2.5 absolute bottom-1 text-kumi-blue-dark" />
-                )}
-                {isFuture && (
-                  <Lock className="w-2 h-2 absolute bottom-1 opacity-40" />
-                )}
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-bold text-kumi-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/70 border border-black/5 px-2 py-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-kumi-blue" /> Bugun
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/70 border border-black/5 px-2 py-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-kumi-green/70" />
+            Tugatilgan
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/70 border border-black/5 px-2 py-1">
+            <Clock className="w-3 h-3" /> Kutish
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/70 border border-black/5 px-2 py-1">
+            <Lock className="w-3 h-3" /> Yopiq
+          </span>
+        </div>
+
+        {/* Day map board */}
+        <div className="rounded-3xl border border-kumi-blue/20 bg-gradient-to-b from-kumi-green/10 via-kumi-blue/5 to-kumi-yellow/10 p-3 sm:p-4 overflow-x-auto">
+          <div className="min-w-[880px] space-y-3">
+            <p className="text-[11px] font-extrabold text-kumi-blue-dark uppercase tracking-wide">
+              Level map — darslar yo‘li
+            </p>
+
+            <div className="grid grid-cols-10 gap-2.5">
+              {Array.from({ length: 30 }, (_, index) => {
+                const row = Math.floor(index / 10);
+                const col = index % 10;
+                const d =
+                  row % 2 === 0 ? row * 10 + col + 1 : row * 10 + (10 - col);
+                const lesson = findLessonByDay(d);
+                const isToday = d === currentDay;
+                const isDone = completedDays.includes(d);
+                const isFuture = d > unlockedDay;
+                const isUnlocked = d <= unlockedDay;
+                const isTimeLocked =
+                  nextUnlockAt !== null &&
+                  completedDays.includes(d) &&
+                  d === unlockedDay;
+                const isSelected = d === previewDay;
+                const yOffset =
+                  row === 0
+                    ? [0, -6, -12, -6, 0, 6, 12, 6, 0, -4][col]
+                    : row === 1
+                      ? [4, 0, -6, -10, -6, 0, 6, 10, 6, 0][col]
+                      : [0, 6, 12, 6, 0, -6, -12, -6, 0, 4][col];
+
+                return (
+                  <button
+                    key={d}
+                    onClick={() => {
+                      if (isUnlocked) setSelectedDay(d);
+                    }}
+                    aria-label={lesson?.title ?? `Kun ${d}`}
+                    disabled={!isUnlocked}
+                    style={{ transform: `translateY(${yOffset}px)` }}
+                    className={`relative h-[78px] rounded-[24px] border-2 px-2 pt-2 pb-1 flex flex-col items-center justify-between text-xs font-extrabold transition-all duration-200 ${
+                      isSelected
+                        ? "ring-2 ring-offset-1 ring-kumi-blue scale-[1.05] z-10"
+                        : ""
+                    } ${
+                      isToday
+                        ? "bg-gradient-to-br from-kumi-blue to-kumi-blue-dark text-white border-kumi-blue-dark shadow-md"
+                        : isDone
+                          ? "bg-gradient-to-br from-kumi-green/35 to-kumi-green/20 text-kumi-green-dark border-kumi-green/35"
+                          : isFuture
+                            ? "bg-white/65 text-kumi-muted/50 border-black/5"
+                            : "bg-white text-kumi-muted border-black/10"
+                    } ${isUnlocked ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-sm" : "cursor-not-allowed"}`}
+                  >
+                    {(isToday || isDone) && (
+                      <span
+                        className={`absolute top-1 right-1 px-1.5 py-0.5 rounded-full text-[9px] leading-none font-black ${
+                          isToday
+                            ? "bg-white/20 text-white"
+                            : "bg-kumi-green/25 text-kumi-green-dark"
+                        }`}
+                      >
+                        {isToday ? "PLAY" : "OK"}
+                      </span>
+                    )}
+
+                    <span className="text-[10px] opacity-80">LEVEL</span>
+                    <span className="text-lg font-black leading-none">{d}</span>
+                    <span className="text-sm leading-none">
+                      {lesson?.emoji ?? "✨"}
+                    </span>
+
+                    {isDone && !isTimeLocked && (
+                      <CheckCircle2 className="w-3 h-3 absolute bottom-1.5 left-1/2 -translate-x-1/2" />
+                    )}
+                    {isTimeLocked && (
+                      <Clock className="w-3 h-3 absolute bottom-1.5 left-1/2 -translate-x-1/2 text-kumi-blue-dark" />
+                    )}
+                    {isFuture && (
+                      <Lock className="w-2.5 h-2.5 absolute bottom-1.5 left-1/2 -translate-x-1/2 opacity-40" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </KumiCard>
 
       {/* Preview panel for selected/today day */}
       {previewLesson && (
-        <KumiCard bordered className="space-y-4">
+        <KumiCard
+          bordered
+          className="space-y-4 shadow-sm bg-gradient-to-br from-white via-kumi-yellow/5 to-kumi-blue/5"
+        >
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-3">
-              <span className="text-3xl">{previewLesson.emoji}</span>
+              <div className="w-12 h-12 rounded-2xl border border-kumi-blue/20 bg-white/85 inline-flex items-center justify-center text-2xl shadow-sm">
+                {previewLesson.emoji}
+              </div>
               <div>
                 <p className="text-xs font-extrabold text-kumi-muted uppercase tracking-wide">
                   Kun {previewDay}
@@ -425,18 +538,26 @@ export default function LessonsPage() {
                 <p className="font-extrabold text-kumi-text">
                   {previewLesson.title}
                 </p>
+                <p className="text-xs font-semibold text-kumi-muted mt-0.5">
+                  {previewLesson.goal}
+                </p>
               </div>
             </div>
-            <span
-              className={`text-xs font-bold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[previewLesson.category] ?? "bg-gray-100 text-gray-600"}`}
-            >
-              {previewLesson.category}
-            </span>
+            <div className="flex items-center gap-2">
+              {previewDay === currentDay && (
+                <KumiBadge size="sm" variant="blue" label="Aktiv kun" />
+              )}
+              <span
+                className={`text-xs font-bold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[previewLesson.category] ?? "bg-gray-100 text-gray-600"}`}
+              >
+                {previewLesson.category}
+              </span>
+            </div>
           </div>
 
           {/* Simple preview */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-2xl bg-kumi-yellow/12 border border-kumi-yellow/30 p-3 text-center">
+            <div className="rounded-2xl bg-kumi-yellow/12 border border-kumi-yellow/30 p-3 text-center shadow-sm">
               <p className="text-2xl">📚</p>
               <p className="text-xs font-extrabold text-kumi-yellow-dark mt-1">
                 Yangi so'zlar
@@ -446,7 +567,7 @@ export default function LessonsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-kumi-green/12 border border-kumi-green/30 p-3 text-center">
+            <div className="rounded-2xl bg-kumi-green/12 border border-kumi-green/30 p-3 text-center shadow-sm">
               <p className="text-2xl">📖</p>
               <p className="text-xs font-extrabold text-kumi-green-dark mt-1">
                 Reading savol
@@ -456,7 +577,7 @@ export default function LessonsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-kumi-blue/12 border border-kumi-blue/30 p-3 text-center">
+            <div className="rounded-2xl bg-kumi-blue/12 border border-kumi-blue/30 p-3 text-center shadow-sm">
               <p className="text-2xl">🧠</p>
               <p className="text-xs font-extrabold text-kumi-blue-dark mt-1">
                 Grammar mavzu
@@ -468,7 +589,7 @@ export default function LessonsPage() {
           </div>
 
           {/* Action buttons */}
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap rounded-2xl border border-black/5 bg-white/75 p-2.5 shadow-inner">
             {isPreviewLocked ? (
               <KumiButton
                 variant="outline"
@@ -516,14 +637,42 @@ export default function LessonsPage() {
               </Link>
             )}
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="rounded-2xl border border-kumi-blue/20 bg-kumi-blue/8 px-3 py-2">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-blue-dark">
+                Boshlash bo‘yicha
+              </p>
+              <p className="text-xs font-semibold text-kumi-muted mt-0.5">
+                Avval darsni oching, keyin AI bilan tushunmagan joyni so‘rang.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-kumi-green/25 bg-kumi-green/10 px-3 py-2">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-green-dark">
+                Maqsad
+              </p>
+              <p className="text-xs font-semibold text-kumi-muted mt-0.5">
+                Bugun kamida bitta darsni yakunlang va streakni saqlang.
+              </p>
+            </div>
+          </div>
         </KumiCard>
       )}
 
       {/* AI Teacher banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200 p-5 flex items-start gap-4">
-        <div className="text-4xl">🤖</div>
+      <div className="rounded-3xl bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 border-2 border-kumi-blue/20 p-5 flex items-start gap-4 shadow-sm">
+        <div className="w-14 h-14 rounded-2xl bg-white/85 border border-kumi-blue/20 inline-flex items-center justify-center text-3xl shadow-sm">
+          🤖
+        </div>
         <div className="flex-1">
-          <p className="font-extrabold text-kumi-text">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-white/75 border border-black/5 px-2.5 py-1 mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-kumi-yellow-dark" />
+            <span className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-muted">
+              Smart Help
+            </span>
+          </div>
+
+          <p className="font-extrabold text-kumi-text text-lg">
             {isParentsMode
               ? "AI O'qituvchi"
               : "AI O'qituvchi — har bir darsda! 🌟"}

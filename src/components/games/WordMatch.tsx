@@ -12,19 +12,6 @@ interface WordPair {
   match: string;
 }
 
-const WORD_BANK: WordPair[] = [
-  { id: 1, word: "Apple", match: "🍎 Fruit" },
-  { id: 2, word: "Dog", match: "🐕 Animal" },
-  { id: 3, word: "Run", match: "🏃 Verb" },
-  { id: 4, word: "Happy", match: "😊 Adjective" },
-  { id: 5, word: "Book", match: "📚 Noun" },
-  { id: 6, word: "Blue", match: "🔵 Color" },
-  { id: 7, word: "Jump", match: "🏃‍♀️ Action" },
-  { id: 8, word: "Cat", match: "🐱 Pet" },
-  { id: 9, word: "Big", match: "🔠 Size Word" },
-  { id: 10, word: "Water", match: "💧 Liquid" },
-];
-
 function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
@@ -40,6 +27,8 @@ interface TileState {
 }
 
 export function WordMatchGame() {
+  const [wordBank, setWordBank] = useState<WordPair[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [pairs, setPairs] = useState<WordPair[]>([]);
   const [leftTiles, setLeftTiles] = useState<TileState[]>([]);
   const [rightTiles, setRightTiles] = useState<TileState[]>([]);
@@ -50,7 +39,19 @@ export function WordMatchGame() {
   const [finished, setFinished] = useState(false);
 
   const initGame = useCallback(() => {
-    const chosen = shuffle(WORD_BANK).slice(0, 5);
+    if (wordBank.length < 5) {
+      setPairs([]);
+      setLeftTiles([]);
+      setRightTiles([]);
+      setSelectedLeft(null);
+      setSelectedRight(null);
+      setScore(0);
+      setMoves(0);
+      setFinished(false);
+      return;
+    }
+
+    const chosen = shuffle(wordBank).slice(0, 5);
     setPairs(chosen);
     setLeftTiles(
       shuffle(chosen).map((p) => ({
@@ -75,6 +76,40 @@ export function WordMatchGame() {
     setScore(0);
     setMoves(0);
     setFinished(false);
+  }, [wordBank]);
+
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=word-match&limit=30&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+        if (!response.ok) {
+          setWordBank([]);
+          return;
+        }
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: WordPair[] = items
+          .map((item: any, index: number) => ({
+            id: Number(item?.id ?? index + 1),
+            word: String(item?.word ?? ""),
+            match: String(item?.match ?? ""),
+          }))
+          .filter((item: WordPair) => item.word && item.match);
+
+        setWordBank(normalized);
+      } catch {
+        setWordBank([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
   }, []);
 
   useEffect(() => {
@@ -173,71 +208,92 @@ export function WordMatchGame() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-4">
-          <span className="font-extrabold text-kumi-text">
-            ✅ {score}/{pairs.length}
-          </span>
-          <span className="font-bold text-kumi-muted">Moves: {moves}</span>
-        </div>
-        <KumiButton
-          size="sm"
-          variant="outline"
-          icon={<RefreshCw className="w-4 h-4" />}
-          onClick={initGame}
-        >
-          New Game
-        </KumiButton>
-      </div>
-
-      {finished ? (
-        <KumiCard
-          variant="green"
-          bordered
-          className="text-center py-8 animate-bounce-in"
-        >
-          <div className="text-5xl mb-2">🎉</div>
-          <p className="text-2xl font-black text-kumi-text">Perfect Match!</p>
-          <p className="text-kumi-muted font-semibold mt-1">
-            Completed in {moves} moves
+      {bankLoading ? (
+        <KumiCard bordered className="text-center py-8">
+          <p className="text-kumi-muted font-semibold">
+            Savollar yuklanmoqda...
           </p>
-          <KumiButton className="mt-4" onClick={initGame}>
-            Play Again
-          </KumiButton>
+        </KumiCard>
+      ) : wordBank.length < 5 ? (
+        <KumiCard bordered className="text-center py-8">
+          <p className="text-kumi-text font-black">
+            Bu o'yin uchun bazada yetarli savol yo'q
+          </p>
+          <p className="text-kumi-muted font-semibold mt-1">
+            Kamida 5 ta `word-match` item kiriting.
+          </p>
         </KumiCard>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <p className="text-xs font-extrabold text-kumi-muted uppercase tracking-wide text-center mb-2">
-              Words
-            </p>
-            {leftTiles.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => handleLeftClick(t.id)}
-                className={tileClass(t)}
-                disabled={t.matched}
-              >
-                {t.text}
-              </button>
-            ))}
+        <>
+          <div className="flex items-center justify-between">
+            <div className="flex gap-4">
+              <span className="font-extrabold text-kumi-text">
+                ✅ {score}/{pairs.length}
+              </span>
+              <span className="font-bold text-kumi-muted">Moves: {moves}</span>
+            </div>
+            <KumiButton
+              size="sm"
+              variant="outline"
+              icon={<RefreshCw className="w-4 h-4" />}
+              onClick={initGame}
+            >
+              New Game
+            </KumiButton>
           </div>
-          <div className="space-y-2">
-            <p className="text-xs font-extrabold text-kumi-muted uppercase tracking-wide text-center mb-2">
-              Meanings
-            </p>
-            {rightTiles.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => handleRightClick(t.id)}
-                className={tileClass(t)}
-                disabled={t.matched}
-              >
-                {t.text}
-              </button>
-            ))}
-          </div>
-        </div>
+
+          {finished ? (
+            <KumiCard
+              variant="green"
+              bordered
+              className="text-center py-8 animate-bounce-in"
+            >
+              <div className="text-5xl mb-2">🎉</div>
+              <p className="text-2xl font-black text-kumi-text">
+                Perfect Match!
+              </p>
+              <p className="text-kumi-muted font-semibold mt-1">
+                Completed in {moves} moves
+              </p>
+              <KumiButton className="mt-4" onClick={initGame}>
+                Play Again
+              </KumiButton>
+            </KumiCard>
+          ) : (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-kumi-muted uppercase tracking-wide text-center mb-2">
+                  Words
+                </p>
+                {leftTiles.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => handleLeftClick(t.id)}
+                    className={tileClass(t)}
+                    disabled={t.matched}
+                  >
+                    {t.text}
+                  </button>
+                ))}
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-kumi-muted uppercase tracking-wide text-center mb-2">
+                  Meanings
+                </p>
+                {rightTiles.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => handleRightClick(t.id)}
+                    className={tileClass(t)}
+                    disabled={t.matched}
+                  >
+                    {t.text}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

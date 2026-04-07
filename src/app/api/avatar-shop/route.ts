@@ -178,7 +178,7 @@ export async function POST(req: NextRequest) {
       const coins = user.coins ?? 0;
       if (coins < finalPrice) {
         return NextResponse.json(
-          { success: false, message: "Not enough coins" },
+          { success: false, message: "Not enough Kumi Dollar" },
           { status: 400 },
         );
       }

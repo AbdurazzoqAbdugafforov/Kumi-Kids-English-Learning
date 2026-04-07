@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
 
     if (user.coins < spendCoins) {
       return NextResponse.json(
-        { success: false, message: "Not enough coins" },
+        { success: false, message: "Not enough Kumi Dollar" },
         { status: 400 },
       );
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, XCircle, RefreshCw, Shuffle } from "lucide-react";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiCard } from "@/components/ui/KumiCard";
@@ -17,24 +17,6 @@ interface WrongSpellingAnswer {
   correctAnswer: string;
 }
 
-const WORD_BANK: ScrambleWord[] = [
-  { word: "CAT", hint: "Uy hayvoni, miyovlaydi", emoji: "🐱" },
-  { word: "DOG", hint: "Va'foli uy hayvoni", emoji: "🐶" },
-  { word: "SUN", hint: "Osmonda porlaydi", emoji: "☀️" },
-  { word: "BOOK", hint: "O'qish uchun ishlatiladi", emoji: "📚" },
-  { word: "FISH", hint: "Suvda yashaydi", emoji: "🐟" },
-  { word: "BIRD", hint: "Uchadi, qo'shiq aytadi", emoji: "🐦" },
-  { word: "MOON", hint: "Kechasi osmonda", emoji: "🌙" },
-  { word: "STAR", hint: "Kechasi yulduz", emoji: "⭐" },
-  { word: "TREE", hint: "Daraxt", emoji: "🌳" },
-  { word: "FROG", hint: "Ko'lmakda yashovchi hayvon", emoji: "🐸" },
-  { word: "BEAR", hint: "Katta, qo'rqinchli hayvon", emoji: "🐻" },
-  { word: "CAKE", hint: "Tug'ilgan kunda yeyiladi", emoji: "🎂" },
-  { word: "RAIN", hint: "Yomg'ir", emoji: "🌧️" },
-  { word: "MILK", hint: "Sigirdan olinadi, oq rangda", emoji: "🥛" },
-  { word: "HAND", hint: "5 ta barmoq bor", emoji: "✋" },
-];
-
 function shuffle<T>(arr: T[]) {
   return [...arr].sort(() => Math.random() - 0.5);
 }
@@ -48,6 +30,11 @@ function scramble(word: string) {
 }
 
 export function SpellingScrambleGame() {
+  const [bank, setBank] = useState<ScrambleWord[]>([]);
+  const [questions, setQuestions] = useState<
+    Array<ScrambleWord & { scrambled: string }>
+  >([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [input, setInput] = useState("");
@@ -57,13 +44,54 @@ export function SpellingScrambleGame() {
   const [wrongAnswers, setWrongAnswers] = useState<WrongSpellingAnswer[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const questions = useMemo(
-    () =>
-      shuffle(WORD_BANK)
-        .slice(0, 6)
-        .map((q) => ({ ...q, scrambled: scramble(q.word) })),
-    [],
-  );
+  const makeQuestions = (items: ScrambleWord[]) =>
+    shuffle(items)
+      .slice(0, 6)
+      .map((q) => ({ ...q, scrambled: scramble(q.word) }));
+
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=spelling&limit=30&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+
+        if (!response.ok) {
+          setBank([]);
+          setQuestions([]);
+          return;
+        }
+
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: ScrambleWord[] = items
+          .map((item: any) => ({
+            word: String(item?.word ?? "")
+              .trim()
+              .toUpperCase(),
+            hint: String(item?.hint ?? "").trim(),
+            emoji: String(item?.emoji ?? "").trim(),
+          }))
+          .filter(
+            (item: ScrambleWord) =>
+              item.word.length >= 2 && item.hint && item.emoji,
+          );
+
+        setBank(normalized);
+        setQuestions(makeQuestions(normalized));
+      } catch {
+        setBank([]);
+        setQuestions([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
+  }, []);
 
   const current = questions[index];
 
@@ -75,6 +103,7 @@ export function SpellingScrambleGame() {
     setFinished(false);
     setAttempts(0);
     setWrongAnswers([]);
+    setQuestions(makeQuestions(bank));
   };
 
   useEffect(() => {
@@ -123,6 +152,27 @@ export function SpellingScrambleGame() {
   };
 
   const accuracy = attempts > 0 ? Math.round((score / attempts) * 100) : 0;
+
+  if (bankLoading) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-muted font-semibold">Savollar yuklanmoqda...</p>
+      </KumiCard>
+    );
+  }
+
+  if (bank.length < 6 || questions.length === 0 || !current) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-text font-black">
+          Bu o'yin uchun bazada yetarli savol yo'q
+        </p>
+        <p className="text-kumi-muted font-semibold mt-1">
+          Kamida 6 ta `spelling` item kiriting.
+        </p>
+      </KumiCard>
+    );
+  }
 
   return (
     <div className="space-y-4">

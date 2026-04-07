@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiCard } from "@/components/ui/KumiCard";
@@ -18,16 +18,6 @@ type WrongCountAnswer = {
   correctAnswer: number;
 };
 
-const BANK: CountingQuestion[] = [
-  { start: 1, step: 1, missing: 5, options: [3, 4, 5, 6] },
-  { start: 10, step: 5, missing: 25, options: [20, 25, 30, 35] },
-  { start: 20, step: 10, missing: 50, options: [40, 50, 60, 70] },
-  { start: 30, step: 10, missing: 70, options: [60, 70, 80, 90] },
-  { start: 60, step: 10, missing: 100, options: [90, 100, 80, 70] },
-  { start: 2, step: 2, missing: 12, options: [8, 10, 12, 14] },
-  { start: 5, step: 5, missing: 40, options: [30, 35, 40, 45] },
-];
-
 function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
 }
@@ -39,15 +29,65 @@ function buildSequence(question: CountingQuestion) {
 }
 
 export function CountToHundredGame() {
+  const [bank, setBank] = useState<CountingQuestion[]>([]);
+  const [questions, setQuestions] = useState<CountingQuestion[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
   const [wrongAnswers, setWrongAnswers] = useState<WrongCountAnswer[]>([]);
-  const questions = useMemo(() => shuffle(BANK).slice(0, 5), []);
+
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=count100&limit=30&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+
+        if (!response.ok) {
+          setBank([]);
+          setQuestions([]);
+          return;
+        }
+
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: CountingQuestion[] = items
+          .map((item: any) => ({
+            start: Number(item?.start),
+            step: Number(item?.step),
+            missing: Number(item?.missing),
+            options: Array.isArray(item?.options)
+              ? item.options.map((option: unknown) => Number(option))
+              : [],
+          }))
+          .filter(
+            (item: CountingQuestion) =>
+              Number.isFinite(item.start) &&
+              Number.isFinite(item.step) &&
+              Number.isFinite(item.missing) &&
+              item.options.length >= 2 &&
+              item.options.every((option: number) => Number.isFinite(option)),
+          );
+
+        setBank(normalized);
+        setQuestions(shuffle(normalized).slice(0, 5));
+      } catch {
+        setBank([]);
+        setQuestions([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
+  }, []);
 
   const current = questions[index];
-  const sequence = buildSequence(current);
 
   const restart = () => {
     setIndex(0);
@@ -55,6 +95,7 @@ export function CountToHundredGame() {
     setSelected(null);
     setFinished(false);
     setWrongAnswers([]);
+    setQuestions(shuffle(bank).slice(0, 5));
   };
 
   const choose = (value: number) => {
@@ -88,6 +129,28 @@ export function CountToHundredGame() {
     }, 550);
   };
 
+  if (bankLoading) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-muted font-semibold">Savollar yuklanmoqda...</p>
+      </KumiCard>
+    );
+  }
+
+  if (bank.length < 5 || questions.length === 0 || !current) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-text font-black">
+          Bu o'yin uchun bazada yetarli savol yo'q
+        </p>
+        <p className="text-kumi-muted font-semibold mt-1">
+          Kamida 5 ta `count100` item kiriting.
+        </p>
+      </KumiCard>
+    );
+  }
+
+  const sequence = buildSequence(current);
   const missingIndex = sequence.findIndex((value) => value === current.missing);
 
   return (

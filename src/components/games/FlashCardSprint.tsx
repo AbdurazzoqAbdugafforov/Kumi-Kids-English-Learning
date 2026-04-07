@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Flame, RefreshCw, Timer, XCircle } from "lucide-react";
 import { KumiCard } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
@@ -11,71 +11,70 @@ type Card = {
   options: string[];
 };
 
-const BANK: Card[] = [
-  {
-    word: "apple",
-    correct: "an apple",
-    options: ["an apple", "a car", "a dog"],
-  },
-  { word: "book", correct: "a book", options: ["a book", "a fish", "a star"] },
-  {
-    word: "chair",
-    correct: "a chair",
-    options: ["a chair", "a river", "a moon"],
-  },
-  {
-    word: "teacher",
-    correct: "a teacher",
-    options: ["a teacher", "a cloud", "a tiger"],
-  },
-  {
-    word: "orange",
-    correct: "an orange",
-    options: ["an orange", "a train", "a window"],
-  },
-  {
-    word: "school",
-    correct: "a school",
-    options: ["a school", "a monkey", "a pizza"],
-  },
-  {
-    word: "pencil",
-    correct: "a pencil",
-    options: ["a pencil", "a camera", "an ocean"],
-  },
-  {
-    word: "train",
-    correct: "a train",
-    options: ["a train", "a dolphin", "a banana"],
-  },
-  {
-    word: "umbrella",
-    correct: "an umbrella",
-    options: ["an umbrella", "a phone", "a lion"],
-  },
-  {
-    word: "ball",
-    correct: "a ball",
-    options: ["a ball", "a tree", "a burger"],
-  },
-];
-
-function pickQuiz(size = 7) {
-  const shuffled = [...BANK].sort(() => Math.random() - 0.5);
+function pickQuiz(bank: Card[], size = 7) {
+  const shuffled = [...bank].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, size);
 }
 
 export function FlashCardSprintGame() {
-  const quiz = useMemo(() => pickQuiz(), []);
+  const [bank, setBank] = useState<Card[]>([]);
+  const [quiz, setQuiz] = useState<Card[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const current = quiz[index];
 
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=flash-sprint&limit=30&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+
+        if (!response.ok) {
+          setBank([]);
+          setQuiz([]);
+          return;
+        }
+
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: Card[] = items
+          .map((item: any) => ({
+            word: String(item?.word ?? "").trim(),
+            correct: String(item?.correct ?? "").trim(),
+            options: Array.isArray(item?.options)
+              ? item.options.map((option: unknown) => String(option))
+              : [],
+          }))
+          .filter(
+            (item: Card) =>
+              item.word &&
+              item.correct &&
+              item.options.length >= 2 &&
+              item.options.includes(item.correct),
+          );
+
+        setBank(normalized);
+        setQuiz(pickQuiz(normalized));
+      } catch {
+        setBank([]);
+        setQuiz([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
+  }, []);
+
   const restart = () => {
-    const next = pickQuiz();
-    quiz.splice(0, quiz.length, ...next);
+    setQuiz(pickQuiz(bank));
     setIndex(0);
     setScore(0);
     setPicked(null);
@@ -97,6 +96,27 @@ export function FlashCardSprintGame() {
     }, 600);
   };
 
+  if (bankLoading) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-muted font-semibold">Savollar yuklanmoqda...</p>
+      </KumiCard>
+    );
+  }
+
+  if (bank.length < 7 || quiz.length === 0 || !current) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-text font-black">
+          Bu o'yin uchun bazada yetarli savol yo'q
+        </p>
+        <p className="text-kumi-muted font-semibold mt-1">
+          Kamida 7 ta `flash-sprint` item kiriting.
+        </p>
+      </KumiCard>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <KumiCard variant="yellow" bordered className="flex items-center gap-3">
@@ -104,7 +124,7 @@ export function FlashCardSprintGame() {
         <div>
           <p className="text-lg font-black text-kumi-text">Flash Card Sprint</p>
           <p className="text-sm font-semibold text-kumi-muted">
-            To‘g‘ri artikl bilan so‘zni tanlang. Tez va aniq!
+            To'g'ri artikl bilan so'zni tanlang. Tez va aniq!
           </p>
         </div>
       </KumiCard>
@@ -150,11 +170,11 @@ export function FlashCardSprintGame() {
             {picked === current.correct ? (
               <>
                 <CheckCircle2 className="w-5 h-5 text-kumi-green-dark" />{" "}
-                To‘g‘ri!
+                To'g'ri!
               </>
             ) : (
               <>
-                <XCircle className="w-5 h-5 text-kumi-coral" /> To‘g‘ri javob:{" "}
+                <XCircle className="w-5 h-5 text-kumi-coral" /> To'g'ri javob:{" "}
                 {current.correct}
               </>
             )}
@@ -171,7 +191,7 @@ export function FlashCardSprintGame() {
           <div>
             <p className="text-lg font-black text-kumi-text">Natija</p>
             <p className="text-sm font-semibold text-kumi-muted">
-              {score} / {quiz.length} to‘g‘ri javob
+              {score} / {quiz.length} to'g'ri javob
             </p>
           </div>
           <KumiButton

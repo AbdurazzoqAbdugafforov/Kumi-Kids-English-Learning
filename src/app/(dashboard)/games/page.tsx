@@ -1,10 +1,11 @@
 ﻿"use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Gamepad2, Star, Trophy, RefreshCw, ChevronLeft } from "lucide-react";
+import { Gamepad2, Star, RefreshCw, ChevronLeft, Shuffle } from "lucide-react";
 import { KumiCard } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiBadge } from "@/components/ui/KumiBadge";
+import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
 import { WordMatchGame } from "@/components/games/WordMatch";
 import { AnimalGuessGame } from "@/components/games/AnimalGuess";
 import { CountToHundredGame } from "@/components/games/CountToHundred";
@@ -17,156 +18,15 @@ import { FlashCardSprintGame } from "@/components/games/FlashCardSprint";
 import { RhymeMatchGame } from "@/components/games/RhymeMatch";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useDisplayMode } from "@/components/providers/DisplayModeProvider";
-
-type GameId =
-  | "word-match"
-  | "animal-guess"
-  | "count100"
-  | "spelling"
-  | "missing-word"
-  | "category-pick"
-  | "lucky-machine"
-  | "house-builder"
-  | "flash-sprint"
-  | "rhyme-match";
-interface GameMeta {
-  id: GameId;
-  emoji: string;
-  title: string;
-  description: string;
-  what: string;
-  difficulty: 1 | 2 | 3;
-  bgClass: string;
-  borderClass: string;
-  accentClass: string;
-  badgeVariant: "green" | "yellow" | "coral" | "blue";
-  comingSoon?: boolean;
-}
-
-const GAMES: GameMeta[] = [
-  {
-    id: "word-match",
-    emoji: "\u{1F524}",
-    title: "Word Match",
-    description: "Chapdagi so'zni o'ngdagi ma'nosi bilan moslang.",
-    what: "So'z turkumlari va ma'nolari",
-    difficulty: 2,
-    bgClass: "bg-kumi-blue/10",
-    borderClass: "border-kumi-blue/30",
-    accentClass: "text-kumi-blue-dark",
-    badgeVariant: "yellow",
-  },
-  {
-    id: "animal-guess",
-    emoji: "\u{1F43E}",
-    title: "Animal Guess",
-    description: "Emoji bo'yicha hayvon nomini ingliz tilida toping.",
-    what: "Hayvon nomlari",
-    difficulty: 1,
-    bgClass: "bg-kumi-green/10",
-    borderClass: "border-kumi-green/30",
-    accentClass: "text-kumi-green-dark",
-    badgeVariant: "green",
-  },
-  {
-    id: "count100",
-    emoji: "\u{1F4AF}",
-    title: "Count to 100",
-    description: "Ketma-ketlikdagi bo'sh joyni to'g'ri son bilan to'ldiring.",
-    what: "Raqamlar va sanash",
-    difficulty: 2,
-    bgClass: "bg-kumi-yellow/10",
-    borderClass: "border-kumi-yellow/50",
-    accentClass: "text-kumi-yellow-dark",
-    badgeVariant: "yellow",
-  },
-  {
-    id: "house-builder",
-    emoji: "🏡",
-    title: "House Builder 3D",
-    description: "Coin sarflab 3D uy qismlarini bosqichma-bosqich quring.",
-    what: "Rejalash, qurish va coin boshqaruvi",
-    difficulty: 2,
-    bgClass: "bg-kumi-blue/10",
-    borderClass: "border-kumi-blue/30",
-    accentClass: "text-kumi-blue-dark",
-    badgeVariant: "blue",
-  },
-  {
-    id: "flash-sprint",
-    emoji: "⚡",
-    title: "Flash Card Sprint",
-    description: "Artiklni to‘g‘ri tanlab so‘zni yutib oling.",
-    what: "Tezkor artikl va so‘z birikmalari",
-    difficulty: 1,
-    bgClass: "bg-kumi-yellow/10",
-    borderClass: "border-kumi-yellow/40",
-    accentClass: "text-kumi-yellow-dark",
-    badgeVariant: "yellow",
-  },
-  {
-    id: "rhyme-match",
-    emoji: "🎵",
-    title: "Rhyme Match",
-    description: "Ohangdosh so‘zni toping va boshing.",
-    what: "Talaffuz va ohang",
-    difficulty: 1,
-    bgClass: "bg-kumi-blue/10",
-    borderClass: "border-kumi-blue/30",
-    accentClass: "text-kumi-blue-dark",
-    badgeVariant: "blue",
-  },
-  {
-    id: "spelling",
-    emoji: "\u270F\uFE0F",
-    title: "Spelling Scramble",
-    description: "Aralashtirilgan harflardan to'g'ri inglizcha so'z yozing.",
-    what: "Imlo va harflar",
-    difficulty: 3,
-    bgClass: "bg-kumi-coral/10",
-    borderClass: "border-kumi-coral/30",
-    accentClass: "text-kumi-coral",
-    badgeVariant: "coral",
-  },
-  {
-    id: "missing-word",
-    emoji: "🧩",
-    title: "Missing Word",
-    description: "Choose the best word to complete the sentence.",
-    what: "Grammar and sentence building",
-    difficulty: 2,
-    bgClass: "bg-kumi-blue/10",
-    borderClass: "border-kumi-blue/30",
-    accentClass: "text-kumi-blue-dark",
-    badgeVariant: "blue",
-  },
-  {
-    id: "category-pick",
-    emoji: "📚",
-    title: "Category Picker",
-    description: "Pick the right category for each English word.",
-    what: "Vocabulary categories",
-    difficulty: 1,
-    bgClass: "bg-kumi-green/10",
-    borderClass: "border-kumi-green/30",
-    accentClass: "text-kumi-green-dark",
-    badgeVariant: "green",
-  },
-  {
-    id: "lucky-machine",
-    emoji: "🎰",
-    title: "Lucky Machine",
-    description: "Spin the machine and win surprise prizes.",
-    what: "Luck, rewards, and fun surprises",
-    difficulty: 1,
-    bgClass: "bg-kumi-yellow/10",
-    borderClass: "border-kumi-yellow/40",
-    accentClass: "text-kumi-yellow-dark",
-    badgeVariant: "yellow",
-  },
-];
+import {
+  DEFAULT_GAME_CONFIG,
+  GameId,
+  GameMeta,
+  withEffectiveGames,
+} from "@/lib/game-catalog";
 
 const REWARD_LS_KEY = "kumi-games-rewards";
+const RECENT_GAMES_LS_KEY = "kumi-recent-games";
 
 interface RewardState {
   xp: number;
@@ -182,6 +42,61 @@ interface GameRewardPayload {
 interface GameSpendPayload {
   coins: number;
   source: "lucky-machine-spin" | "house-builder-build";
+}
+
+type GameWithConfig = GameMeta & {
+  enabled: boolean;
+  weight: number;
+};
+
+function shuffleList<T>(arr: T[]): T[] {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function pickRotationByWeight(games: GameWithConfig[], amount: number) {
+  const pool = [...games];
+  const picked: GameWithConfig[] = [];
+  const limit = Math.min(amount, pool.length);
+
+  while (picked.length < limit && pool.length > 0) {
+    const totalWeight = pool.reduce((sum, game) => sum + game.weight, 0);
+    let random = Math.random() * totalWeight;
+    let chosenIndex = 0;
+
+    for (let index = 0; index < pool.length; index += 1) {
+      random -= pool[index].weight;
+      if (random <= 0) {
+        chosenIndex = index;
+        break;
+      }
+    }
+
+    picked.push(pool[chosenIndex]);
+    pool.splice(chosenIndex, 1);
+  }
+
+  return shuffleList(picked);
+}
+
+function loadRecentGames(): GameId[] {
+  if (typeof window === "undefined") return [];
+
+  try {
+    const parsed = JSON.parse(
+      localStorage.getItem(RECENT_GAMES_LS_KEY) ?? "[]",
+    );
+    return Array.isArray(parsed) ? parsed.slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentGame(id: GameId) {
+  if (typeof window === "undefined") return;
+
+  const recent = loadRecentGames().filter((item) => item !== id);
+  const next = [id, ...recent].slice(0, 3);
+  localStorage.setItem(RECENT_GAMES_LS_KEY, JSON.stringify(next));
 }
 
 function loadRewards(): RewardState {
@@ -220,6 +135,13 @@ export default function GamesPage() {
   const [active, setActive] = useState<GameId | null>(null);
   const [rewards, setRewards] = useState<RewardState>({ xp: 0, coins: 0 });
   const [wallet, setWallet] = useState<RewardState>({ xp: 0, coins: 0 });
+  const [games, setGames] = useState<GameWithConfig[]>(
+    withEffectiveGames(DEFAULT_GAME_CONFIG).games,
+  );
+  const [rotationSize, setRotationSize] = useState(
+    DEFAULT_GAME_CONFIG.rotationSize,
+  );
+  const [displayedGames, setDisplayedGames] = useState<GameWithConfig[]>([]);
   const [gameKey, setGameKey] = useState(0);
   const activeRef = useRef<HTMLDivElement | null>(null);
 
@@ -239,6 +161,42 @@ export default function GamesPage() {
     if (!active) return;
     activeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [active]);
+
+  useEffect(() => {
+    const loadGameConfig = async () => {
+      try {
+        const response = await fetch("/api/games/config", {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const json = await response.json();
+        const nextGames = Array.isArray(json?.data?.games)
+          ? (json.data.games as GameWithConfig[])
+          : [];
+        if (nextGames.length > 0) {
+          setGames(nextGames);
+        }
+        const nextRotation = Number(json?.data?.config?.rotationSize);
+        if (Number.isFinite(nextRotation) && nextRotation > 0) {
+          setRotationSize(nextRotation);
+        }
+      } catch {
+        // Keep defaults when config fetch fails.
+      }
+    };
+
+    loadGameConfig();
+  }, []);
+
+  useEffect(() => {
+    const playable = games.filter((game) => game.enabled && !game.comingSoon);
+    if (playable.length === 0) {
+      setDisplayedGames([]);
+      return;
+    }
+
+    setDisplayedGames(pickRotationByWeight(playable, rotationSize));
+  }, [games, rotationSize]);
 
   const grantReward = (reward: GameRewardPayload) => {
     setRewards((prev) => {
@@ -291,11 +249,31 @@ export default function GamesPage() {
   };
 
   const launchGame = (id: GameId) => {
+    saveRecentGame(id);
     setActive(id);
     setGameKey((k) => k + 1);
   };
 
-  const activeMeta = GAMES.find((g) => g.id === active);
+  const refreshRotation = () => {
+    const playable = games.filter((game) => game.enabled && !game.comingSoon);
+    if (playable.length === 0) return;
+    setDisplayedGames(pickRotationByWeight(playable, rotationSize));
+  };
+
+  const launchRandomGame = () => {
+    const playable = games.filter((game) => game.enabled && !game.comingSoon);
+    if (playable.length === 0) return;
+
+    const recent = loadRecentGames();
+    const candidates = playable.filter((game) => !recent.includes(game.id));
+    const pool = candidates.length > 0 ? candidates : playable;
+    const picked = pickRotationByWeight(pool, 1)[0];
+    if (!picked) return;
+
+    launchGame(picked.id);
+  };
+
+  const activeMeta = games.find((g) => g.id === active);
 
   return (
     <div className="space-y-6 animate-slide-up">
@@ -318,14 +296,40 @@ export default function GamesPage() {
           className="flex items-center gap-3 w-full sm:w-auto"
         >
           <div>
-            <p className="text-xl font-black text-kumi-text">
-              🪙 {wallet.coins}
+            <p className="text-xl font-black text-kumi-text inline-flex items-center gap-2">
+              <CurrencyIcon size={18} />
+              {wallet.coins}
             </p>
             <p className="text-xs font-bold text-kumi-muted">
-              {user?.role === "admin" ? "Admin coins" : "Your coins"}
+              {user?.role === "admin"
+                ? "Admin Kumi Dollar"
+                : "Your Kumi Dollar"}
             </p>
           </div>
         </KumiCard>
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <KumiButton
+          size="sm"
+          icon={<Shuffle className="w-4 h-4" />}
+          onClick={launchRandomGame}
+        >
+          {isParentsMode ? "Random o'yin" : "Random o'yin 🎲"}
+        </KumiButton>
+        <KumiButton
+          size="sm"
+          variant="outline"
+          icon={<RefreshCw className="w-4 h-4" />}
+          onClick={refreshRotation}
+        >
+          {isParentsMode ? "Ro'yxatni yangilash" : "Ro'yxatni yangilash 🔄"}
+        </KumiButton>
+        <KumiBadge
+          size="sm"
+          variant="blue"
+          label={`+${rewards.xp} XP · +${rewards.coins} Kumi Dollar (local)`}
+        />
       </div>
 
       {/* Active game panel */}
@@ -399,7 +403,7 @@ export default function GamesPage() {
 
       {/* Fun games grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        {GAMES.map((game) => {
+        {displayedGames.map((game) => {
           const isActive = active === game.id;
           return (
             <div
@@ -435,9 +439,7 @@ export default function GamesPage() {
               <p className="text-sm font-semibold text-kumi-muted mb-1">
                 {game.description}
               </p>
-              <p
-                className={`text-xs font-extrabold ${game.accentClass} mb-4`}
-              >
+              <p className={`text-xs font-extrabold ${game.accentClass} mb-4`}>
                 {"📚"} {game.what}
               </p>
 
@@ -477,6 +479,18 @@ export default function GamesPage() {
           );
         })}
       </div>
+
+      {displayedGames.length === 0 && (
+        <KumiCard bordered className="text-center py-10">
+          <p className="text-4xl mb-2">🎮</p>
+          <p className="text-xl font-black text-kumi-text">
+            Hozircha o'yin yo'q
+          </p>
+          <p className="text-kumi-muted font-semibold mt-1">
+            Admin paneldan kamida bitta o'yinni yoqing.
+          </p>
+        </KumiCard>
+      )}
 
       {/* Tips */}
       <KumiCard variant="blue" bordered className="flex items-start gap-3">

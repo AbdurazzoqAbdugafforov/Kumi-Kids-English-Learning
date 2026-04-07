@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState, useEffect } from "react";
 import { CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiCard } from "@/components/ui/KumiCard";
@@ -17,41 +17,84 @@ type WrongAnimalAnswer = {
   correctAnswer: string;
 };
 
-const QUESTION_BANK: AnimalQuestion[] = [
-  { emoji: "🦁", answer: "Lion", options: ["Lion", "Rabbit", "Tiger", "Dog"] },
-  { emoji: "🐰", answer: "Rabbit", options: ["Cat", "Rabbit", "Bear", "Fox"] },
-  {
-    emoji: "🐢",
-    answer: "Turtle",
-    options: ["Whale", "Bird", "Turtle", "Fish"],
-  },
-  {
-    emoji: "🐘",
-    answer: "Elephant",
-    options: ["Elephant", "Monkey", "Panda", "Horse"],
-  },
-  { emoji: "🦓", answer: "Zebra", options: ["Tiger", "Zebra", "Goat", "Duck"] },
-  { emoji: "🦊", answer: "Fox", options: ["Fox", "Cow", "Wolf", "Mouse"] },
-  {
-    emoji: "🐵",
-    answer: "Monkey",
-    options: ["Monkey", "Tiger", "Dolphin", "Bear"],
-  },
-];
-
 function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
 }
 
 export function AnimalGuessGame() {
+  const [bank, setBank] = useState<AnimalQuestion[]>([]);
+  const [questions, setQuestions] = useState<AnimalQuestion[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState("");
   const [finished, setFinished] = useState(false);
   const [wrongAnswers, setWrongAnswers] = useState<WrongAnimalAnswer[]>([]);
-  const questions = useMemo(() => shuffle(QUESTION_BANK).slice(0, 5), []);
+
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=animal-guess&limit=30&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+        if (!response.ok) {
+          setBank([]);
+          setQuestions([]);
+          return;
+        }
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: AnimalQuestion[] = items
+          .map((item: any) => ({
+            emoji: String(item?.emoji ?? ""),
+            answer: String(item?.answer ?? ""),
+            options: Array.isArray(item?.options)
+              ? item.options.map((option: unknown) => String(option))
+              : [],
+          }))
+          .filter(
+            (item: { emoji: string; answer: string; options: string[] }) =>
+              item.emoji && item.answer && item.options.length >= 2,
+          );
+
+        setBank(normalized);
+        setQuestions(shuffle(normalized).slice(0, 5));
+      } catch {
+        setBank([]);
+        setQuestions([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
+  }, []);
 
   const current = questions[questionIndex];
+
+  if (bankLoading) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-muted font-semibold">Savollar yuklanmoqda...</p>
+      </KumiCard>
+    );
+  }
+
+  if (bank.length < 5 || questions.length === 0 || !current) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-text font-black">
+          Bu o'yin uchun bazada yetarli savol yo'q
+        </p>
+        <p className="text-kumi-muted font-semibold mt-1">
+          Kamida 5 ta `animal-guess` item kiriting.
+        </p>
+      </KumiCard>
+    );
+  }
 
   const restart = () => {
     setQuestionIndex(0);
@@ -59,6 +102,7 @@ export function AnimalGuessGame() {
     setPicked("");
     setFinished(false);
     setWrongAnswers([]);
+    setQuestions(shuffle(bank).slice(0, 5));
   };
 
   const chooseAnswer = (option: string) => {

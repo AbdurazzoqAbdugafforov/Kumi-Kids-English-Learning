@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Save,
   Crown,
+  Gamepad2,
 } from "lucide-react";
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
@@ -27,6 +28,7 @@ import { LessonForm } from "@/components/admin/LessonForm";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter } from "next/navigation";
 import { LESSONS } from "@/lib/lessons";
+import { DEFAULT_GAME_CONFIG, type GameConfigItem } from "@/lib/game-catalog";
 
 interface LessonWordSummary {
   english: string;
@@ -79,9 +81,276 @@ interface UserSummary {
   createdAt: string;
 }
 
-type Tab = "tests" | "lessons" | "users" | "event" | "shop";
+type Tab = "tests" | "lessons" | "users" | "event" | "shop" | "games";
 type TestView = "list" | "create" | "edit";
 type LessonView = "list" | "create" | "edit";
+type EditableGameBankId =
+  | "word-match"
+  | "animal-guess"
+  | "missing-word"
+  | "category-pick"
+  | "count100"
+  | "spelling"
+  | "flash-sprint"
+  | "rhyme-match";
+
+const EDITABLE_GAME_BANK_IDS: EditableGameBankId[] = [
+  "word-match",
+  "animal-guess",
+  "missing-word",
+  "category-pick",
+  "count100",
+  "spelling",
+  "flash-sprint",
+  "rhyme-match",
+];
+
+const GAME_BANK_PREVIEW_LIMIT = 20;
+
+const GAME_BANK_SAMPLE: Record<EditableGameBankId, string> = {
+  "word-match": JSON.stringify(
+    [
+      { id: 1, word: "Apple", match: "🍎 Fruit" },
+      { id: 2, word: "Dog", match: "🐕 Animal" },
+      { id: 3, word: "Blue", match: "🔵 Color" },
+      { id: 4, word: "Run", match: "🏃 Action" },
+      { id: 5, word: "Teacher", match: "🧑‍🏫 Job" },
+    ],
+    null,
+    2,
+  ),
+  "animal-guess": JSON.stringify(
+    [
+      {
+        emoji: "🦁",
+        answer: "Lion",
+        options: ["Lion", "Tiger", "Rabbit", "Dog"],
+      },
+      {
+        emoji: "🐘",
+        answer: "Elephant",
+        options: ["Elephant", "Monkey", "Horse", "Panda"],
+      },
+      {
+        emoji: "🐧",
+        answer: "Penguin",
+        options: ["Penguin", "Duck", "Swan", "Parrot"],
+      },
+      {
+        emoji: "🦊",
+        answer: "Fox",
+        options: ["Fox", "Wolf", "Cat", "Cow"],
+      },
+      {
+        emoji: "🦒",
+        answer: "Giraffe",
+        options: ["Giraffe", "Camel", "Horse", "Goat"],
+      },
+    ],
+    null,
+    2,
+  ),
+  "missing-word": JSON.stringify(
+    [
+      {
+        sentence: "I ___ to school every day.",
+        answer: "go",
+        options: ["go", "goes", "going", "gone"],
+      },
+      {
+        sentence: "She ___ a red bag.",
+        answer: "has",
+        options: ["have", "has", "had", "having"],
+      },
+      {
+        sentence: "They ___ happy today.",
+        answer: "are",
+        options: ["is", "am", "are", "be"],
+      },
+      {
+        sentence: "The cat is ___ the table.",
+        answer: "under",
+        options: ["under", "on", "before", "between"],
+      },
+      {
+        sentence: "Can you ___ the window?",
+        answer: "open",
+        options: ["open", "opens", "opened", "opening"],
+      },
+    ],
+    null,
+    2,
+  ),
+  "category-pick": JSON.stringify(
+    [
+      { id: 1, word: "Dog", answer: "Animal" },
+      { id: 2, word: "Apple", answer: "Food" },
+      { id: 3, word: "Kitchen", answer: "Home" },
+      { id: 4, word: "Run", answer: "Action" },
+      { id: 5, word: "Blue", answer: "Color" },
+      { id: 6, word: "Tiger", answer: "Animal" },
+      { id: 7, word: "Rice", answer: "Food" },
+    ],
+    null,
+    2,
+  ),
+  count100: JSON.stringify(
+    [
+      { start: 10, step: 5, missing: 25, options: [20, 25, 30, 35] },
+      { start: 2, step: 2, missing: 10, options: [8, 10, 12, 14] },
+      { start: 30, step: 10, missing: 60, options: [50, 60, 70, 80] },
+      { start: 5, step: 5, missing: 20, options: [15, 20, 25, 30] },
+      { start: 1, step: 1, missing: 4, options: [3, 4, 5, 6] },
+    ],
+    null,
+    2,
+  ),
+  spelling: JSON.stringify(
+    [
+      { word: "APPLE", hint: "Fruit", emoji: "🍎" },
+      { word: "BOOK", hint: "Read this", emoji: "📚" },
+      { word: "SUN", hint: "Shines in sky", emoji: "☀️" },
+      { word: "DOG", hint: "A loyal pet", emoji: "🐶" },
+      { word: "TREE", hint: "Green plant", emoji: "🌳" },
+      { word: "MOON", hint: "At night", emoji: "🌙" },
+    ],
+    null,
+    2,
+  ),
+  "flash-sprint": JSON.stringify(
+    [
+      {
+        word: "apple",
+        correct: "an apple",
+        options: ["an apple", "a apple", "the apple"],
+      },
+      {
+        word: "book",
+        correct: "a book",
+        options: ["a book", "an book", "the book"],
+      },
+      {
+        word: "orange",
+        correct: "an orange",
+        options: ["an orange", "a orange", "the orange"],
+      },
+      {
+        word: "teacher",
+        correct: "a teacher",
+        options: ["a teacher", "an teacher", "the teacher"],
+      },
+      {
+        word: "umbrella",
+        correct: "an umbrella",
+        options: ["an umbrella", "a umbrella", "the umbrella"],
+      },
+      {
+        word: "ball",
+        correct: "a ball",
+        options: ["a ball", "an ball", "the ball"],
+      },
+      {
+        word: "school",
+        correct: "a school",
+        options: ["a school", "an school", "the school"],
+      },
+    ],
+    null,
+    2,
+  ),
+  "rhyme-match": JSON.stringify(
+    [
+      { base: "cat", correct: "hat", options: ["hat", "dog", "sun"] },
+      {
+        base: "star",
+        correct: "car",
+        options: ["car", "book", "fish"],
+      },
+      {
+        base: "rain",
+        correct: "train",
+        options: ["train", "tree", "cup"],
+      },
+      {
+        base: "cake",
+        correct: "lake",
+        options: ["lake", "ball", "bird"],
+      },
+      { base: "bee", correct: "tree", options: ["tree", "phone", "desk"] },
+    ],
+    null,
+    2,
+  ),
+};
+
+function getGameBankPreviewLine(
+  gameId: EditableGameBankId,
+  item: unknown,
+): string {
+  const row = (item ?? {}) as Record<string, unknown>;
+
+  if (gameId === "word-match") {
+    return `${String(row.word ?? "")}`.trim()
+      ? `${String(row.word ?? "")} → ${String(row.match ?? "")}`
+      : "";
+  }
+
+  if (gameId === "animal-guess") {
+    const options = Array.isArray(row.options)
+      ? row.options.map((option) => String(option)).join(", ")
+      : "";
+    return `${String(row.emoji ?? "")} ${String(row.answer ?? "")}`.trim()
+      ? `${String(row.emoji ?? "")} ${String(row.answer ?? "")} (${options})`
+      : "";
+  }
+
+  if (gameId === "missing-word") {
+    return `${String(row.sentence ?? "")}`.trim()
+      ? `${String(row.sentence ?? "")} [${String(row.answer ?? "")}]`
+      : "";
+  }
+
+  if (gameId === "category-pick") {
+    return `${String(row.word ?? "")}`.trim()
+      ? `${String(row.word ?? "")} → ${String(row.answer ?? "")}`
+      : "";
+  }
+
+  if (gameId === "count100") {
+    const options = Array.isArray(row.options)
+      ? row.options.map((option) => String(option)).join(", ")
+      : "";
+    return `${String(row.start ?? "")} +${String(row.step ?? "")}`.trim()
+      ? `start:${String(row.start ?? "")} step:${String(row.step ?? "")} missing:${String(row.missing ?? "")} (${options})`
+      : "";
+  }
+
+  if (gameId === "spelling") {
+    return `${String(row.word ?? "")}`.trim()
+      ? `${String(row.emoji ?? "")} ${String(row.word ?? "")} (${String(row.hint ?? "")})`
+      : "";
+  }
+
+  if (gameId === "flash-sprint") {
+    const options = Array.isArray(row.options)
+      ? row.options.map((option) => String(option)).join(", ")
+      : "";
+    return `${String(row.word ?? "")}`.trim()
+      ? `${String(row.word ?? "")} → ${String(row.correct ?? "")} (${options})`
+      : "";
+  }
+
+  if (gameId === "rhyme-match") {
+    const options = Array.isArray(row.options)
+      ? row.options.map((option) => String(option)).join(", ")
+      : "";
+    return `${String(row.base ?? "")}`.trim()
+      ? `${String(row.base ?? "")} → ${String(row.correct ?? "")} (${options})`
+      : "";
+  }
+
+  return "";
+}
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
@@ -185,6 +454,81 @@ export default function AdminPage() {
   const [usersLoading, setUsersLoading] = useState(true);
   const [deletingUser, setDeletingUser] = useState<string | null>(null);
   const [togglingRole, setTogglingRole] = useState<string | null>(null);
+
+  // ── Games config state ───────────────────────────────────────────────
+  const [gamesLoading, setGamesLoading] = useState(false);
+  const [gamesSaving, setGamesSaving] = useState(false);
+  const [gamesImporting, setGamesImporting] = useState(false);
+  const [gamesMessage, setGamesMessage] = useState<string | null>(null);
+  const [gameRotationSize, setGameRotationSize] = useState(
+    DEFAULT_GAME_CONFIG.rotationSize,
+  );
+  const [gameItems, setGameItems] = useState<GameConfigItem[]>(
+    DEFAULT_GAME_CONFIG.items,
+  );
+  const gameFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedGameBank, setSelectedGameBank] =
+    useState<EditableGameBankId>("word-match");
+  const [gameBankJson, setGameBankJson] = useState("[]");
+  const [gameBankLoading, setGameBankLoading] = useState(false);
+  const [gameBankSaving, setGameBankSaving] = useState(false);
+  const [gameBankMessage, setGameBankMessage] = useState<string | null>(null);
+  const [allGameBanksLoading, setAllGameBanksLoading] = useState(false);
+  const [allGameBankPage, setAllGameBankPage] = useState(1);
+  const [allGameBankItems, setAllGameBankItems] = useState<
+    Record<EditableGameBankId, unknown[]>
+  >({
+    "word-match": [],
+    "animal-guess": [],
+    "missing-word": [],
+    "category-pick": [],
+    count100: [],
+    spelling: [],
+    "flash-sprint": [],
+    "rhyme-match": [],
+  });
+  const [allGameBankTotalPages, setAllGameBankTotalPages] = useState<
+    Record<EditableGameBankId, number>
+  >({
+    "word-match": 1,
+    "animal-guess": 1,
+    "missing-word": 1,
+    "category-pick": 1,
+    count100: 1,
+    spelling: 1,
+    "flash-sprint": 1,
+    "rhyme-match": 1,
+  });
+  const [gameBankStats, setGameBankStats] = useState<
+    Record<EditableGameBankId, number>
+  >({
+    "word-match": 0,
+    "animal-guess": 0,
+    "missing-word": 0,
+    "category-pick": 0,
+    count100: 0,
+    spelling: 0,
+    "flash-sprint": 0,
+    "rhyme-match": 0,
+  });
+  const gameBankSample = GAME_BANK_SAMPLE[selectedGameBank];
+  const parsedGameBankItems = (() => {
+    try {
+      const parsed = JSON.parse(gameBankJson);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  const gameBankPreview = parsedGameBankItems
+    .map((item) => getGameBankPreviewLine(selectedGameBank, item))
+    .filter(Boolean);
+
+  const allGameBankMaxPages = Math.max(
+    1,
+    ...Object.values(allGameBankTotalPages),
+  );
 
   const makeEditableFromStatic = (
     lesson: (typeof LESSONS)[number],
@@ -370,6 +714,273 @@ export default function AdminPage() {
       setShopMsg("Network error");
     } finally {
       setShopLoading(false);
+    }
+  };
+
+  const loadGamesConfig = async () => {
+    setGamesLoading(true);
+    setGamesMessage(null);
+    try {
+      const res = await fetch("/api/admin/games-config", {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setGamesMessage(json.message ?? "Games config yuklanmadi");
+        return;
+      }
+
+      setGameRotationSize(Number(json.data?.config?.rotationSize ?? 6));
+      setGameItems(json.data?.config?.items ?? DEFAULT_GAME_CONFIG.items);
+    } catch {
+      setGamesMessage("Network error");
+    } finally {
+      setGamesLoading(false);
+    }
+  };
+
+  const handleSaveGamesConfig = async () => {
+    setGamesSaving(true);
+    setGamesMessage(null);
+    try {
+      const res = await fetch("/api/admin/games-config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rotationSize: gameRotationSize,
+          items: gameItems,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setGamesMessage(json.message ?? "Games config saqlanmadi");
+        return;
+      }
+      setGamesMessage("✅ Games config saqlandi");
+      setGameRotationSize(Number(json.data?.config?.rotationSize ?? 6));
+      setGameItems(json.data?.config?.items ?? DEFAULT_GAME_CONFIG.items);
+    } catch {
+      setGamesMessage("Network error");
+    } finally {
+      setGamesSaving(false);
+    }
+  };
+
+  const handleImportGamesConfig = async (file: File) => {
+    setGamesImporting(true);
+    setGamesMessage(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const payload = parsed?.config ?? parsed;
+
+      const response = await fetch("/api/admin/games-config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await response.json();
+
+      if (!response.ok) {
+        setGamesMessage(json.message ?? "JSON import xatoligi");
+        return;
+      }
+
+      setGameRotationSize(Number(json.data?.config?.rotationSize ?? 6));
+      setGameItems(json.data?.config?.items ?? DEFAULT_GAME_CONFIG.items);
+      setGamesMessage("✅ Games config import qilindi");
+    } catch {
+      setGamesMessage("JSON parse xatoligi");
+    } finally {
+      setGamesImporting(false);
+    }
+  };
+
+  const handleGamesFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      handleImportGamesConfig(file);
+    }
+    event.target.value = "";
+  };
+
+  const handleExportGamesConfig = () => {
+    const payload = {
+      rotationSize: gameRotationSize,
+      items: gameItems,
+      exportedAt: new Date().toISOString(),
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `kumi-games-config-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const loadGameBank = async (gameId: EditableGameBankId) => {
+    setGameBankLoading(true);
+    setGameBankMessage(null);
+    try {
+      const response = await fetch(
+        `/api/admin/game-bank?gameId=${gameId}&all=1`,
+        {
+          cache: "no-store",
+        },
+      );
+      const json = await response.json();
+      if (!response.ok) {
+        setGameBankMessage(json.message ?? "Game bank yuklanmadi");
+        return;
+      }
+
+      const items = Array.isArray(json.data?.items) ? json.data.items : [];
+      setGameBankJson(JSON.stringify(items, null, 2));
+      setGameBankStats((prev) => ({ ...prev, [gameId]: items.length }));
+      setAllGameBankItems((prev) => ({ ...prev, [gameId]: items }));
+      setGameBankMessage(`✅ ${gameId} bank yuklandi`);
+    } catch {
+      setGameBankMessage("Network error");
+    } finally {
+      setGameBankLoading(false);
+    }
+  };
+
+  const saveGameBank = async () => {
+    setGameBankSaving(true);
+    setGameBankMessage(null);
+    try {
+      const parsed = JSON.parse(gameBankJson);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        setGameBankMessage("JSON array bo'lishi va bo'sh bo'lmasligi kerak");
+        return;
+      }
+
+      const response = await fetch("/api/admin/game-bank", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          gameId: selectedGameBank,
+          items: parsed,
+        }),
+      });
+      const json = await response.json();
+      if (!response.ok) {
+        setGameBankMessage(json.message ?? "Saqlashda xatolik");
+        return;
+      }
+
+      setGameBankJson(JSON.stringify(json.data?.items ?? parsed, null, 2));
+      setGameBankStats((prev) => ({
+        ...prev,
+        [selectedGameBank]: parsed.length,
+      }));
+      setAllGameBankItems((prev) => ({
+        ...prev,
+        [selectedGameBank]: parsed,
+      }));
+      setGameBankMessage("✅ Game bank saqlandi");
+    } catch {
+      setGameBankMessage("JSON parse xatoligi");
+    } finally {
+      setGameBankSaving(false);
+    }
+  };
+
+  const loadGameBankStats = async () => {
+    try {
+      const response = await fetch("/api/admin/game-bank", {
+        cache: "no-store",
+      });
+      const json = await response.json();
+      if (!response.ok) return;
+
+      const stats = Array.isArray(json.data?.stats) ? json.data.stats : [];
+      const nextStats: Record<EditableGameBankId, number> = {
+        "word-match": 0,
+        "animal-guess": 0,
+        "missing-word": 0,
+        "category-pick": 0,
+        count100: 0,
+        spelling: 0,
+        "flash-sprint": 0,
+        "rhyme-match": 0,
+      };
+
+      for (const item of stats) {
+        const id = String(item?.gameId ?? "") as EditableGameBankId;
+        if (!EDITABLE_GAME_BANK_IDS.includes(id)) continue;
+        nextStats[id] = Number(item?.count ?? 0);
+      }
+
+      setGameBankStats(nextStats);
+    } catch {
+      // no-op; keep current stats
+    }
+  };
+
+  const loadAllGameBanks = async (page = 1) => {
+    setAllGameBanksLoading(true);
+    try {
+      const results = await Promise.all(
+        EDITABLE_GAME_BANK_IDS.map(async (gameId) => {
+          const response = await fetch(
+            `/api/admin/game-bank?gameId=${gameId}&page=${page}&limit=${GAME_BANK_PREVIEW_LIMIT}`,
+            {
+              cache: "no-store",
+            },
+          );
+          const json = await response.json();
+          if (!response.ok) return [gameId, [], 1] as const;
+          const items = Array.isArray(json.data?.items) ? json.data.items : [];
+          const totalPages = Math.max(
+            1,
+            Number(json.data?.pagination?.totalPages ?? 1),
+          );
+          return [gameId, items, totalPages] as const;
+        }),
+      );
+
+      const next: Record<EditableGameBankId, unknown[]> = {
+        "word-match": [],
+        "animal-guess": [],
+        "missing-word": [],
+        "category-pick": [],
+        count100: [],
+        spelling: [],
+        "flash-sprint": [],
+        "rhyme-match": [],
+      };
+
+      const nextPages: Record<EditableGameBankId, number> = {
+        "word-match": 1,
+        "animal-guess": 1,
+        "missing-word": 1,
+        "category-pick": 1,
+        count100: 1,
+        spelling: 1,
+        "flash-sprint": 1,
+        "rhyme-match": 1,
+      };
+
+      for (const [gameId, items, totalPages] of results) {
+        next[gameId] = items;
+        nextPages[gameId] = totalPages;
+      }
+
+      setAllGameBankItems(next);
+      setAllGameBankTotalPages(nextPages);
+      setAllGameBankPage(page);
+    } catch {
+      // no-op
+    } finally {
+      setAllGameBanksLoading(false);
     }
   };
 
@@ -564,6 +1175,10 @@ export default function AdminPage() {
       loadUsers();
       loadEvent();
       loadShopPromo();
+      loadGamesConfig();
+      loadGameBankStats();
+      loadAllGameBanks();
+      loadGameBank("word-match");
     }
   }, [user, authLoading, router]);
 
@@ -786,7 +1401,474 @@ export default function AdminPage() {
           <Crown className="w-4 h-4" />
           Avatar Shop
         </button>
+        <button
+          onClick={() => setActiveTab("games")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
+            activeTab === "games"
+              ? "bg-kumi-blue text-white shadow-sm"
+              : "bg-black/5 text-kumi-muted hover:bg-black/10"
+          }`}
+        >
+          <Gamepad2 className="w-4 h-4" />
+          Games Base
+        </button>
       </div>
+
+      {/* ── GAMES TAB ───────────────────────────────────────────────────── */}
+      {activeTab === "games" && (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <KumiCard variant="blue" bordered className="text-center">
+              <p className="text-3xl font-black text-white">
+                {gameItems.length}
+              </p>
+              <p className="text-xs font-bold text-white/80 mt-1">Jami o'yin</p>
+            </KumiCard>
+            <KumiCard variant="green" bordered className="text-center">
+              <p className="text-3xl font-black text-kumi-text">
+                {gameItems.filter((item) => item.enabled).length}
+              </p>
+              <p className="text-xs font-bold text-kumi-muted mt-1">Faol</p>
+            </KumiCard>
+            <KumiCard variant="yellow" bordered className="text-center">
+              <p className="text-3xl font-black text-kumi-text">
+                {gameRotationSize}
+              </p>
+              <p className="text-xs font-bold text-kumi-muted mt-1">Rotation</p>
+            </KumiCard>
+            <KumiCard variant="coral" bordered className="text-center">
+              <p className="text-3xl font-black text-white">
+                {Math.round(
+                  gameItems.reduce((sum, item) => sum + item.weight, 0) /
+                    Math.max(gameItems.length, 1),
+                )}
+              </p>
+              <p className="text-xs font-bold text-white/80 mt-1">
+                O'rt. weight
+              </p>
+            </KumiCard>
+          </div>
+
+          <KumiCard padding="md" className="space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <p className="text-lg font-black text-kumi-text">
+                  Games Base boshqaruvi
+                </p>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  O'yinlarni yoqing/o'chiring, random ehtimolini va ro'yxat
+                  hajmini sozlang.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="file"
+                  accept="application/json"
+                  ref={gameFileInputRef}
+                  onChange={handleGamesFileChange}
+                  className="hidden"
+                />
+                <KumiButton
+                  size="sm"
+                  variant="secondary"
+                  icon={<Save className="w-4 h-4" />}
+                  onClick={() => gameFileInputRef.current?.click()}
+                  disabled={gamesImporting || gamesLoading || gamesSaving}
+                >
+                  {gamesImporting ? "Import..." : "JSON import"}
+                </KumiButton>
+                <KumiButton
+                  size="sm"
+                  variant="outline"
+                  icon={<Save className="w-4 h-4" />}
+                  onClick={handleExportGamesConfig}
+                  disabled={gamesImporting || gamesLoading || gamesSaving}
+                >
+                  JSON export
+                </KumiButton>
+                <KumiButton
+                  size="sm"
+                  variant="outline"
+                  icon={<RefreshCw className="w-4 h-4" />}
+                  onClick={loadGamesConfig}
+                  disabled={gamesLoading}
+                >
+                  Yangilash
+                </KumiButton>
+                <KumiButton
+                  size="sm"
+                  icon={<Save className="w-4 h-4" />}
+                  onClick={handleSaveGamesConfig}
+                  disabled={gamesSaving || gamesLoading}
+                >
+                  {gamesSaving ? "Saqlanmoqda..." : "Saqlash"}
+                </KumiButton>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+              <label className="space-y-1">
+                <span className="text-sm font-extrabold text-kumi-muted">
+                  Frontend rotation hajmi (3-10)
+                </span>
+                <input
+                  type="number"
+                  min={3}
+                  max={10}
+                  value={gameRotationSize}
+                  onChange={(e) =>
+                    setGameRotationSize(
+                      Math.max(3, Math.min(10, Number(e.target.value) || 3)),
+                    )
+                  }
+                  className="w-full px-3 py-2 rounded-xl border-2 border-black/10 focus:border-kumi-blue outline-none"
+                />
+              </label>
+              <KumiButton
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setGameRotationSize(DEFAULT_GAME_CONFIG.rotationSize);
+                  setGameItems(DEFAULT_GAME_CONFIG.items);
+                }}
+              >
+                Defaultga qaytarish
+              </KumiButton>
+            </div>
+
+            {gamesLoading ? (
+              <div className="space-y-2">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="h-14 rounded-2xl bg-black/5 animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {gameItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-black/10 p-3 flex items-center gap-3 flex-wrap"
+                  >
+                    <label className="inline-flex items-center gap-2 font-extrabold text-kumi-text min-w-[180px]">
+                      <input
+                        type="checkbox"
+                        checked={item.enabled}
+                        onChange={(e) =>
+                          setGameItems((prev) =>
+                            prev.map((g) =>
+                              g.id === item.id
+                                ? { ...g, enabled: e.target.checked }
+                                : g,
+                            ),
+                          )
+                        }
+                      />
+                      {item.id}
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-sm font-semibold text-kumi-muted">
+                      Weight
+                      <input
+                        type="number"
+                        min={1}
+                        max={10}
+                        value={item.weight}
+                        onChange={(e) =>
+                          setGameItems((prev) =>
+                            prev.map((g) =>
+                              g.id === item.id
+                                ? {
+                                    ...g,
+                                    weight: Math.max(
+                                      1,
+                                      Math.min(10, Number(e.target.value) || 1),
+                                    ),
+                                  }
+                                : g,
+                            ),
+                          )
+                        }
+                        className="w-20 px-2 py-1 rounded-lg border border-black/10"
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {gamesMessage && (
+              <p className="text-sm font-black text-kumi-blue-dark">
+                {gamesMessage}
+              </p>
+            )}
+          </KumiCard>
+
+          <KumiCard padding="md" className="space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <p className="text-lg font-black text-kumi-text">
+                  O'yin savol bazasi (DB)
+                </p>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  Shu joyda o'yin ichidagi savollar/elementlar JSON orqali
+                  boshqariladi.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <KumiButton
+                  size="sm"
+                  variant="outline"
+                  icon={<RefreshCw className="w-4 h-4" />}
+                  onClick={() => loadGameBank(selectedGameBank)}
+                  disabled={gameBankLoading || gameBankSaving}
+                >
+                  Yuklash
+                </KumiButton>
+                <KumiButton
+                  size="sm"
+                  icon={<Save className="w-4 h-4" />}
+                  onClick={saveGameBank}
+                  disabled={gameBankLoading || gameBankSaving}
+                >
+                  {gameBankSaving ? "Saqlanmoqda..." : "Saqlash"}
+                </KumiButton>
+              </div>
+            </div>
+
+            <label className="space-y-1 block">
+              <span className="text-sm font-extrabold text-kumi-muted">
+                O'yin turi
+              </span>
+              <select
+                value={selectedGameBank}
+                onChange={(event) => {
+                  const next = event.target.value as EditableGameBankId;
+                  setSelectedGameBank(next);
+                  loadGameBank(next);
+                }}
+                className="w-full px-3 py-2 rounded-xl border-2 border-black/10 focus:border-kumi-blue outline-none bg-white"
+              >
+                <option value="word-match">word-match</option>
+                <option value="animal-guess">animal-guess</option>
+                <option value="missing-word">missing-word</option>
+                <option value="category-pick">category-pick</option>
+                <option value="count100">count100</option>
+                <option value="spelling">spelling</option>
+                <option value="flash-sprint">flash-sprint</option>
+                <option value="rhyme-match">rhyme-match</option>
+              </select>
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EDITABLE_GAME_BANK_IDS.map((gameId) => (
+                <div
+                  key={gameId}
+                  className={`rounded-xl border p-2 flex items-center justify-between ${
+                    selectedGameBank === gameId
+                      ? "border-kumi-blue bg-kumi-blue/10"
+                      : "border-black/10 bg-white"
+                  }`}
+                >
+                  <span className="text-xs font-extrabold text-kumi-text">
+                    {gameId}
+                  </span>
+                  <KumiBadge
+                    size="sm"
+                    variant="green"
+                    label={`${gameBankStats[gameId]} ta item`}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-black/10 bg-black/5 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-sm font-extrabold text-kumi-text">
+                  Bazadagi savollar (kategoriya bo'yicha)
+                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <KumiButton
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      loadAllGameBanks(Math.max(1, allGameBankPage - 1))
+                    }
+                    disabled={
+                      allGameBanksLoading ||
+                      gameBankLoading ||
+                      gameBankSaving ||
+                      allGameBankPage <= 1
+                    }
+                  >
+                    Oldingi
+                  </KumiButton>
+                  <span className="text-xs font-extrabold text-kumi-muted">
+                    Sahifa {allGameBankPage} / {allGameBankMaxPages}
+                  </span>
+                  <KumiButton
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      loadAllGameBanks(
+                        Math.min(allGameBankMaxPages, allGameBankPage + 1),
+                      )
+                    }
+                    disabled={
+                      allGameBanksLoading ||
+                      gameBankLoading ||
+                      gameBankSaving ||
+                      allGameBankPage >= allGameBankMaxPages
+                    }
+                  >
+                    Keyingi
+                  </KumiButton>
+                  <KumiButton
+                    size="sm"
+                    variant="outline"
+                    icon={<RefreshCw className="w-4 h-4" />}
+                    onClick={() => loadAllGameBanks(allGameBankPage)}
+                    disabled={
+                      allGameBanksLoading || gameBankLoading || gameBankSaving
+                    }
+                  >
+                    Yangilash
+                  </KumiButton>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3">
+                {EDITABLE_GAME_BANK_IDS.map((gameId) => {
+                  const lines = (allGameBankItems[gameId] ?? [])
+                    .map((item) => getGameBankPreviewLine(gameId, item))
+                    .filter(Boolean);
+
+                  return (
+                    <div
+                      key={`preview-${gameId}`}
+                      className="rounded-xl border border-black/10 bg-white p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+                        <p className="text-xs font-extrabold text-kumi-text uppercase tracking-wide">
+                          {gameId}
+                        </p>
+                        <KumiBadge
+                          size="sm"
+                          variant="blue"
+                          label={`${lines.length} ta (jami: ${gameBankStats[gameId]})`}
+                        />
+                      </div>
+
+                      <p className="text-[11px] font-semibold text-kumi-muted mb-2">
+                        Sahifa {allGameBankPage} /{" "}
+                        {allGameBankTotalPages[gameId] ?? 1}
+                      </p>
+
+                      {lines.length === 0 ? (
+                        <p className="text-xs font-semibold text-kumi-muted">
+                          Hozircha baza bo'sh.
+                        </p>
+                      ) : (
+                        <div className="max-h-44 overflow-auto space-y-1">
+                          {lines.map((line, index) => (
+                            <div
+                              key={`${gameId}-line-${index}`}
+                              className="text-xs font-semibold text-kumi-text border border-black/10 rounded-lg px-2 py-1"
+                            >
+                              {index + 1}. {line}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-black/10 bg-black/5 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-sm font-extrabold text-kumi-text">
+                  JSON format namunasi ({selectedGameBank})
+                </p>
+                <KumiButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setGameBankJson(gameBankSample)}
+                >
+                  Namunani qo'yish
+                </KumiButton>
+              </div>
+              <ul className="text-xs font-semibold text-kumi-muted list-disc list-inside space-y-1">
+                <li>Yuqoridagi editorga faqat array (`[]`) yuboring.</li>
+                <li>Kamida 5 ta item bo'lishi tavsiya qilinadi.</li>
+                <li>
+                  `category-pick` uchun `answer` qiymati: Animal | Food | Home |
+                  Action | Color.
+                </li>
+                <li>
+                  `animal-guess` va `missing-word` ichida `options` array
+                  bo'lishi shart.
+                </li>
+                <li>
+                  `count100` uchun format: `start`, `step`, `missing`,
+                  `options:number[]`.
+                </li>
+                <li>`spelling` uchun format: `word`, `hint`, `emoji`.</li>
+                <li>
+                  `flash-sprint` va `rhyme-match` ichida `correct` qiymati
+                  `options` ichida bo'lishi kerak.
+                </li>
+              </ul>
+              <pre className="whitespace-pre-wrap text-xs font-mono text-kumi-text bg-white rounded-lg p-2 border border-black/10">
+                {gameBankSample}
+              </pre>
+            </div>
+
+            <label className="space-y-1 block">
+              <span className="text-sm font-extrabold text-kumi-muted">
+                JSON items[]
+              </span>
+              <textarea
+                value={gameBankJson}
+                onChange={(event) => setGameBankJson(event.target.value)}
+                rows={16}
+                className="w-full px-3 py-2 rounded-xl border-2 border-black/10 focus:border-kumi-blue outline-none bg-white font-mono text-xs"
+              />
+            </label>
+
+            <div className="rounded-xl border border-black/10 bg-white p-3 space-y-2">
+              <p className="text-sm font-extrabold text-kumi-text">
+                Hozirgi bazadagi savollar ({gameBankPreview.length} ta)
+              </p>
+              {gameBankPreview.length === 0 ? (
+                <p className="text-xs font-semibold text-kumi-muted">
+                  Savollar ko'rinishi uchun avval JSONni yuklang yoki namunani
+                  qo'ying.
+                </p>
+              ) : (
+                <div className="max-h-64 overflow-auto space-y-1">
+                  {gameBankPreview.map((line, index) => (
+                    <div
+                      key={`${selectedGameBank}-${index}`}
+                      className="text-xs font-semibold text-kumi-text border border-black/10 rounded-lg px-2 py-1"
+                    >
+                      {index + 1}. {line}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {gameBankMessage && (
+              <p className="text-sm font-black text-kumi-blue-dark">
+                {gameBankMessage}
+              </p>
+            )}
+          </KumiCard>
+        </>
+      )}
 
       {/* ── TESTS TAB ───────────────────────────────────────────────────── */}
       {activeTab === "tests" && (
@@ -1333,247 +2415,257 @@ export default function AdminPage() {
               )}
               {eventForm && (
                 <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                <KumiCard variant="blue" bordered className="text-center">
-                  <p className="text-3xl font-black text-white">
-                    {eventClaimCount}
-                  </p>
-                  <p className="text-xs font-bold text-white/80 mt-1">
-                    Claim qilganlar
-                  </p>
-                </KumiCard>
-                <KumiCard variant="yellow" bordered className="text-center">
-                  <p className="text-3xl font-black text-kumi-text">
-                    {eventForm.rewardXp}
-                  </p>
-                  <p className="text-xs font-bold text-kumi-muted mt-1">
-                    XP mukofot
-                  </p>
-                </KumiCard>
-                <KumiCard variant="green" bordered className="text-center">
-                  <p className="text-3xl font-black text-kumi-text">
-                    {eventForm.rewardCoins}
-                  </p>
-                  <p className="text-xs font-bold text-kumi-muted mt-1">
-                    Coin mukofot
-                  </p>
-                </KumiCard>
-              </div>
-
-              <KumiCard bordered className="space-y-4">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <KumiCardTitle className="inline-flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-kumi-purple" />
-                    Joriy seasonal event
-                  </KumiCardTitle>
-                  <div className="flex items-center gap-2">
-                    <KumiButton
-                      variant="danger"
-                      size="sm"
-                      icon={<RefreshCw className="w-4 h-4" />}
-                      loading={eventResetting}
-                      onClick={handleResetClaims}
-                    >
-                      Reset Claims
-                    </KumiButton>
-                    <KumiButton
-                      variant="danger"
-                      size="sm"
-                      icon={<Trash2 className="w-4 h-4" />}
-                      loading={eventDeleting}
-                      onClick={handleDeleteEvent}
-                    >
-                      Eventni o'chirish
-                    </KumiButton>
-                    <KumiButton
-                      variant="success"
-                      size="sm"
-                      icon={<Save className="w-4 h-4" />}
-                      loading={eventSaving}
-                      onClick={handleSaveEvent}
-                    >
-                      Saqlash
-                    </KumiButton>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <KumiCard variant="blue" bordered className="text-center">
+                      <p className="text-3xl font-black text-white">
+                        {eventClaimCount}
+                      </p>
+                      <p className="text-xs font-bold text-white/80 mt-1">
+                        Claim qilganlar
+                      </p>
+                    </KumiCard>
+                    <KumiCard variant="yellow" bordered className="text-center">
+                      <p className="text-3xl font-black text-kumi-text">
+                        {eventForm.rewardXp}
+                      </p>
+                      <p className="text-xs font-bold text-kumi-muted mt-1">
+                        XP mukofot
+                      </p>
+                    </KumiCard>
+                    <KumiCard variant="green" bordered className="text-center">
+                      <p className="text-3xl font-black text-kumi-text">
+                        {eventForm.rewardCoins}
+                      </p>
+                      <p className="text-xs font-bold text-kumi-muted mt-1">
+                        Kumi Dollar mukofot
+                      </p>
+                    </KumiCard>
                   </div>
-                </div>
-                <p className="text-sm font-semibold text-kumi-muted">
-                  Bu yerda joriy event ma'lumotlarini tahrirlaysiz. "Reset
-                  Claims" hamma foydalanuvchilarning event claim holatini
-                  tiklaydi. "Eventni o'chirish" esa eventni faolsizlantiradi.
-                </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Event sarlavhasi
-                    </label>
-                    <input
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                      value={eventForm.title}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, title: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Event ID
-                    </label>
-                    <input
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 bg-black/5 font-semibold text-kumi-muted text-sm"
-                      value={eventForm.eventId}
-                      readOnly
-                    />
-                  </div>
-                </div>
+                  <KumiCard bordered className="space-y-4">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <KumiCardTitle className="inline-flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-kumi-purple" />
+                        Joriy seasonal event
+                      </KumiCardTitle>
+                      <div className="flex items-center gap-2">
+                        <KumiButton
+                          variant="danger"
+                          size="sm"
+                          icon={<RefreshCw className="w-4 h-4" />}
+                          loading={eventResetting}
+                          onClick={handleResetClaims}
+                        >
+                          Reset Claims
+                        </KumiButton>
+                        <KumiButton
+                          variant="danger"
+                          size="sm"
+                          icon={<Trash2 className="w-4 h-4" />}
+                          loading={eventDeleting}
+                          onClick={handleDeleteEvent}
+                        >
+                          Eventni o'chirish
+                        </KumiButton>
+                        <KumiButton
+                          variant="success"
+                          size="sm"
+                          icon={<Save className="w-4 h-4" />}
+                          loading={eventSaving}
+                          onClick={handleSaveEvent}
+                        >
+                          Saqlash
+                        </KumiButton>
+                      </div>
+                    </div>
+                    <p className="text-sm font-semibold text-kumi-muted">
+                      Bu yerda joriy event ma'lumotlarini tahrirlaysiz. "Reset
+                      Claims" hamma foydalanuvchilarning event claim holatini
+                      tiklaydi. "Eventni o'chirish" esa eventni
+                      faolsizlantiradi.
+                    </p>
 
-                <div>
-                  <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Missiya (foydalanuvchiga ko'rinadi)
-                  </label>
-                  <textarea
-                    rows={2}
-                    className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm resize-none"
-                    value={eventForm.mission}
-                    onChange={(e) =>
-                      setEventForm({ ...eventForm, mission: e.target.value })
-                    }
-                  />
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                          Event sarlavhasi
+                        </label>
+                        <input
+                          className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                          value={eventForm.title}
+                          onChange={(e) =>
+                            setEventForm({
+                              ...eventForm,
+                              title: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                          Event ID
+                        </label>
+                        <input
+                          className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 bg-black/5 font-semibold text-kumi-muted text-sm"
+                          value={eventForm.eventId}
+                          readOnly
+                        />
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div>
-                    <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      XP mukofot
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                      value={eventForm.rewardXp}
-                      onChange={(e) =>
-                        setEventForm({
-                          ...eventForm,
-                          rewardXp: Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Coin mukofot
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                      value={eventForm.rewardCoins}
-                      onChange={(e) =>
-                        setEventForm({
-                          ...eventForm,
-                          rewardCoins: Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Haftalik testlar soni
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                      value={eventForm.requirements.weeklySessions}
-                      onChange={(e) =>
-                        setEventForm({
-                          ...eventForm,
-                          requirements: {
-                            ...eventForm.requirements,
-                            weeklySessions: Number(e.target.value),
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Minimum o'rtacha %
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                      value={eventForm.requirements.minAverageScore}
-                      onChange={(e) =>
-                        setEventForm({
-                          ...eventForm,
-                          requirements: {
-                            ...eventForm.requirements,
-                            minAverageScore: Number(e.target.value),
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                </div>
+                    <div>
+                      <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                        Missiya (foydalanuvchiga ko'rinadi)
+                      </label>
+                      <textarea
+                        rows={2}
+                        className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm resize-none"
+                        value={eventForm.mission}
+                        onChange={(e) =>
+                          setEventForm({
+                            ...eventForm,
+                            mission: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
 
-                <div>
-                  <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Boshlanish sanasi (soat 07:00 da start bo'ladi)
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                    value={eventForm.startsAt ?? ""}
-                    onChange={(e) =>
-                      setEventForm({ ...eventForm, startsAt: e.target.value })
-                    }
-                  />
-                </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div>
+                        <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                          XP mukofot
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                          value={eventForm.rewardXp}
+                          onChange={(e) =>
+                            setEventForm({
+                              ...eventForm,
+                              rewardXp: Number(e.target.value),
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                          Kumi Dollar mukofot
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                          value={eventForm.rewardCoins}
+                          onChange={(e) =>
+                            setEventForm({
+                              ...eventForm,
+                              rewardCoins: Number(e.target.value),
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                          Haftalik testlar soni
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                          value={eventForm.requirements.weeklySessions}
+                          onChange={(e) =>
+                            setEventForm({
+                              ...eventForm,
+                              requirements: {
+                                ...eventForm.requirements,
+                                weeklySessions: Number(e.target.value),
+                              },
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                          Minimum o'rtacha %
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                          value={eventForm.requirements.minAverageScore}
+                          onChange={(e) =>
+                            setEventForm({
+                              ...eventForm,
+                              requirements: {
+                                ...eventForm.requirements,
+                                minAverageScore: Number(e.target.value),
+                              },
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
 
-                <div>
-                  <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                    Tugash vaqti
-                  </label>
-                    <input
-                      type="datetime-local"
-                      className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
-                      value={eventForm.endsAt ?? ""}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, endsAt: e.target.value })
-                      }
-                    />
-                </div>
+                    <div>
+                      <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                        Boshlanish sanasi (soat 07:00 da start bo'ladi)
+                      </label>
+                      <input
+                        type="date"
+                        className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                        value={eventForm.startsAt ?? ""}
+                        onChange={(e) =>
+                          setEventForm({
+                            ...eventForm,
+                            startsAt: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
 
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-bold text-kumi-muted">
-                    Event holati:
-                  </span>
-                  <button
-                    onClick={() =>
-                      setEventForm({
-                        ...eventForm,
-                        isActive: !eventForm.isActive,
-                      })
-                    }
-                    className={`px-4 py-1.5 rounded-2xl text-sm font-extrabold border-2 transition-all ${
-                      eventForm.isActive
-                        ? "bg-kumi-green/20 border-kumi-green text-kumi-green-dark"
-                        : "bg-black/5 border-black/15 text-kumi-muted"
-                    }`}
-                  >
-                    {eventForm.isActive ? "✅ Aktiv" : "⏸ Nofaol"}
-                  </button>
-                </div>
+                    <div>
+                      <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
+                        Tugash vaqti
+                      </label>
+                      <input
+                        type="datetime-local"
+                        className="w-full px-3 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-purple outline-none font-semibold text-kumi-text bg-kumi-bg text-sm"
+                        value={eventForm.endsAt ?? ""}
+                        onChange={(e) =>
+                          setEventForm({ ...eventForm, endsAt: e.target.value })
+                        }
+                      />
+                    </div>
 
-                {eventMsg && (
-                  <p className="text-sm font-bold text-kumi-muted">
-                    {eventMsg}
-                  </p>
-                )}
-              </KumiCard>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold text-kumi-muted">
+                        Event holati:
+                      </span>
+                      <button
+                        onClick={() =>
+                          setEventForm({
+                            ...eventForm,
+                            isActive: !eventForm.isActive,
+                          })
+                        }
+                        className={`px-4 py-1.5 rounded-2xl text-sm font-extrabold border-2 transition-all ${
+                          eventForm.isActive
+                            ? "bg-kumi-green/20 border-kumi-green text-kumi-green-dark"
+                            : "bg-black/5 border-black/15 text-kumi-muted"
+                        }`}
+                      >
+                        {eventForm.isActive ? "✅ Aktiv" : "⏸ Nofaol"}
+                      </button>
+                    </div>
+
+                    {eventMsg && (
+                      <p className="text-sm font-bold text-kumi-muted">
+                        {eventMsg}
+                      </p>
+                    )}
+                  </KumiCard>
                 </>
               )}
 
@@ -1669,7 +2761,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
-                      Coin mukofot
+                      Kumi Dollar mukofot
                     </label>
                     <input
                       type="number"
@@ -1811,7 +2903,7 @@ export default function AdminPage() {
                       >
                         {shopItems.map((item) => (
                           <option key={item.id} value={item.id}>
-                            {item.name} — {item.price} coins
+                            {item.name} — {item.price} Kumi Dollar
                           </option>
                         ))}
                       </select>
@@ -1875,9 +2967,7 @@ export default function AdminPage() {
                 )}
 
                 {shopMsg && (
-                  <p className="text-sm font-bold text-kumi-muted">
-                    {shopMsg}
-                  </p>
+                  <p className="text-sm font-bold text-kumi-muted">{shopMsg}</p>
                 )}
               </KumiCard>
             </div>

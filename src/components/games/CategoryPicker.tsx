@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState, useEffect } from "react";
 import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { KumiCard } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
@@ -19,19 +19,6 @@ interface CategoryPickerGameProps {
   }) => void;
 }
 
-const QUESTIONS: CategoryQuestion[] = [
-  { id: 1, word: "Dog", answer: "Animal" },
-  { id: 2, word: "Apple", answer: "Food" },
-  { id: 3, word: "Roof", answer: "Home" },
-  { id: 4, word: "Run", answer: "Action" },
-  { id: 5, word: "Blue", answer: "Color" },
-  { id: 6, word: "Cat", answer: "Animal" },
-  { id: 7, word: "Bread", answer: "Food" },
-  { id: 8, word: "Window", answer: "Home" },
-  { id: 9, word: "Jump", answer: "Action" },
-  { id: 10, word: "Green", answer: "Color" },
-];
-
 const CATEGORIES: Array<CategoryQuestion["answer"]> = [
   "Animal",
   "Food",
@@ -45,7 +32,9 @@ function shuffle<T>(arr: T[]) {
 }
 
 export function CategoryPickerGame({ onReward }: CategoryPickerGameProps) {
-  const rounds = useMemo(() => shuffle(QUESTIONS).slice(0, 7), []);
+  const [bank, setBank] = useState<CategoryQuestion[]>([]);
+  const [rounds, setRounds] = useState<CategoryQuestion[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -54,7 +43,69 @@ export function CategoryPickerGame({ onReward }: CategoryPickerGameProps) {
     null,
   );
 
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=category-pick&limit=40&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+        if (!response.ok) {
+          setBank([]);
+          setRounds([]);
+          return;
+        }
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: CategoryQuestion[] = items
+          .map((item: any, index: number) => ({
+            id: Number(item?.id ?? index + 1),
+            word: String(item?.word ?? ""),
+            answer: String(item?.answer ?? "") as CategoryQuestion["answer"],
+          }))
+          .filter(
+            (item: CategoryQuestion) =>
+              item.word &&
+              CATEGORIES.includes(item.answer as CategoryQuestion["answer"]),
+          );
+
+        setBank(normalized);
+        setRounds(shuffle(normalized).slice(0, 7));
+      } catch {
+        setBank([]);
+        setRounds([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
+  }, []);
+
   const current = rounds[index];
+
+  if (bankLoading) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-muted font-semibold">Savollar yuklanmoqda...</p>
+      </KumiCard>
+    );
+  }
+
+  if (bank.length < 7 || rounds.length === 0 || !current) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-text font-black">
+          Bu o'yin uchun bazada yetarli savol yo'q
+        </p>
+        <p className="text-kumi-muted font-semibold mt-1">
+          Kamida 7 ta `category-pick` item kiriting.
+        </p>
+      </KumiCard>
+    );
+  }
 
   function pickCategory(category: CategoryQuestion["answer"]) {
     if (picked || done) return;
@@ -78,7 +129,12 @@ export function CategoryPickerGame({ onReward }: CategoryPickerGameProps) {
   }
 
   function restart() {
-    window.location.reload();
+    setIndex(0);
+    setScore(0);
+    setPicked(null);
+    setDone(false);
+    setEarned(null);
+    setRounds(shuffle(bank).slice(0, 7));
   }
 
   return (

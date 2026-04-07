@@ -71,7 +71,7 @@ export function HouseBuilderGame({
     garden: false,
   });
   const [message, setMessage] = useState(
-    "Coin sarflab uy qismlarini bittadan qurishni boshlang.",
+    "Kumi Dollar sarflab uy qismlarini bittadan qurishni boshlang.",
   );
   const [loaded, setLoaded] = useState(false);
 
@@ -335,7 +335,7 @@ export function HouseBuilderGame({
     }
 
     if (availableCoins < part.cost) {
-      setMessage(`Coin yetarli emas. ${part.cost} coin kerak.`);
+      setMessage(`Kumi Dollar yetarli emas. ${part.cost} Kumi Dollar kerak.`);
       return;
     }
 
@@ -347,7 +347,9 @@ export function HouseBuilderGame({
       : true;
 
     if (!ok) {
-      setMessage("Coin sarflashda xatolik bo'ldi. Qayta urinib ko'ring.");
+      setMessage(
+        "Kumi Dollar sarflashda xatolik bo'ldi. Qayta urinib ko'ring.",
+      );
       return;
     }
 
@@ -364,7 +366,7 @@ export function HouseBuilderGame({
       windows: false,
       garden: false,
     });
-    setMessage("Yangi loyiha boshlandi. Qismlarni coin bilan quring.");
+    setMessage("Yangi loyiha boshlandi. Qismlarni Kumi Dollar bilan quring.");
   };
 
   return (
@@ -387,8 +389,8 @@ export function HouseBuilderGame({
                   House Builder 3D
                 </p>
                 <p className="text-sm font-semibold text-kumi-muted">
-                  Darsdan topilgan coinlarni sarflab uy quring va 3D ko'rinishni
-                  to'ldiring.
+                  Darsdan topilgan Kumi Dollarni sarflab uy quring va 3D
+                  ko'rinishni to'ldiring.
                 </p>
               </div>
             </div>
@@ -419,7 +421,7 @@ export function HouseBuilderGame({
               <p className="mt-2 text-xs font-semibold text-kumi-muted">
                 {isComplete
                   ? "Barcha qismlar tayyor! Endi yangi loyiha boshlashingiz mumkin."
-                  : `Keyingi qadam: ${nextPart?.label} (${nextPart?.cost} coin).`}
+                  : `Keyingi qadam: ${nextPart?.label} (${nextPart?.cost} Kumi Dollar).`}
               </p>
             </div>
             <div className="rounded-2xl border border-white/60 bg-white/80 p-4 shadow-kumi-sm">
@@ -455,12 +457,12 @@ export function HouseBuilderGame({
                 </p>
                 <p className="text-xs font-semibold text-kumi-muted">
                   {nextPart
-                    ? `Narx: ${nextPart.cost} coin`
+                    ? `Narx: ${nextPart.cost} Kumi Dollar`
                     : "Barcha qismlar qurildi."}
                 </p>
               </div>
               <KumiBadge
-                label={nextPart ? `${nextPart.cost} coin` : "100%"}
+                label={nextPart ? `${nextPart.cost} Kumi Dollar` : "100%"}
                 variant={nextPart ? "yellow" : "green"}
                 size="sm"
               />
@@ -477,7 +479,7 @@ export function HouseBuilderGame({
               </div>
               <div className="rounded-2xl bg-kumi-green/15 p-4">
                 <p className="text-xs font-bold uppercase text-kumi-muted">
-                  Mavjud coin
+                  Mavjud Kumi Dollar
                 </p>
                 <p className="text-2xl font-black text-kumi-text">
                   🪙 {availableCoins}
@@ -499,7 +501,8 @@ export function HouseBuilderGame({
                 Qayta loyiha
               </KumiButton>
               <p className="text-xs font-semibold text-kumi-muted">
-                Coin yetmasa, darslarni davom ettirib coin yig'ing.
+                Kumi Dollar yetmasa, darslarni davom ettirib Kumi Dollar
+                yig'ing.
               </p>
             </div>
           </KumiCard>
@@ -584,7 +587,7 @@ export function HouseBuilderGame({
                   )}
                 </div>
                 <p className="text-xs font-semibold text-kumi-muted">
-                  Narx: {part.cost} coin
+                  Narx: {part.cost} Kumi Dollar
                 </p>
                 <KumiButton
                   size="sm"

@@ -52,8 +52,8 @@ const PRIZES: Prize[] = [
   {
     id: "coin-cloud",
     emoji: "🪙",
-    title: "Coin Cloud",
-    description: "A shiny coin gift for happy players.",
+    title: "Kumi Dollar Cloud",
+    description: "A shiny Kumi Dollar gift for happy players.",
     type: "currency",
     xp: 6,
     coins: 18,
@@ -103,7 +103,7 @@ const PRIZES: Prize[] = [
     id: "rainbow-box",
     emoji: "🎁",
     title: "Rainbow Box",
-    description: "Open it to get coins and XP together.",
+    description: "Open it to get Kumi Dollar and XP together.",
     type: "mixed",
     xp: 16,
     coins: 12,
@@ -179,7 +179,7 @@ function buildMachineSlots(): MachineSlot[] {
 function prizePreviewText(prize: Prize) {
   const parts = [];
 
-  if (prize.coins > 0) parts.push(`🪙 ${prize.coins} coin`);
+  if (prize.coins > 0) parts.push(`🪙 ${prize.coins} Kumi Dollar`);
   if (prize.xp > 0) parts.push(`⭐ ${prize.xp} XP`);
   if (prize.itemName) parts.push(`🎁 ${prize.itemName}`);
 
@@ -263,11 +263,11 @@ export function LuckyMachineGame({
       });
 
       if (!canSpend) {
-        setStatusText("Yana o'ynash uchun coin yetarli emas.");
+        setStatusText("Yana o'ynash uchun Kumi Dollar yetarli emas.");
         return;
       }
 
-      setStatusText("Coin ishlatildi. Endi toyga yetib boring!");
+      setStatusText("Kumi Dollar ishlatildi. Endi toyga yetib boring!");
     }
 
     setLastPrize(null);
@@ -598,7 +598,7 @@ export function LuckyMachineGame({
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <KumiCard variant="green" bordered className="text-center p-3">
                   <p className="text-xs font-black uppercase text-kumi-muted">
-                    Coin
+                    Kumi Dollar
                   </p>
                   <p className="text-xl font-black text-kumi-text">
                     🪙 {availableCoins}
@@ -767,7 +767,7 @@ export function LuckyMachineGame({
             </div>
             <div className="rounded-2xl bg-kumi-green/15 p-4 text-center">
               <p className="text-xs font-black uppercase text-kumi-muted">
-                Coin
+                Kumi Dollar
               </p>
               <p className="text-2xl font-black text-kumi-text">
                 🪙 {totalCoinsWon}

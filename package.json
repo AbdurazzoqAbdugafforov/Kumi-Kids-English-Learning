@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "tsx src/scripts/seed.ts",
-    "reset:users": "tsx src/scripts/reset-users-progress.ts"
+    "reset:users": "tsx src/scripts/reset-users-progress.ts",
+    "seed:games": "tsx src/scripts/seed-games.ts"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",

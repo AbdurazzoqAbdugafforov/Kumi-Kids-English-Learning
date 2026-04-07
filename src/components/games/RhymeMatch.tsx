@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Music2,
   RefreshCw,
@@ -17,27 +17,66 @@ type RhymeQuestion = {
   options: string[];
 };
 
-const RHYMES: RhymeQuestion[] = [
-  { base: "cat", correct: "hat", options: ["hat", "dog", "sun"] },
-  { base: "star", correct: "car", options: ["car", "book", "fish"] },
-  { base: "rain", correct: "train", options: ["train", "tree", "cup"] },
-  { base: "cake", correct: "lake", options: ["lake", "ball", "bird"] },
-  { base: "bee", correct: "tree", options: ["tree", "phone", "desk"] },
-  { base: "light", correct: "kite", options: ["kite", "apple", "chair"] },
-  { base: "mouse", correct: "house", options: ["house", "cloud", "ring"] },
-];
-
 function shuffle<T>(arr: T[]) {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
 export function RhymeMatchGame() {
-  const questions = useMemo(() => shuffle(RHYMES).slice(0, 5), []);
+  const [bank, setBank] = useState<RhymeQuestion[]>([]);
+  const [questions, setQuestions] = useState<RhymeQuestion[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState("");
   const [finished, setFinished] = useState(false);
   const current = questions[index];
+
+  useEffect(() => {
+    const loadBank = async () => {
+      try {
+        const response = await fetch(
+          "/api/games/bank?gameId=rhyme-match&limit=30&random=1",
+          {
+            cache: "no-store",
+          },
+        );
+
+        if (!response.ok) {
+          setBank([]);
+          setQuestions([]);
+          return;
+        }
+
+        const json = await response.json();
+        const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+        const normalized: RhymeQuestion[] = items
+          .map((item: any) => ({
+            base: String(item?.base ?? "").trim(),
+            correct: String(item?.correct ?? "").trim(),
+            options: Array.isArray(item?.options)
+              ? item.options.map((option: unknown) => String(option))
+              : [],
+          }))
+          .filter(
+            (item: RhymeQuestion) =>
+              item.base &&
+              item.correct &&
+              item.options.length >= 2 &&
+              item.options.includes(item.correct),
+          );
+
+        setBank(normalized);
+        setQuestions(shuffle(normalized).slice(0, 5));
+      } catch {
+        setBank([]);
+        setQuestions([]);
+      } finally {
+        setBankLoading(false);
+      }
+    };
+
+    loadBank();
+  }, []);
 
   const pick = (option: string) => {
     if (picked || finished) return;
@@ -59,7 +98,29 @@ export function RhymeMatchGame() {
     setScore(0);
     setPicked("");
     setFinished(false);
+    setQuestions(shuffle(bank).slice(0, 5));
   };
+
+  if (bankLoading) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-muted font-semibold">Savollar yuklanmoqda...</p>
+      </KumiCard>
+    );
+  }
+
+  if (bank.length < 5 || questions.length === 0 || !current) {
+    return (
+      <KumiCard bordered className="text-center py-8">
+        <p className="text-kumi-text font-black">
+          Bu o'yin uchun bazada yetarli savol yo'q
+        </p>
+        <p className="text-kumi-muted font-semibold mt-1">
+          Kamida 5 ta `rhyme-match` item kiriting.
+        </p>
+      </KumiCard>
+    );
+  }
 
   return (
     <div className="space-y-4">

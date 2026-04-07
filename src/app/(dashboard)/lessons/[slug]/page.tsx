@@ -192,10 +192,7 @@ export default function LessonDetailPage({
     // Backfill missing completion timestamps so the 07:00 unlock window does not shift on every refresh
     const isPassed = (lessonId: string) =>
       (scores[lessonId] ?? 0) >= 67 || extra[lessonId] === true;
-    const passedIds = new Set([
-      ...Object.keys(scores),
-      ...Object.keys(extra),
-    ]);
+    const passedIds = new Set([...Object.keys(scores), ...Object.keys(extra)]);
     const missingCompletedAt = Array.from(passedIds).filter(
       (lessonId) =>
         isPassed(lessonId) && completionTimes[lessonId] === undefined,

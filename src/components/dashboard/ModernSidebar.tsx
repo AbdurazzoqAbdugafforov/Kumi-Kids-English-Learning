@@ -14,6 +14,7 @@ import {
   Trophy,
   Sparkles,
   Crown,
+  Shield,
   LogOut,
   UserCircle,
 } from "lucide-react";
@@ -22,6 +23,13 @@ type NavItem = {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  hasAlert?: boolean;
+};
+
+type NavSection = {
+  key: string;
+  title: string;
+  items: NavItem[];
 };
 
 type UserType = {
@@ -64,7 +72,46 @@ export default function ModernSidebar({
     "bg-rose-100 text-rose-700",
   ];
 
-  const mobileNavItems = navItems.slice(0, 6);
+  const mobileNavItems = navItems;
+  const modeTitle = isParentsMode ? "Parents Mode" : "Kids Mode";
+  const modeHint = isParentsMode
+    ? "Analytics and structured navigation"
+    : "Fun labels and playful navigation";
+
+  const corePaths = [
+    "/dashboard",
+    "/lessons",
+    "/tests",
+    "/analytics",
+    "/games",
+    "/videos",
+  ];
+  const extraPaths = [
+    "/seasonal-event",
+    "/avatar-shop",
+    "/leaderboard",
+    "/support",
+    "/profile",
+  ];
+  const adminPaths = ["/dashboard/admin", "/dashboard/admin/support"];
+
+  const coreItems = corePaths
+    .map((path) => navItems.find((item) => item.href === path))
+    .filter((item): item is NavItem => Boolean(item));
+
+  const extraItems = extraPaths
+    .map((path) => navItems.find((item) => item.href === path))
+    .filter((item): item is NavItem => Boolean(item));
+
+  const adminItems = adminPaths
+    .map((path) => navItems.find((item) => item.href === path))
+    .filter((item): item is NavItem => Boolean(item));
+
+  const navSections: NavSection[] = [
+    { key: "core", title: "Asosiy", items: coreItems },
+    { key: "extra", title: "Qo'shimcha", items: extraItems },
+    { key: "admin", title: "Admin", items: adminItems },
+  ].filter((section) => section.items.length > 0);
 
   return (
     <>
@@ -115,43 +162,85 @@ export default function ModernSidebar({
 
         <button
           onClick={onToggleMode}
-          className={`mb-2 px-3 py-2 rounded-full border-2 text-sm font-bold transition-all duration-150 shadow-sm ${
+          className={`mb-2 w-full rounded-2xl border-2 px-3 py-2.5 text-left transition-all duration-150 shadow-sm ${
             isParentsMode
-              ? "bg-gradient-to-r from-blue-100 to-blue-50 border-blue-400 text-blue-700"
-              : "bg-gradient-to-r from-yellow-100 to-yellow-50 border-yellow-400 text-yellow-800"
+              ? "bg-gradient-to-r from-blue-100 to-blue-50 border-blue-400"
+              : "bg-gradient-to-r from-yellow-100 to-yellow-50 border-yellow-400"
           }`}
         >
-          {isParentsMode ? "Parents Mode: ON" : "Parents Mode: OFF (Kids)"}
-        </button>
-
-        <nav className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-2 pb-4">
-          {navItems.map(({ href, label, icon: Icon }, idx) => {
-            const active =
-              pathname === href || pathname?.startsWith(href + "/");
-            const colorClass = bubbleColors[idx % bubbleColors.length];
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-base transition-all transform ${
-                  active
-                    ? "bg-yellow-300/40 scale-100 shadow-inner"
-                    : "hover:-translate-y-0.5 hover:shadow-md"
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p
+                className={`text-sm font-extrabold ${
+                  isParentsMode ? "text-blue-800" : "text-yellow-900"
                 }`}
               >
-                <div
-                  className={`w-10 h-10 flex items-center justify-center rounded-xl ${colorClass} flex-shrink-0`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <span
-                  className={`text-yellow-900 ${active ? "text-lg" : "text-base"}`}
-                >
-                  {label}
-                </span>
-              </Link>
-            );
-          })}
+                {modeTitle}
+              </p>
+              <p
+                className={`text-[11px] font-semibold ${
+                  isParentsMode ? "text-blue-700" : "text-yellow-700"
+                }`}
+              >
+                {modeHint}
+              </p>
+            </div>
+            <div
+              className={`inline-flex h-6 min-w-12 items-center rounded-full px-1 ${
+                isParentsMode ? "bg-blue-300/80" : "bg-yellow-300/80"
+              }`}
+            >
+              <span
+                className={`h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                  isParentsMode ? "translate-x-6" : "translate-x-0"
+                }`}
+              />
+            </div>
+          </div>
+        </button>
+
+        <nav className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto pr-2 pb-4">
+          {navSections.map((section) => (
+            <div key={section.key} className="space-y-1">
+              <p className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-yellow-700/80">
+                {section.title}
+              </p>
+              {section.items.map(
+                ({ href, label, icon: Icon, hasAlert }, idx) => {
+                  const active =
+                    pathname === href || pathname?.startsWith(href + "/");
+                  const colorClass = bubbleColors[idx % bubbleColors.length];
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-base transition-all transform ${
+                        active
+                          ? "bg-yellow-300/40 scale-100 shadow-inner"
+                          : "hover:-translate-y-0.5 hover:shadow-md"
+                      }`}
+                    >
+                      <div
+                        className={`w-10 h-10 flex items-center justify-center rounded-xl ${colorClass} flex-shrink-0`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`text-yellow-900 ${active ? "text-lg" : "text-base"}`}
+                        >
+                          {label}
+                        </span>
+                        {hasAlert && (
+                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-kumi-coral" />
+                        )}
+                      </div>
+                    </Link>
+                  );
+                },
+              )}
+            </div>
+          ))}
         </nav>
 
         <div className="mt-auto">
@@ -166,7 +255,29 @@ export default function ModernSidebar({
 
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t-2 border-yellow-100 bg-gradient-to-r from-yellow-50 via-amber-50/70 to-white px-2 py-2 shadow-2xl">
         <nav className="flex items-center gap-2 overflow-x-auto pb-1">
-          {mobileNavItems.map(({ href, label, icon: Icon }, idx) => {
+          <button
+            onClick={onToggleMode}
+            className={`min-w-[86px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl border transition-all ${
+              isParentsMode
+                ? "bg-blue-100 border-blue-300"
+                : "bg-yellow-100 border-yellow-300"
+            }`}
+          >
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                isParentsMode
+                  ? "bg-blue-200 text-blue-700"
+                  : "bg-yellow-200 text-yellow-800"
+              }`}
+            >
+              <Shield className="w-4 h-4" />
+            </div>
+            <span className="text-[11px] leading-tight text-yellow-900 text-center line-clamp-1">
+              {isParentsMode ? "Parents" : "Kids"}
+            </span>
+          </button>
+
+          {mobileNavItems.map(({ href, label, icon: Icon, hasAlert }, idx) => {
             const active =
               pathname === href || pathname?.startsWith(href + "/");
             const colorClass = bubbleColors[idx % bubbleColors.length];
@@ -188,6 +299,9 @@ export default function ModernSidebar({
                 <span className="text-[11px] leading-tight text-yellow-900 text-center line-clamp-1">
                   {label.split(" ")[0]}
                 </span>
+                {hasAlert && (
+                  <span className="inline-block w-2 h-2 rounded-full bg-kumi-coral" />
+                )}
               </Link>
             );
           })}

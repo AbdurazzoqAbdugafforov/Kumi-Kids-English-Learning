@@ -8,6 +8,9 @@ import {
   Clock3,
   Award,
   Sparkles,
+  CalendarDays,
+  Gauge,
+  Activity,
 } from "lucide-react";
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
 import { KumiBadge } from "@/components/ui/KumiBadge";
@@ -97,6 +100,35 @@ export default function AnalyticsPage() {
       ? `${Math.floor(avgTime / 60)}m ${avgTime % 60}s`
       : `${avgTime}s`;
 
+  const activeDays = data?.scoreTrend.length ?? 0;
+  const consistency = Math.min(100, Math.round((activeDays / 30) * 100));
+
+  const totalStudySeconds =
+    data?.scoreTrend.reduce(
+      (sum, row) => sum + row.avgTime * row.sessions,
+      0,
+    ) ?? 0;
+  const totalStudyHours = (totalStudySeconds / 3600).toFixed(1);
+
+  const bestDay =
+    data?.scoreTrend && data.scoreTrend.length > 0
+      ? [...data.scoreTrend].sort((a, b) => b.avgScore - a.avgScore)[0]
+      : null;
+
+  const weakestCategory =
+    data?.categoryBreakdown && data.categoryBreakdown.length > 0
+      ? [...data.categoryBreakdown].sort((a, b) => a.avgScore - b.avgScore)[0]
+      : null;
+
+  const masteryLabel =
+    avgScore >= 85
+      ? "Excellent"
+      : avgScore >= 70
+        ? "Strong"
+        : avgScore >= 55
+          ? "Growing"
+          : "Starter";
+
   return (
     <div className="space-y-6 animate-slide-up">
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -117,7 +149,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Summary stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <KumiCard
           variant="blue"
           bordered
@@ -165,6 +197,51 @@ export default function AnalyticsPage() {
             <Clock3 className="w-6 h-6 text-kumi-green-dark" />
           </div>
         </KumiCard>
+
+        <KumiCard bordered className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-kumi-muted">Consistency</p>
+            <p className="text-4xl font-black text-kumi-text leading-tight mt-1">
+              {consistency}%
+            </p>
+            <p className="text-xs text-kumi-muted font-semibold mt-1">
+              {activeDays} / 30 days active
+            </p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-kumi-blue/10 flex items-center justify-center">
+            <CalendarDays className="w-6 h-6 text-kumi-blue" />
+          </div>
+        </KumiCard>
+
+        <KumiCard bordered className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-kumi-muted">Mastery Level</p>
+            <p className="text-4xl font-black text-kumi-text leading-tight mt-1">
+              {masteryLabel}
+            </p>
+            <p className="text-xs text-kumi-muted font-semibold mt-1">
+              Based on avg score {avgScore}%
+            </p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-kumi-yellow/30 flex items-center justify-center">
+            <Gauge className="w-6 h-6 text-kumi-yellow-dark" />
+          </div>
+        </KumiCard>
+
+        <KumiCard bordered className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-kumi-muted">Study Time</p>
+            <p className="text-4xl font-black text-kumi-text leading-tight mt-1">
+              {totalStudyHours}h
+            </p>
+            <p className="text-xs text-kumi-muted font-semibold mt-1">
+              Last 30 days total
+            </p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-kumi-green/20 flex items-center justify-center">
+            <Activity className="w-6 h-6 text-kumi-green-dark" />
+          </div>
+        </KumiCard>
       </div>
 
       {!loading && hasData && (
@@ -195,6 +272,26 @@ export default function AnalyticsPage() {
                 label={`Best category: ${bestCategory.category} (${Math.round(bestCategory.avgScore)}%)`}
               />
             )}
+            {weakestCategory && (
+              <KumiBadge
+                variant="coral"
+                size="sm"
+                label={`Focus next: ${weakestCategory.category} (${Math.round(weakestCategory.avgScore)}%)`}
+              />
+            )}
+          </div>
+        </KumiCard>
+      )}
+
+      {!loading && hasData && bestDay && (
+        <KumiCard variant="green" bordered className="flex items-start gap-3">
+          <Award className="w-5 h-5 text-kumi-green-dark shrink-0 mt-0.5" />
+          <div>
+            <p className="font-extrabold text-kumi-text">Top performance day</p>
+            <p className="text-sm font-semibold text-kumi-muted">
+              {bestDay.date}: {bestDay.avgScore}% average with{" "}
+              {bestDay.sessions} session(s).
+            </p>
           </div>
         </KumiCard>
       )}

@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { Crown, Coins, CheckCircle2 } from "lucide-react";
+import { Crown, CheckCircle2 } from "lucide-react";
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiBadge } from "@/components/ui/KumiBadge";
+import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { resolveAvatar } from "@/lib/avatar";
 
@@ -167,7 +168,6 @@ export default function AvatarShopPage() {
     setShowPreview(true);
   };
 
-
   if (loading) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
@@ -202,8 +202,8 @@ export default function AvatarShopPage() {
           </div>
           <KumiBadge
             variant="yellow"
-            icon={<Coins className="w-4 h-4" />}
-            label={`${data.user.coins} Coins`}
+            icon={<CurrencyIcon size={16} />}
+            label={`${data.user.coins} Kumi Dollar`}
           />
         </div>
       </KumiCard>
@@ -249,10 +249,10 @@ export default function AvatarShopPage() {
                 </h2>
                 <p className="text-sm mt-1">
                   <span className="text-xs line-through text-kumi-muted mr-2">
-                    {data.featured.originalPrice} coins
+                    {data.featured.originalPrice} Kumi Dollar
                   </span>
                   <span className="text-lg font-black text-kumi-yellow-dark">
-                    {data.featured.discountedPrice} coins
+                    {data.featured.discountedPrice} Kumi Dollar
                   </span>
                   <span className="ml-3 text-xs font-bold text-kumi-muted">
                     Limited time
@@ -273,8 +273,8 @@ export default function AvatarShopPage() {
                 onClick={() => mutate("buy", data.featured!.id)}
               >
                 {data.user.coins >= data.featured.discountedPrice
-                  ? `Buy for ${data.featured.discountedPrice}`
-                  : "Not enough coins"}
+                  ? `Buy for ${data.featured.discountedPrice} Kumi Dollar`
+                  : "Not enough Kumi Dollar"}
               </KumiButton>
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function AvatarShopPage() {
           const equipped = data.user.avatar === item.id;
           const featured = data.featured?.id === item.id;
           const effectivePrice = featured
-            ? data.featured?.discountedPrice ?? item.price
+            ? (data.featured?.discountedPrice ?? item.price)
             : item.price;
           const canAfford = data.user.coins >= effectivePrice;
           const avatarSrc = resolveAvatar(item.id);
@@ -311,11 +311,11 @@ export default function AvatarShopPage() {
                       <span className="text-xs line-through text-kumi-muted mr-1">
                         {data.featured?.originalPrice}
                       </span>
-                      {data.featured?.discountedPrice} coins
+                      {data.featured?.discountedPrice} Kumi Dollar
                     </p>
                   ) : (
                     <p className="text-sm font-black text-kumi-text">
-                      {item.price} coins
+                      {item.price} Kumi Dollar
                     </p>
                   )}
                 </div>
@@ -376,7 +376,7 @@ export default function AvatarShopPage() {
                     loading={busyId === item.id + "buy"}
                     onClick={() => mutate("buy", item.id)}
                   >
-                    {canAfford ? "Buy" : "Not enough coins"}
+                    {canAfford ? "Buy" : "Not enough Kumi Dollar"}
                   </KumiButton>
                 )}
                 <KumiButton
@@ -397,10 +397,7 @@ export default function AvatarShopPage() {
           className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
           onClick={() => setShowPreview(false)}
         >
-          <div
-            className="w-full max-w-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             <KumiCard bordered className="space-y-4">
               <div className="flex items-center justify-between">
                 <KumiCardTitle>Avatar Preview</KumiCardTitle>
@@ -422,7 +419,9 @@ export default function AvatarShopPage() {
                     unoptimized
                   />
                 ) : (
-                  <div className="scale-110">{letterBadge(previewItem.name)}</div>
+                  <div className="scale-110">
+                    {letterBadge(previewItem.name)}
+                  </div>
                 )}
               </div>
               <div>
