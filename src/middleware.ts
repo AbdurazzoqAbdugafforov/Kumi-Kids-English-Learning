@@ -19,7 +19,10 @@ export function middleware(req: NextRequest) {
   const user = token ? verifyToken(token) : null;
 
   // Redirect authenticated users away from auth/public routes towards dashboard
-  if (user && (pathname === "/login" || pathname === "/register" || pathname === "/")) {
+  if (
+    user &&
+    (pathname === "/login" || pathname === "/register" || pathname === "/")
+  ) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
