@@ -25,10 +25,12 @@ import { KumiButton } from "@/components/ui/KumiButton";
 import { DifficultyBadge, KumiBadge } from "@/components/ui/KumiBadge";
 import { TestForm } from "@/components/admin/TestForm";
 import { LessonForm } from "@/components/admin/LessonForm";
+import { GameItemAdmin } from "@/components/admin/GameItemAdmin";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter } from "next/navigation";
 import { LESSONS } from "@/lib/lessons";
-import { DEFAULT_GAME_CONFIG, type GameConfigItem } from "@/lib/game-catalog";
+const DEFAULT_GAME_CONFIG = { rotationSize: 0, items: [] };
+type GameConfigItem = { id: string; weight: number; enabled: boolean };
 
 interface LessonWordSummary {
   english: string;
@@ -81,7 +83,14 @@ interface UserSummary {
   createdAt: string;
 }
 
-type Tab = "tests" | "lessons" | "users" | "event" | "shop" | "games";
+type Tab =
+  | "tests"
+  | "lessons"
+  | "users"
+  | "event"
+  | "shop"
+  | "games"
+  | "game-db";
 type TestView = "list" | "create" | "edit";
 type LessonView = "list" | "create" | "edit";
 type EditableGameBankId =
@@ -1412,7 +1421,21 @@ export default function AdminPage() {
           <Gamepad2 className="w-4 h-4" />
           Games Base
         </button>
+        <button
+          onClick={() => setActiveTab("game-db")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
+            activeTab === "game-db"
+              ? "bg-kumi-blue text-white shadow-sm"
+              : "bg-black/5 text-kumi-muted hover:bg-black/10"
+          }`}
+        >
+          <Gamepad2 className="w-4 h-4" />
+          Game DB
+        </button>
       </div>
+
+      {/* ── GAME DB TAB ─────────────────────────────────────────────────── */}
+      {activeTab === "game-db" && <GameItemAdmin />}
 
       {/* ── GAMES TAB ───────────────────────────────────────────────────── */}
       {activeTab === "games" && (

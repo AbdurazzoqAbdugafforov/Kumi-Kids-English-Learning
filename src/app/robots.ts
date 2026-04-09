@@ -17,7 +17,6 @@ export default function robots(): MetadataRoute.Robots {
           "/profile",
           "/avatar-shop",
           "/seasonal-event",
-          "/games",
           "/leaderboard",
           "/login",
           "/register",

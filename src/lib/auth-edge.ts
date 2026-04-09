@@ -35,7 +35,7 @@ export function verifyToken(token: string): JwtUser | null {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
     const payload = JSON.parse(
-      Buffer.from(parts[1], "base64url").toString("utf-8"),
+      atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
     );
     // Basic expiry check
     if (payload.exp && Date.now() / 1000 > payload.exp) return null;
