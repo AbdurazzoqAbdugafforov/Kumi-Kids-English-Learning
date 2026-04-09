@@ -11,98 +11,40 @@ const gameItemSchema = new mongoose.Schema({
   answer: String,
 });
 
-const GameItem =
-  mongoose.models.GameItem || mongoose.model("GameItem", gameItemSchema);
+const GameItem = mongoose.models.GameItem || mongoose.model("GameItem", gameItemSchema);
 
 const games = [
-  {
-    type: "quiz",
-    question: "What is a synonym for 'happy'?",
-    options: ["Sad", "Joyful", "Angry", "Tired"],
-    answer: "Joyful",
-  },
-  {
-    type: "quiz",
-    question: "Which word is an adjective?",
-    options: ["Run", "Quickly", "Blue", "Car"],
-    answer: "Blue",
-  },
-  {
-    type: "quiz",
-    question: "Translate 'Apple' into Uzbek.",
-    options: ["Shaftoli", "Olma", "Uzum", "Banan"],
-    answer: "Olma",
-  },
+  // 1. Quiz Master (English Adventure Quiz) - Bolalar uchun
+  { type: "quiz", question: "What animal says 'Meow'?", options: ["Dog", "Cat", "Cow", "Bird"], answer: "Cat" },
+  { type: "quiz", question: "What color is the sun?", options: ["Blue", "Green", "Yellow", "Red"], answer: "Yellow" },
+  { type: "quiz", question: "How many legs does a spider have?", options: ["Four", "Six", "Eight", "Ten"], answer: "Eight" },
+  { type: "quiz", question: "Which fruit is long and yellow?", options: ["Apple", "Banana", "Grapes", "Orange"], answer: "Banana" },
+  
+  // 2. Word Match (Word Magic Match) - Juftlik topish, antonim/sinonim
+  { type: "match", question: "Find the opposite of: 'HOT'", options: ["Cold", "Warm", "Big", "Fast"], answer: "Cold" },
+  { type: "match", question: "Match the baby animal: 'Dog'", options: ["Kitten", "Puppy", "Calf", "Chick"], answer: "Puppy" },
+  { type: "match", question: "Find the opposite of: 'HAPPY'", options: ["Sad", "Angry", "Tired", "Slow"], answer: "Sad" },
+  { type: "match", question: "Which weather goes with 'Umbrella'?", options: ["Sun", "Rain", "Snow", "Wind"], answer: "Rain" },
 
-  {
-    type: "match",
-    question: "Find the matching word for 'Dog'.",
-    options: ["Cat", "Puppy", "Tree", "House"],
-    answer: "Puppy",
-  },
-  {
-    type: "match",
-    question: "Match 'Big' with its antonym.",
-    options: ["Large", "Huge", "Small", "Tall"],
-    answer: "Small",
-  },
-  {
-    type: "match",
-    question: "Find a synonym for 'Fast'.",
-    options: ["Slow", "Quick", "Lazy", "Tired"],
-    answer: "Quick",
-  },
-
-  {
-    type: "typing",
-    question: "Type the word: 'Elephant'",
-    options: [],
-    answer: "Elephant",
-  },
-  {
-    type: "typing",
-    question: "Type the following phrase: 'I love English'",
-    options: [],
-    answer: "I love English",
-  },
-  {
-    type: "typing",
-    question: "Type out this number: '100'",
-    options: [],
-    answer: "One hundred",
-  },
-
-  {
-    type: "grammar",
-    question: "Choose the correct form: 'She ___ to school every day.'",
-    options: ["go", "goes", "going", "gone"],
-    answer: "goes",
-  },
-  {
-    type: "grammar",
-    question: "Fill in the blank: 'I have ___ a new car.'",
-    options: ["buy", "bought", "buying", "buys"],
-    answer: "bought",
-  },
-  {
-    type: "grammar",
-    question: "Which one is correct?",
-    options: [
-      "He are playing.",
-      "He is playing.",
-      "He am playing.",
-      "He play.",
-    ],
-    answer: "He is playing.",
-  },
+  // 3. Speed Typing (Typing Hero) - Qisqa qiziqarli jumlalar
+  { type: "typing", question: "Type this magic spell:", options: [], answer: "I love learning English!" },
+  { type: "typing", question: "Be a speed hero, type:", options: [], answer: "The cute cat is sleeping." },
+  { type: "typing", question: "Type as fast as you can:", options: [], answer: "A big blue bird is flying." },
+  { type: "typing", question: "Show your typing skills:", options: [], answer: "One two three four five." },
+  
+  // 4. Grammar Pro (Grammar Wizard) - Bo'shliqni to'ldirish
+  { type: "grammar", question: "She ___ a book every day.", options: ["read", "reads", "reading", "is read"], answer: "reads" },
+  { type: "grammar", question: "I have ___ apple in my bag.", options: ["a", "an", "the", "two"], answer: "an" },
+  { type: "grammar", question: "The cat is ___ the table.", options: ["in", "under", "between", "flying"], answer: "under" },
+  { type: "grammar", question: "___ are you from?", options: ["Who", "What", "Where", "When"], answer: "Where" }
 ];
 
 async function seedGames() {
   await mongoose.connect(MONGODB_URI as string);
-  console.log("Connected to MongoDB for Games Seeding...");
+  console.log("Connected to MongoDB for kids Games Seeding...");
   await GameItem.deleteMany({});
   await GameItem.insertMany(games);
-  console.log("Seeded " + games.length + " games successfully.");
+  console.log("Seeded " + games.length + " kid-friendly games successfully.");
   process.exit(0);
 }
 
