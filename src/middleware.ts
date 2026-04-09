@@ -15,6 +15,14 @@ const COOKIE_NAME = "kumi_token";
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  const token = req.cookies.get(COOKIE_NAME)?.value;
+  const user = token ? verifyToken(token) : null;
+
+  // Redirect authenticated users away from auth/public routes towards dashboard
+  if (user && (pathname === "/login" || pathname === "/register" || pathname === "/")) {
+    return NextResponse.redirect(new URL("/dashboard", req.url));
+  }
+
   // Allow public paths and Next.js internals / API routes
   if (
     PUBLIC_PATHS.includes(pathname) ||
@@ -24,9 +32,6 @@ export function middleware(req: NextRequest) {
   ) {
     return NextResponse.next();
   }
-
-  const token = req.cookies.get(COOKIE_NAME)?.value;
-  const user = token ? verifyToken(token) : null;
 
   // Redirect unauthenticated users to login
   if (!user) {
