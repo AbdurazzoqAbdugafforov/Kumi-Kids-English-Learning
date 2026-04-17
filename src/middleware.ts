@@ -15,6 +15,15 @@ const COOKIE_NAME = "kumi_token";
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  const isStaticAsset =
+    /\.(?:svg|png|jpe?g|webp|gif|ico|css|js|map|txt|xml|webmanifest)$/i.test(
+      pathname,
+    );
+
+  if (isStaticAsset) {
+    return NextResponse.next();
+  }
+
   const token = req.cookies.get(COOKIE_NAME)?.value;
   const user = token ? verifyToken(token) : null;
 
