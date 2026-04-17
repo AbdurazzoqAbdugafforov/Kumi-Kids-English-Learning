@@ -1,13 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
-import { stripe } from "@/lib/stripe";
+import { getStripeClient } from "@/lib/stripe";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
 export async function POST(req: NextRequest) {
+  if (!webhookSecret) {
+    return NextResponse.json(
+      { message: "Stripe webhook is not configured" },
+      { status: 503 },
+    );
+  }
+
+  const stripe = getStripeClient();
   const body = await req.text();
   const signature = headers().get("stripe-signature") as string;
 

@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
+import { getStripeClient } from "@/lib/stripe";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/seo";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 
-const proPriceId = process.env.STRIPE_PRO_PRICE_ID!;
-const premiumPriceId = process.env.STRIPE_PREMIUM_PRICE_ID!;
+const proPriceId = process.env.STRIPE_PRO_PRICE_ID;
+const premiumPriceId = process.env.STRIPE_PREMIUM_PRICE_ID;
 
 export async function POST(req: NextRequest) {
   try {
+    if (!proPriceId || !premiumPriceId) {
+      return NextResponse.json(
+        { message: "Stripe is not configured" },
+        { status: 503 },
+      );
+    }
+
+    const stripe = getStripeClient();
+
     const authUser = getUserFromRequest(req);
     if (!authUser) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
