@@ -16,10 +16,7 @@ export async function GET(req: NextRequest) {
 
     await connectDB();
 
-    const user = await User.findById(payload.userId)
-      .select("-password")
-      .populate("completed_tests", "title difficulty category")
-      .lean();
+    const user = await User.findById(payload.userId).select("-password").lean();
 
     if (!user) {
       return NextResponse.json(
@@ -37,6 +34,8 @@ export async function GET(req: NextRequest) {
             name: user.name,
             email: user.email,
             role: user.role,
+            plan: user.plan || "free",
+            learningFocus: user.learningFocus || "none",
             avatar: user.avatar,
             coins: user.coins,
             ownedAvatars: user.ownedAvatars,

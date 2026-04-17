@@ -19,6 +19,10 @@ const nextConfig = {
   },
   experimental: {
     serverComponentsExternalPackages: ["mongoose"],
+    optimizePackageImports: ["lucide-react", "recharts"],
+  },
+  compiler: {
+    removeConsole: process.env.NODE_ENV === "production",
   },
   async headers() {
     return [

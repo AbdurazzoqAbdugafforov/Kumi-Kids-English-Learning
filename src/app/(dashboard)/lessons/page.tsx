@@ -220,8 +220,8 @@ export default function LessonsPage() {
             <h1 className="text-4xl font-black text-kumi-text flex items-center gap-2">
               <Rocket className="w-8 h-8 text-kumi-blue" />
               {isParentsMode
-                ? "30 Kunlik Ingliz Tili"
-                : "30 Kunlik Ingliz Tili 🇬🇧"}
+                ? "30-Day English Program"
+                : "30-Day English Program 🇬🇧"}
             </h1>
             <p className="text-kumi-muted font-semibold mt-1">
               {isParentsMode
@@ -231,7 +231,7 @@ export default function LessonsPage() {
             <div className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-kumi-blue/25 bg-white/70 px-3 py-1.5">
               <Sparkles className="w-4 h-4 text-kumi-blue-dark" />
               <span className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
-                Kunlik o‘sish rejasi
+                Daily growth plan
               </span>
             </div>
           </div>
@@ -243,11 +243,11 @@ export default function LessonsPage() {
               {completedDays.length} / 30
             </p>
             <p className="text-xs font-semibold text-kumi-muted mt-1">
-              Har kuni bitta dars bilan davom eting
+              Keep going with one lesson each day
             </p>
             <div className="mt-2 rounded-xl bg-white/70 px-2.5 py-1 text-[11px] font-bold text-kumi-green-dark inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Doimiylik = Natija
+              Consistency = Results
             </div>
           </div>
         </div>
@@ -262,7 +262,7 @@ export default function LessonsPage() {
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-extrabold text-kumi-blue-dark inline-flex items-center gap-1 uppercase tracking-wide">
               <Layers3 className="w-3.5 h-3.5" />
-              Bugungi kun
+              Today
             </p>
             <span className="w-7 h-7 rounded-xl bg-kumi-blue/15 text-kumi-blue-dark inline-flex items-center justify-center">
               <Calendar className="w-4 h-4" />
@@ -272,7 +272,7 @@ export default function LessonsPage() {
             {currentDay ?? "—"}
           </p>
           <p className="text-[11px] font-semibold text-kumi-muted">
-            Faol dars raqami
+            Active lesson number
           </p>
         </KumiCard>
         <KumiCard
@@ -282,7 +282,7 @@ export default function LessonsPage() {
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-extrabold text-kumi-green-dark inline-flex items-center gap-1 uppercase tracking-wide">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Tugatildi
+              Completed
             </p>
             <span className="w-7 h-7 rounded-xl bg-kumi-green/15 text-kumi-green-dark inline-flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
@@ -292,7 +292,7 @@ export default function LessonsPage() {
             {completedDays.length}
           </p>
           <p className="text-[11px] font-semibold text-kumi-muted">
-            Yakunlangan darslar
+            Finished lessons
           </p>
         </KumiCard>
         <KumiCard
@@ -310,7 +310,7 @@ export default function LessonsPage() {
           </div>
           <p className="text-3xl font-black text-kumi-coral mt-1">{streak}</p>
           <p className="text-[11px] font-semibold text-kumi-muted">
-            Ketma-ket o‘rganish
+            Consecutive learning
           </p>
         </KumiCard>
       </div>
@@ -321,7 +321,9 @@ export default function LessonsPage() {
           <Clock className="w-8 h-8 text-kumi-blue-dark shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-extrabold text-kumi-text">
-              {isParentsMode ? "Keyingi dars vaqti" : "Keyingi dars ertaga! ⏰"}
+              {isParentsMode
+                ? "Next lesson time"
+                : "Next lesson is tomorrow! ⏰"}
             </p>
             <p className="text-sm font-semibold text-kumi-muted mt-1">
               Bugungi darsni tugatdingiz! Keyingi dars{" "}
@@ -345,7 +347,7 @@ export default function LessonsPage() {
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-kumi-blue-dark" />
             <span className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
-              Bugungi dars — Kun {currentDay} / 30
+              Today’s lesson — Day {currentDay} / 30
             </span>
           </div>
           <div className="flex items-start gap-4">
@@ -378,7 +380,7 @@ export default function LessonsPage() {
               variant="primary"
               icon={<BookOpen className="w-4 h-4" />}
             >
-              {isParentsMode ? "Darsni Boshlash" : "Darsni Boshlash! 🚀"}
+              {isParentsMode ? "Darsni Start" : "Darsni Start! 🚀"}
             </KumiButton>
           </Link>
         </div>
@@ -560,7 +562,7 @@ export default function LessonsPage() {
             <div className="rounded-2xl bg-kumi-yellow/12 border border-kumi-yellow/30 p-3 text-center shadow-sm">
               <p className="text-2xl">📚</p>
               <p className="text-xs font-extrabold text-kumi-yellow-dark mt-1">
-                Yangi so'zlar
+                New so'zlar
               </p>
               <p className="text-lg font-black text-kumi-text mt-0.5">
                 {previewLesson.words.length}
@@ -614,8 +616,8 @@ export default function LessonsPage() {
                       ? "Qayta ko'rish"
                       : "Qayta ko'rish 🔁"
                     : isParentsMode
-                      ? "Darsni Boshlash"
-                      : "Darsni Boshlash 🚀"}
+                      ? "Darsni Start"
+                      : "Darsni Start 🚀"}
                 </KumiButton>
               </Link>
             )}
@@ -641,7 +643,7 @@ export default function LessonsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="rounded-2xl border border-kumi-blue/20 bg-kumi-blue/8 px-3 py-2">
               <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-blue-dark">
-                Boshlash bo‘yicha
+                Start bo‘yicha
               </p>
               <p className="text-xs font-semibold text-kumi-muted mt-0.5">
                 Avval darsni oching, keyin AI bilan tushunmagan joyni so‘rang.
@@ -674,8 +676,8 @@ export default function LessonsPage() {
 
           <p className="font-extrabold text-kumi-text text-lg">
             {isParentsMode
-              ? "AI O'qituvchi"
-              : "AI O'qituvchi — har bir darsda! 🌟"}
+              ? "AI Tutor"
+              : "AI Tutor — har bir darsda! 🌟"}
           </p>
           <p className="text-sm font-semibold text-kumi-muted mt-1">
             {isParentsMode

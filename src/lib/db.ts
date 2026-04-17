@@ -36,6 +36,7 @@ async function connectDB(): Promise<typeof mongoose> {
       bufferCommands: false,
       serverSelectionTimeoutMS: 10_000,
       socketTimeoutMS: 45_000,
+      family: 4, // force IPv4 to prevent 2-5sec localhost hanging on Windows Node 18+
     };
 
     cached.promise = mongoose

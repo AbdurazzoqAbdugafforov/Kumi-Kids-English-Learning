@@ -27,28 +27,6 @@ body {
   overflow-x: hidden;
 }
 
-body.kids-mode {
-  background-color: #fffbf0;
-}
-
-body.kids-mode .kumi-gradient-text {
-  background: linear-gradient(135deg, #e5c235, #00c853);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-body.parents-mode {
-  background-color: #fffdf7;
-}
-
-body.parents-mode .kumi-gradient-text {
-  background: linear-gradient(135deg, #e5c235, #0288d1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* ── Scrollbar (kids-friendly) ────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 8px;

@@ -40,7 +40,7 @@ function badgeVariantByCategory(category?: SupportCategory) {
 
 function labelByCategory(category?: SupportCategory) {
   if (category === "problem") return "Muammo";
-  if (category === "news") return "Yangilik";
+  if (category === "news") return "Newlik";
   return "Ma'lumot";
 }
 
@@ -268,7 +268,7 @@ export default function AdminSupportPage() {
               icon={<RefreshCw className="w-4 h-4" />}
               onClick={loadMessages}
             >
-              Yangilash
+              Newlash
             </KumiButton>
           </div>
         </div>
@@ -297,7 +297,7 @@ export default function AdminSupportPage() {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Qidirish: mavzu, ism, email..."
+              placeholder="Search: mavzu, ism, email..."
               className="w-full rounded-2xl border-2 border-kumi-blue/25 bg-white py-2 pl-9 pr-3 text-sm font-semibold text-kumi-text outline-none focus:border-kumi-blue"
             />
           </div>
@@ -313,7 +313,7 @@ export default function AdminSupportPage() {
               }
               className="rounded-xl border-2 border-kumi-blue/25 bg-white px-3 py-2 text-sm font-bold text-kumi-text outline-none focus:border-kumi-blue"
             >
-              <option value="unread_new">Yangi + o'qilmagan oldin</option>
+              <option value="unread_new">New + o'qilmagan oldin</option>
               <option value="new">Avval yangi</option>
               <option value="old">Avval eski</option>
             </select>
@@ -325,7 +325,7 @@ export default function AdminSupportPage() {
               variant={filter === "all" ? "secondary" : "outline"}
               onClick={() => setFilter("all")}
             >
-              Barchasi
+              Allsi
             </KumiButton>
             <KumiButton
               size="sm"
@@ -350,7 +350,7 @@ export default function AdminSupportPage() {
             variant={categoryFilter === "all" ? "secondary" : "outline"}
             onClick={() => setCategoryFilter("all")}
           >
-            Barcha kategoriya
+            All kategoriya
           </KumiButton>
           <KumiButton
             size="sm"
@@ -366,7 +366,7 @@ export default function AdminSupportPage() {
             icon={<Megaphone className="w-4 h-4" />}
             onClick={() => setCategoryFilter("news")}
           >
-            Yangilik
+            Newlik
           </KumiButton>
           <KumiButton
             size="sm"

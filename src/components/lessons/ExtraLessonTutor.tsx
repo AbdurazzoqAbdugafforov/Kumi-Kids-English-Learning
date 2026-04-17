@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useRef } from "react";
 import {
@@ -16,7 +16,7 @@ import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiBadge } from "@/components/ui/KumiBadge";
 import type { LessonContent } from "@/lib/lessons";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// в”Ђв”Ђв”Ђ Types в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 type TutorStage = "intro" | "word-review" | "quiz" | "result";
 type AttemptState = "idle" | "wrong-once" | "revealed";
 
@@ -32,48 +32,48 @@ interface Props {
   onRetry: () => void;
 }
 
-// ─── AI Messages ──────────────────────────────────────────────────────────────
+// в”Ђв”Ђв”Ђ AI Messages в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 const AI_INTRO_MESSAGES = [
-  "Salom! Men Kumi AI o'qituvchisiman 🤖 Seni qo'llab-quvvatlayman!",
-  "Birga o'rganamiz — sekin-sekin, qadamma-qadam.",
-  "Har bir so'zni yaxshilab ko'ramiz. Tayyor bo'lsang, boshlaylik!",
+  "Salom! Men Kumi AI o'qituvchisiman рџ¤– Seni qo'llab-quvvatlayman!",
+  "Birga o'rganamiz вЂ” sekin-sekin, qadamma-qadam.",
+  "Let's review each word carefully. If you are ready, let's start!",
 ];
 
 const AI_CORRECT = [
-  "Ajoyib! To'g'ri! ✅",
-  "Zo'r! Siz juda aqllisiz! 🌟",
-  "Barakalla! Hammasi to'g'ri! 💪",
-  "To'g'ri javob! Davom eting! 🎉",
-  "Super! Siz o'zlashtirmoqdasiz! ⭐",
+  "Ajoyib! To'g'ri! вњ…",
+  "Zo'r! Siz juda aqllisiz! рџЊџ",
+  "Barakalla! Hammasi to'g'ri! рџ’Є",
+  "To'g'ri javob! Davom eting! рџЋ‰",
+  "Super! Siz o'zlashtirmoqdasiz! в­ђ",
 ];
 
 const AI_HINT = [
-  "Xato :( Lekin xavotir olma — yana bir bor urinib ko'r!",
-  "Noto'g'ri. Bir oz o'yla... Hint: ",
-  "Bu safar emas. Qayta urinib ko'r! Hint: ",
+  "Xato :( Lekin xavotir olma вЂ” yana bir bor urinib ko'r!",
+  "Incorrect. Think a bit... Hint: ",
+  "Not this time. Try again! Hint: ",
 ];
 
 const AI_REVEAL = [
-  "Bosh og'rima 😊 To'g'ri javob: ",
-  "Xato bo'ldi. Javob bu: ",
-  "Yozib ol: to'g'ri javob — ",
+  "Bosh og'rima рџЉ To'g'ri javob: ",
+  "That was a mistake. The answer is: ",
+  "Yozib ol: to'g'ri javob вЂ” ",
 ];
 
 const AI_RESULT_PASS = [
-  "🎊 Ajoyib! Siz extra lessonni muvaffaqiyatli yakunladingiz!",
-  "⭐ Zo'r natija! Endi asosiy lessonni davom ettirishingiz mumkin!",
+  "рџЋЉ Ajoyib! Siz extra lessonni muvaffaqiyatli yakunladingiz!",
+  "в­ђ Zo'r natija! Endi asosiy lessonni davom ettirishingiz mumkin!",
 ];
 
 const AI_RESULT_FAIL = [
-  "😊 Xavotirma! Ko'proq mashq qilsak, albatta o'rganamiz. Qayta urinib ko'r!",
-  "💪 Deyarli yetaymiz! Birdan olmaydi — yana bir bor ko'rish kerak.",
+  "рџЉ Xavotirma! Ko'proq mashq qilsak, albatta o'rganamiz. Qayta urinib ko'r!",
+  "рџ’Є Deyarli yetaymiz! Birdan olmaydi вЂ” yana bir bor ko'rish kerak.",
 ];
 
 function randomFrom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-// ─── Component ─────────────────────────────────────────────────────────────────
+// в”Ђв”Ђв”Ђ Component в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
   const [stage, setStage] = useState<TutorStage>("intro");
   const [chatLog, setChatLog] = useState<ChatMessage[]>([]);
@@ -122,16 +122,16 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     window.speechSynthesis.speak(utt);
   };
 
-  // ─── Stage transitions ──────────────────────────────────────────────────────
+  // в”Ђв”Ђв”Ђ Stage transitions в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
   const startWordReview = () => {
     setStage("word-review");
     setWordIndex(0);
     setShowMeaning(false);
     addAIMessage(
-      `Keling, "${lesson.title}" darsidan ${totalWords} ta so'zni birga o'rganamiz 📖`,
+      `Keling, "${lesson.title}" darsidan ${totalWords} ta so'zni birga o'rganamiz рџ“–`,
     );
     addAIMessage(
-      `So'z 1 / ${totalWords}: "${lesson.words[0].english}" — ma'nosi: "${lesson.words[0].uzbek}"`,
+      `So'z 1 / ${totalWords}: "${lesson.words[0].english}" вЂ” ma'nosi: "${lesson.words[0].uzbek}"`,
       lesson.emoji,
     );
   };
@@ -140,7 +140,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     const next = wordIndex + 1;
     if (next >= totalWords) {
       addAIMessage(
-        "Barcha so'zlarni ko'rdingiz! 🎯 Endi mini test boshlaymiz.",
+        "Barcha so'zlarni ko'rdingiz! рџЋЇ Endi mini test boshlaymiz.",
       );
       setTimeout(() => startQuiz(), 800);
       return;
@@ -148,7 +148,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     setWordIndex(next);
     setShowMeaning(false);
     addAIMessage(
-      `So'z ${next + 1} / ${totalWords}: "${lesson.words[next].english}" — ma'nosi: "${lesson.words[next].uzbek}"`,
+      `So'z ${next + 1} / ${totalWords}: "${lesson.words[next].english}" вЂ” ma'nosi: "${lesson.words[next].uzbek}"`,
     );
   };
 
@@ -159,7 +159,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     setAttempt("idle");
     setHintText("");
     addAIMessage(
-      `Quiz boshlandi! ${totalQuestions} ta savol. Har biriga avval o'zing o'ylab ko'r 🧩`,
+      `Quiz boshlandi! ${totalQuestions} ta savol. Har biriga avval o'zing o'ylab ko'r рџ§©`,
     );
   };
 
@@ -175,7 +175,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
       setTimeout(() => goNextQuestion(), 900);
     } else {
       if (attempt === "idle") {
-        // First wrong attempt → hint
+        // First wrong attempt в†’ hint
         const hint = currentQuestion.answer;
         const hintMsg = `${randomFrom(AI_HINT)}To'g'ri javob "${hint}" bilan boshlanadi.`;
         setHintText(hint.charAt(0));
@@ -183,7 +183,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
         setSelectedOption("");
         addAIMessage(hintMsg);
       } else {
-        // Second wrong attempt → reveal answer
+        // Second wrong attempt в†’ reveal answer
         setAttempt("revealed");
         const revealMsg = `${randomFrom(AI_REVEAL)}"${currentQuestion.answer}"`;
         addAIMessage(revealMsg);
@@ -215,7 +215,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     if (passed) {
       addAIMessage(randomFrom(AI_RESULT_PASS));
       addAIMessage(
-        `Natijangiz: ${score}/${totalQuestions} (${percentage}%) — 100%! Keyingi lesson ochildi! ✅`,
+        `Natijangiz: ${score}/${totalQuestions} (${percentage}%) вЂ” 100%! Keyingi lesson ochildi! вњ…`,
       );
       // Save pass to localStorage
       if (typeof window !== "undefined") {
@@ -224,7 +224,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     } else {
       addAIMessage(randomFrom(AI_RESULT_FAIL));
       addAIMessage(
-        `Natijangiz: ${score}/${totalQuestions} (${percentage}%) — Keyingi lesson uchun 100% kerak. Qayta urinib ko'ring!`,
+        `Natijangiz: ${score}/${totalQuestions} (${percentage}%) вЂ” Keyingi lesson uchun 100% kerak. Qayta urinib ko'ring!`,
       );
     }
   };
@@ -232,7 +232,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
   const passed =
     stage === "result" && Math.round((score / totalQuestions) * 100) === 100;
 
-  // ─── Render ─────────────────────────────────────────────────────────────────
+  // в”Ђв”Ђв”Ђ Render в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
   return (
     <div className="space-y-5 animate-slide-up">
       {/* Header */}
@@ -314,7 +314,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
         <div ref={chatEndRef} />
       </KumiCard>
 
-      {/* ─── Interaction panels ──────────────────────────────────────────────── */}
+      {/* в”Ђв”Ђв”Ђ Interaction panels в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */}
 
       {/* INTRO stage */}
       {stage === "intro" && (
@@ -350,7 +350,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
               {currentWord?.english}
             </p>
             <p className="text-lg font-bold text-kumi-muted mt-2">
-              {showMeaning ? currentWord?.uzbek : "❓ Ma'nosi nima?"}
+              {showMeaning ? currentWord?.uzbek : "вќ“ Ma'nosi nima?"}
             </p>
             <div className="flex gap-2 justify-center mt-4 flex-wrap">
               <KumiButton
@@ -390,7 +390,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
               Savol {questionIndex + 1} / {totalQuestions}
             </KumiCardTitle>
             <span className="text-sm font-bold text-kumi-muted">
-              ✅ {score}
+              вњ… {score}
             </span>
           </div>
 
@@ -400,7 +400,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
             </p>
             {attempt === "wrong-once" && hintText && (
               <p className="text-sm font-bold text-kumi-coral mt-1">
-                💡 Hint: javob "{hintText}..." bilan boshlanadi
+                рџ’Ў Hint: javob "{hintText}..." bilan boshlanadi
               </p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
@@ -435,19 +435,19 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
       {stage === "result" && (
         <KumiCard bordered variant={passed ? "green" : "coral"}>
           <div className="text-center space-y-3">
-            <p className="text-5xl">{passed ? "🎊" : "💪"}</p>
+            <p className="text-5xl">{passed ? "рџЋЉ" : "рџ’Є"}</p>
             <KumiCardTitle>
               {passed
-                ? "Extra Lesson O\u2019tdi! 100% ✅"
+                ? "Extra Lesson O\u2019tdi! 100% вњ…"
                 : "Yana bir bor urinib ko\u2019r"}
             </KumiCardTitle>
             <p className="text-lg font-black text-kumi-text">
               {score} / {totalQuestions} to\u02bbg\u02bbri
             </p>
             <p className="text-sm font-semibold text-kumi-muted">
-              {Math.round((score / totalQuestions) * 100)}% natija •{" "}
+              {Math.round((score / totalQuestions) * 100)}% natija вЂў{" "}
               {passed
-                ? "100% ✅ — keyingi lesson ochiq! 🔓"
+                ? "100% вњ… вЂ” keyingi lesson ochiq! рџ”“"
                 : "Keyingi lesson uchun 100% kerak"}
             </p>
           </div>
@@ -476,3 +476,4 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     </div>
   );
 }
+

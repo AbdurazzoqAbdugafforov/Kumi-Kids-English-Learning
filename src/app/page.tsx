@@ -70,11 +70,11 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <Link href="/login">
               <KumiButton size="sm" variant="outline">
-                Kirish
+                Log in
               </KumiButton>
             </Link>
             <Link href="/register">
-              <KumiButton size="sm">Ro'yxatdan o'tish</KumiButton>
+              <KumiButton size="sm">Sign up</KumiButton>
             </Link>
           </div>
         </nav>
@@ -92,45 +92,44 @@ export default function HomePage() {
                 icon={<Sparkles className="w-3.5 h-3.5" />}
               />
               <h1 className="text-4xl md:text-5xl font-black leading-tight text-kumi-text">
-                Ingliz tilini
-                <span className="text-kumi-blue-dark"> o'yin </span>
-                bilan o'rganing
+                Learn English
+                <span className="text-kumi-blue-dark"> through play </span>
               </h1>
               <p className="text-kumi-muted font-semibold text-base">
-                Har kuni kichik dars, mini test va qiziqarli o'yinlar bilan
-                bolalar uchun qulay o'quv tajribasi.
+                Short daily lessons, mini tests, and fun games create an easy
+                learning experience for children.
               </p>
 
               <div className="space-y-2">
                 <p className="text-sm font-bold text-kumi-text inline-flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-kumi-green-dark" />
-                  5-10 daqiqalik kichik darslar
+                  5-10 minute lessons
                 </p>
                 <p className="text-sm font-bold text-kumi-text inline-flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-kumi-green-dark" />
-                  Oson quiz va qiziqarli o'yinlar
+                  Easy quizzes and fun games
                 </p>
                 <p className="text-sm font-bold text-kumi-text inline-flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-kumi-green-dark" />
-                  XP yutib, har kuni o'sish
+                  Earn XP and grow every day
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-2">
                 <Link href="/register">
                   <KumiButton iconRight={<ArrowRight className="w-4 h-4" />}>
-                    Boshlash
+                    Start
                   </KumiButton>
                 </Link>
                 <Link href="/login">
-                  <KumiButton variant="outline">Hisobga kirish</KumiButton>
+                  <KumiButton variant="outline">Log in</KumiButton>
                 </Link>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                <KumiBadge variant="green" size="sm" label="Kichik darslar" />
-                <KumiBadge variant="yellow" size="sm" label="Test + XP" />
-                <KumiBadge variant="purple" size="sm" label="Qiziqarli o'yin" />
+                <KumiBadge variant="green" size="sm" label="Short lessons" />
+                <KumiBadge variant="yellow" size="sm" label="Tests + XP" />
+                <KumiBadge variant="purple" size="sm" label="Fun games" />
               </div>
             </div>
 
@@ -154,7 +153,7 @@ export default function HomePage() {
               <Users className="w-5 h-5 text-kumi-blue-dark" />
             </div>
             <div>
-              <p className="text-xs font-bold text-kumi-muted">O'quvchilar</p>
+              <p className="text-xs font-bold text-kumi-muted">Students</p>
               <p className="text-lg font-black text-kumi-text">1000+</p>
             </div>
           </KumiCard>
@@ -163,7 +162,7 @@ export default function HomePage() {
               <Clock3 className="w-5 h-5 text-kumi-green-dark" />
             </div>
             <div>
-              <p className="text-xs font-bold text-kumi-muted">Kunlik dars</p>
+              <p className="text-xs font-bold text-kumi-muted">Daily lesson</p>
               <p className="text-lg font-black text-kumi-text">5-10 min</p>
             </div>
           </KumiCard>
@@ -172,7 +171,9 @@ export default function HomePage() {
               <Trophy className="w-5 h-5 text-kumi-yellow-dark" />
             </div>
             <div>
-              <p className="text-xs font-bold text-kumi-muted">Yutuq tizimi</p>
+              <p className="text-xs font-bold text-kumi-muted">
+                Rewards system
+              </p>
               <p className="text-lg font-black text-kumi-text">XP + Level</p>
             </div>
           </KumiCard>
@@ -183,9 +184,9 @@ export default function HomePage() {
             <div className="w-12 h-12 rounded-2xl bg-kumi-yellow/20 mx-auto flex items-center justify-center">
               <BookOpen className="w-6 h-6 text-kumi-yellow-dark" />
             </div>
-            <KumiCardTitle className="text-lg mt-2">Darslar</KumiCardTitle>
+            <KumiCardTitle className="text-lg mt-2">Lessons</KumiCardTitle>
             <p className="text-sm font-semibold text-kumi-muted mt-1">
-              Sodda so'zlar va grammar
+              Simple words and grammar
             </p>
           </KumiCard>
 
@@ -193,9 +194,9 @@ export default function HomePage() {
             <div className="w-12 h-12 rounded-2xl bg-kumi-blue/20 mx-auto flex items-center justify-center">
               <BarChart3 className="w-6 h-6 text-kumi-blue-dark" />
             </div>
-            <KumiCardTitle className="text-lg mt-2">Testlar</KumiCardTitle>
+            <KumiCardTitle className="text-lg mt-2">Tests</KumiCardTitle>
             <p className="text-sm font-semibold text-kumi-muted mt-1">
-              Tezkor quiz bilan tekshiruv
+              Quick quiz-based checks
             </p>
           </KumiCard>
 
@@ -203,9 +204,9 @@ export default function HomePage() {
             <div className="w-12 h-12 rounded-2xl bg-kumi-green/20 mx-auto flex items-center justify-center">
               <Gamepad2 className="w-6 h-6 text-kumi-green-dark" />
             </div>
-            <KumiCardTitle className="text-lg mt-2">O'yinlar</KumiCardTitle>
+            <KumiCardTitle className="text-lg mt-2">Games</KumiCardTitle>
             <p className="text-sm font-semibold text-kumi-muted mt-1">
-              O'rganib o'ynash tajribasi
+              Learn while you play
             </p>
           </KumiCard>
 
@@ -213,32 +214,32 @@ export default function HomePage() {
             <div className="w-12 h-12 rounded-2xl bg-kumi-coral/20 mx-auto flex items-center justify-center">
               <Star className="w-6 h-6 text-kumi-coral-dark" />
             </div>
-            <KumiCardTitle className="text-lg mt-2">Yutuqlar</KumiCardTitle>
+            <KumiCardTitle className="text-lg mt-2">Achievements</KumiCardTitle>
             <p className="text-sm font-semibold text-kumi-muted mt-1">
-              XP to'plang va o'sing
+              Collect XP and level up
             </p>
           </KumiCard>
         </div>
 
         <KumiCard bordered className="space-y-4">
-          <KumiCardTitle className="text-2xl">Qanday ishlaydi?</KumiCardTitle>
+          <KumiCardTitle className="text-2xl">How it works</KumiCardTitle>
           <div className="grid md:grid-cols-3 gap-3">
             <div className="rounded-2xl border border-black/10 bg-kumi-yellow/10 p-4">
-              <p className="text-xl font-black text-kumi-text">1. O'rgan</p>
+              <p className="text-xl font-black text-kumi-text">1. Learn</p>
               <p className="text-sm font-semibold text-kumi-muted mt-1">
-                Yangi so'zlarni ko'ring va tinglang.
+                See and hear new words.
               </p>
             </div>
             <div className="rounded-2xl border border-black/10 bg-kumi-green/10 p-4">
-              <p className="text-xl font-black text-kumi-text">2. Bajaring</p>
+              <p className="text-xl font-black text-kumi-text">2. Practice</p>
               <p className="text-sm font-semibold text-kumi-muted mt-1">
-                Mini test va mashqlarni yeching.
+                Solve mini tests and exercises.
               </p>
             </div>
             <div className="rounded-2xl border border-black/10 bg-kumi-blue/10 p-4">
-              <p className="text-xl font-black text-kumi-text">3. Yuting</p>
+              <p className="text-xl font-black text-kumi-text">3. Win</p>
               <p className="text-sm font-semibold text-kumi-muted mt-1">
-                XP oling va keyingi bosqichga o'ting.
+                Earn XP and move to the next level.
               </p>
             </div>
           </div>
@@ -246,7 +247,7 @@ export default function HomePage() {
           <div className="flex justify-center">
             <Link href="/register">
               <KumiButton size="lg" icon={<CheckCircle2 className="w-5 h-5" />}>
-                Hozir boshlash
+                Start now
               </KumiButton>
             </Link>
           </div>
@@ -254,15 +255,15 @@ export default function HomePage() {
 
         <KumiCard bordered variant="yellow" className="text-center">
           <p className="text-lg font-black text-kumi-text">
-            Tayyor bo'lsangiz, boshlaymiz! 🚀
+            Ready to begin? Let’s go! 🚀
           </p>
           <p className="text-sm font-semibold text-kumi-muted mt-1">
-            Ro'yxatdan o'ting va birinchi darsni hoziroq oching.
+            Sign up and open your first lesson right away.
           </p>
           <div className="mt-3 flex justify-center">
             <Link href="/register">
               <KumiButton iconRight={<ArrowRight className="w-4 h-4" />}>
-                Bepul boshlash
+                Start for free
               </KumiButton>
             </Link>
           </div>

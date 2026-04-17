@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { useDisplayMode } from "@/components/providers/DisplayModeProvider";
 import ModernSidebar from "./ModernSidebar";
 import {
   LayoutDashboard,
@@ -22,7 +21,6 @@ import {
 
 export function DashboardNav() {
   const { user, logout } = useAuth();
-  const { isParentsMode, toggleMode } = useDisplayMode();
   const pathname = usePathname();
   const [supportUnreadCount, setSupportUnreadCount] = useState(0);
 
@@ -86,44 +84,24 @@ export function DashboardNav() {
 
   if (!user) return null;
 
-  // Nav items for the new sidebar
-  let navItems = isParentsMode
-    ? [
-        { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-        { href: "/lessons", label: "Lessons", icon: GraduationCap },
-        { href: "/tests", label: "Tests", icon: BookOpen },
-        { href: "/analytics", label: "Progress", icon: BarChart2 },
-        { href: "/games", label: "Games", icon: Gamepad2 },
-        { href: "/videos", label: "Videos", icon: Video },
-        { href: "/seasonal-event", label: "Seasonal Event", icon: Sparkles },
-        { href: "/avatar-shop", label: "Avatar Shop", icon: Crown },
-        { href: "/leaderboard", label: "Champions", icon: Trophy },
-        {
-          href: "/support",
-          label: "Support",
-          icon: MessageSquare,
-          hasAlert: user.role !== "admin" && supportUnreadCount > 0,
-        },
-        { href: "/profile", label: "Profile", icon: UserCircle },
-      ]
-    : [
-        { href: "/dashboard", label: "Home 🏠", icon: LayoutDashboard },
-        { href: "/lessons", label: "Learn 📚", icon: GraduationCap },
-        { href: "/tests", label: "Quiz Time 📝", icon: BookOpen },
-        { href: "/analytics", label: "My Stars ⭐️", icon: BarChart2 },
-        { href: "/games", label: "Fun Games 🎮", icon: Gamepad2 },
-        { href: "/videos", label: "Videos", icon: Video },
-        { href: "/seasonal-event", label: "Season Event 🌟", icon: Sparkles },
-        { href: "/avatar-shop", label: "Avatar Shop 👑", icon: Crown },
-        { href: "/leaderboard", label: "Winners 🏆", icon: Trophy },
-        {
-          href: "/support",
-          label: "Help 💬",
-          icon: MessageSquare,
-          hasAlert: user.role !== "admin" && supportUnreadCount > 0,
-        },
-        { href: "/profile", label: "My Avatar 🐧", icon: UserCircle },
-      ];
+  let navItems = [
+    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+    { href: "/lessons", label: "Lessons", icon: GraduationCap },
+    { href: "/tests", label: "Tests", icon: BookOpen },
+    { href: "/analytics", label: "Progress", icon: BarChart2 },
+    { href: "/games", label: "Games", icon: Gamepad2 },
+    { href: "/videos", label: "Videos", icon: Video },
+    { href: "/seasonal-event", label: "Seasonal Event", icon: Sparkles },
+    { href: "/avatar-shop", label: "Avatar Shop", icon: Crown },
+    { href: "/leaderboard", label: "Champions", icon: Trophy },
+    {
+      href: "/support",
+      label: "Support",
+      icon: MessageSquare,
+      hasAlert: user.role !== "admin" && supportUnreadCount > 0,
+    },
+    { href: "/profile", label: "Profile", icon: UserCircle },
+  ];
 
   // Add Admin Panel link only for admin users
   if (user.role === "admin") {
@@ -141,13 +119,5 @@ export function DashboardNav() {
       },
     ];
   }
-  return (
-    <ModernSidebar
-      user={user}
-      onLogout={logout}
-      onToggleMode={toggleMode}
-      isParentsMode={isParentsMode}
-      navItems={navItems}
-    />
-  );
+  return <ModernSidebar user={user} onLogout={logout} navItems={navItems} />;
 }

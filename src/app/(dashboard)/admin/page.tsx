@@ -881,7 +881,7 @@ export default function AdminPage() {
       });
       const json = await response.json();
       if (!response.ok) {
-        setGameBankMessage(json.message ?? "Saqlashda xatolik");
+        setGameBankMessage(json.message ?? "Saveda xatolik");
         return;
       }
 
@@ -1010,7 +1010,7 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setShopMsg(json.message ?? "Saqlashda xatolik");
+        setShopMsg(json.message ?? "Saveda xatolik");
         return;
       }
       setShopMsg("✅ Shop promo saqlandi");
@@ -1044,7 +1044,7 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setEventMsg(json.message ?? "Saqlashda xatolik");
+        setEventMsg(json.message ?? "Saveda xatolik");
         return;
       }
       setEventMsg("✅ Event saqlandi");
@@ -1130,7 +1130,7 @@ export default function AdminPage() {
     }
     if (
       !confirm(
-        "Yangi event yaratiladi va oldingi event nofaol bo'ladi. Davom etasizmi?",
+        "New event yaratiladi va oldingi event nofaol bo'ladi. Davom etasizmi?",
       )
     ) {
       return;
@@ -1157,11 +1157,11 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setEventMsg(json.message ?? "Yangi event yaratishda xatolik");
+        setEventMsg(json.message ?? "New event yaratishda xatolik");
         return;
       }
 
-      setEventMsg("✅ Yangi event yaratildi");
+      setEventMsg("✅ New event yaratildi");
       setNewEventForm((prev) => ({
         ...prev,
         eventId: "",
@@ -1268,7 +1268,7 @@ export default function AdminPage() {
       <div className="space-y-6 animate-slide-up">
         <h1 className="text-3xl font-black text-kumi-text">
           {lessonView === "create"
-            ? "✏️ Yangi dars yaratish"
+            ? "✏️ New dars yaratish"
             : "✏️ Darsni tahrirlash"}
         </h1>
         <LessonForm
@@ -1312,7 +1312,7 @@ export default function AdminPage() {
             Admin Panel
           </h1>
           <p className="text-kumi-muted font-semibold mt-1">
-            Testlar, darslar va foydalanuvchilarni boshqarish
+            Tests, darslar va foydalanuvchilarni boshqarish
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -1338,7 +1338,7 @@ export default function AdminPage() {
                 setLessonView("create");
               }}
             >
-              Yangi dars
+              New dars
             </KumiButton>
           ) : null}
           <KumiButton
@@ -1348,7 +1348,7 @@ export default function AdminPage() {
             onClick={handleLogout}
             disabled={loggingOut}
           >
-            {loggingOut ? "Chiqilmoqda..." : "Chiqish"}
+            {loggingOut ? "Chiqilmoqda..." : "Log Out"}
           </KumiButton>
         </div>
       </div>
@@ -1364,7 +1364,7 @@ export default function AdminPage() {
           }`}
         >
           <FlaskConical className="w-4 h-4" />
-          Testlar
+          Tests
         </button>
         <button
           onClick={() => setActiveTab("lessons")}
@@ -1375,7 +1375,7 @@ export default function AdminPage() {
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          Darslar
+          Lessons
         </button>
         <button
           onClick={() => setActiveTab("users")}
@@ -1479,7 +1479,7 @@ export default function AdminPage() {
                   Games Base boshqaruvi
                 </p>
                 <p className="text-sm font-semibold text-kumi-muted">
-                  O'yinlarni yoqing/o'chiring, random ehtimolini va ro'yxat
+                  Gamesni yoqing/o'chiring, random ehtimolini va ro'yxat
                   hajmini sozlang.
                 </p>
               </div>
@@ -1516,7 +1516,7 @@ export default function AdminPage() {
                   onClick={loadGamesConfig}
                   disabled={gamesLoading}
                 >
-                  Yangilash
+                  Newlash
                 </KumiButton>
                 <KumiButton
                   size="sm"
@@ -1524,7 +1524,7 @@ export default function AdminPage() {
                   onClick={handleSaveGamesConfig}
                   disabled={gamesSaving || gamesLoading}
                 >
-                  {gamesSaving ? "Saqlanmoqda..." : "Saqlash"}
+                  {gamesSaving ? "Saqlanmoqda..." : "Save"}
                 </KumiButton>
               </div>
             </div>
@@ -1655,7 +1655,7 @@ export default function AdminPage() {
                   onClick={saveGameBank}
                   disabled={gameBankLoading || gameBankSaving}
                 >
-                  {gameBankSaving ? "Saqlanmoqda..." : "Saqlash"}
+                  {gameBankSaving ? "Saqlanmoqda..." : "Save"}
                 </KumiButton>
               </div>
             </div>
@@ -1756,7 +1756,7 @@ export default function AdminPage() {
                       allGameBanksLoading || gameBankLoading || gameBankSaving
                     }
                   >
-                    Yangilash
+                    Newlash
                   </KumiButton>
                 </div>
               </div>
@@ -2497,7 +2497,7 @@ export default function AdminPage() {
                           loading={eventSaving}
                           onClick={handleSaveEvent}
                         >
-                          Saqlash
+                          Save
                         </KumiButton>
                       </div>
                     </div>
@@ -2696,7 +2696,7 @@ export default function AdminPage() {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <KumiCardTitle className="inline-flex items-center gap-2">
                     <Plus className="w-5 h-5 text-kumi-green" />
-                    Yangi seasonal event yaratish
+                    New seasonal event yaratish
                   </KumiCardTitle>
                   <KumiButton
                     variant="primary"
@@ -2705,11 +2705,11 @@ export default function AdminPage() {
                     loading={eventCreating}
                     onClick={handleCreateNewEvent}
                   >
-                    Yangi Event
+                    New Event
                   </KumiButton>
                 </div>
                 <p className="text-sm font-semibold text-kumi-muted">
-                  Yangi event yaratganda eski event avtomatik nofaol bo'ladi.
+                  New event yaratganda eski event avtomatik nofaol bo'ladi.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2900,7 +2900,7 @@ export default function AdminPage() {
                     loading={shopSaving}
                     onClick={handleSaveShopPromo}
                   >
-                    Saqlash
+                    Save
                   </KumiButton>
                 </div>
                 <p className="text-sm font-semibold text-kumi-muted">

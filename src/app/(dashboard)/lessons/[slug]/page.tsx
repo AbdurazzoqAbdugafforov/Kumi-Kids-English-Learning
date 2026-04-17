@@ -592,7 +592,7 @@ export default function LessonDetailPage({
                   disabled={drillPlaying}
                   icon={<Volume2 className="w-4 h-4" />}
                 >
-                  {drillPlaying ? "Ijro etilmoqda..." : "Boshlash"}
+                  {drillPlaying ? "Ijro etilmoqda..." : "Start"}
                 </KumiButton>
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -646,7 +646,7 @@ export default function LessonDetailPage({
                 <span>
                   Savol {readingIndex + 1} / {lesson.reading.questions.length}
                 </span>
-                <span>To'g'ri: {readingScore}</span>
+                <span>Correct: {readingScore}</span>
               </div>
               <div className="rounded-2xl bg-white border-2 border-black/10 px-4 py-4">
                 <p className="text-lg font-black text-kumi-text">
@@ -666,7 +666,7 @@ export default function LessonDetailPage({
               </div>
               <div className="flex gap-2">
                 <KumiButton variant="outline" onClick={() => setStage("learn")}>
-                  So'zlarga qaytish
+                  Wordsga qaytish
                 </KumiButton>
                 <KumiButton
                   variant="secondary"
@@ -800,7 +800,7 @@ export default function LessonDetailPage({
                 <span>
                   Mashq {grammarIndex + 1} / {lesson.grammar.exercises.length}
                 </span>
-                <span>To'g'ri: {grammarScore}</span>
+                <span>Correct: {grammarScore}</span>
               </div>
               <div className="rounded-2xl bg-white border-2 border-black/10 px-4 py-4">
                 <p className="text-lg font-black text-kumi-text">
@@ -873,7 +873,7 @@ export default function LessonDetailPage({
         <KumiCard bordered variant="yellow">
           <KumiCardTitle>4-qadam: Mashq 🧩</KumiCardTitle>
           <p className="text-sm font-semibold text-kumi-muted mt-1">
-            To'g'ri javobni tanlang.
+            Correct javobni tanlang.
           </p>
           {kidsToolkit && (
             <p className="text-xs font-bold text-kumi-green-dark mt-1">
@@ -889,7 +889,7 @@ export default function LessonDetailPage({
               <span>
                 Savol {questionIndex + 1} / {totalQuestions}
               </span>
-              <span>To'g'ri: {score}</span>
+              <span>Correct: {score}</span>
             </div>
             <div className="rounded-2xl bg-white border-2 border-black/10 px-4 py-4">
               <p className="text-xl font-black text-kumi-text">

@@ -64,13 +64,13 @@ export function LevelUpCelebration({
 
         <div className="mt-4 rounded-2xl border border-kumi-yellow/40 bg-kumi-yellow/20 px-4 py-3 text-center">
           <p className="text-sm font-extrabold text-kumi-text">
-            Yangi badge: {badgeName} 🌟
+            New badge: {badgeName} 🌟
           </p>
         </div>
 
         <div className="mt-5 flex gap-2 justify-end flex-wrap">
           <KumiButton variant="outline" onClick={onClose}>
-            Davom etish
+            Continue
           </KumiButton>
           <KumiButton variant="secondary" onClick={onViewBadges}>
             Badge'larni ko'rish

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { loadStripe } from "@stripe/stripe-js";
 import {
   User,
+  Crown,
   Mail,
   Lock,
   Star,
@@ -19,6 +21,7 @@ import { KumiCard } from "@/components/ui/KumiCard";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { XPBar } from "@/components/ui/XPBar";
 import { cn, xpProgress } from "@/lib/utils";
+import { SubscriptionTiers } from "@/components/dashboard/SubscriptionTiers";
 import {
   FREE_AVATAR_SEEDS,
   PREMIUM_AVATAR_IDS,
@@ -27,7 +30,7 @@ import {
   resolveAvatar,
 } from "@/lib/avatar";
 
-export default function ProfilePage() {
+export default function ProfileePage() {
   const { user, refresh } = useAuth();
 
   const [editing, setEditing] = useState(false);
@@ -43,6 +46,10 @@ export default function ProfilePage() {
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [upgradeError, setUpgradeError] = useState("");
+  const [upgradeSuccess, setUpgradeSuccess] = useState("");
+  const [learningFocus, setLearningFocus] = useState<string>("none");
 
   if (!user) {
     return (
@@ -55,6 +62,7 @@ export default function ProfilePage() {
   const startEdit = () => {
     setName(user.name);
     setAvatar(normalizeAvatarValue(user.avatar ?? ""));
+    setLearningFocus((user as any).learningFocus || "none");
     setError("");
     setSuccess("");
     setEditing(true);
@@ -95,6 +103,7 @@ export default function ProfilePage() {
         body: JSON.stringify({
           name: trimmedName,
           avatar: normalizeAvatarValue(avatar),
+          learningFocus,
         }),
       });
       const json = await res.json();
@@ -102,7 +111,7 @@ export default function ProfilePage() {
         setError(json.message ?? "Something went wrong");
       } else {
         await refresh();
-        setSuccess("Profile updated!");
+        setSuccess("Profilee updated!");
         setEditing(false);
       }
     } catch {
@@ -170,6 +179,34 @@ export default function ProfilePage() {
     }
   };
 
+  const handleUpgrade = async (plan: "pro" | "premium") => {
+    setIsRedirecting(true);
+    setUpgradeError("");
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+
+      if (!res.ok) {
+        const { message } = await res.json();
+        throw new Error(message || "Failed to create checkout session");
+      }
+
+      const { sessionId } = await res.json();
+      const stripe: any = await loadStripe(
+        process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+      );
+      if (!stripe) throw new Error("Stripe.js failed to load");
+
+      await stripe.redirectToCheckout({ sessionId });
+    } catch (err: any) {
+      setUpgradeError(err.message);
+      setIsRedirecting(false);
+    }
+  };
+
   const normalizedCurrentAvatar = normalizeAvatarValue(user.avatar ?? "");
   const normalizedDraftAvatar = normalizeAvatarValue(avatar);
   const trimmedDraftName = name.trim();
@@ -177,7 +214,8 @@ export default function ProfilePage() {
     trimmedDraftName.length >= 2 && trimmedDraftName.length <= 50;
   const hasChanges =
     trimmedDraftName !== user.name ||
-    normalizedDraftAvatar !== normalizedCurrentAvatar;
+    normalizedDraftAvatar !== normalizedCurrentAvatar ||
+    learningFocus !== ((user as any).learningFocus || "none");
 
   const { current, needed } = xpProgress(user.xp);
   const xpLeft = Math.max(needed - current, 0);
@@ -220,7 +258,7 @@ export default function ProfilePage() {
     <div className="space-y-8 animate-slide-up max-w-2xl">
       {/* Header */}
       <div>
-        <h1 className="text-4xl font-black text-kumi-text">My Profile</h1>
+        <h1 className="text-4xl font-black text-kumi-text">My Profilee</h1>
         <p className="text-kumi-muted font-semibold mt-1">
           Your account info and progress stats
         </p>
@@ -246,7 +284,7 @@ export default function ProfilePage() {
         {/* Info */}
         <div className="flex-1 w-full space-y-3">
           {editing ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
                 <label className="block text-sm font-bold text-kumi-muted mb-1">
                   Display Name
@@ -262,6 +300,30 @@ export default function ProfilePage() {
                   {Math.max(50 - name.length, 0)} characters left
                 </p>
               </div>
+
+              {user.plan === "premium" && (
+                <div>
+                  <label className="block text-sm font-bold text-kumi-muted mb-1 text-purple-600 flex items-center gap-1">
+                    <Crown className="w-4 h-4" /> My Learning Focus
+                  </label>
+                  <select
+                    value={learningFocus}
+                    onChange={(e) => setLearningFocus(e.target.value)}
+                    className="w-full px-4 py-2 rounded-2xl border-2 border-purple-200 focus:border-purple-500 outline-none font-extrabold text-purple-900 bg-purple-50"
+                  >
+                    <option value="none">General / Balanced</option>
+                    <option value="vocabulary">Vocabulary</option>
+                    <option value="reading">Reading</option>
+                    <option value="listening">Listening</option>
+                    <option value="grammar">Grammar</option>
+                    <option value="speaking">Speaking</option>
+                  </select>
+                  <p className="text-xs text-purple-600/70 font-semibold mt-1">
+                    Our system will emphasize this skill more in your practice
+                    sessions.
+                  </p>
+                </div>
+              )}
 
               {/* Avatar image picker */}
               <div>
@@ -426,6 +488,13 @@ export default function ProfilePage() {
                 <span className="capitalize">{user.role}</span>
               </div>
 
+              <div className="flex items-center gap-2 text-kumi-muted font-semibold text-sm">
+                <Crown
+                  className={`w-4 h-4 ${user.plan === "pro" ? "text-kumi-yellow fill-kumi-yellow" : ""}`}
+                />
+                <span className="capitalize">{user.plan || "free"} Plan</span>
+              </div>
+
               {success && (
                 <p className="text-kumi-green font-bold text-sm">{success}</p>
               )}
@@ -458,6 +527,27 @@ export default function ProfilePage() {
           </KumiCard>
         ))}
       </div>
+
+      <KumiCard bordered className="space-y-4">
+        <div className="mb-6">
+          <h3 className="text-xl font-black text-kumi-text">
+            Subscription Options
+          </h3>
+          <p className="text-sm text-kumi-muted font-semibold">
+            Choose the plan that fits your learning style.
+          </p>
+        </div>
+        <SubscriptionTiers
+          currentPlan={user.plan}
+          onUpgrade={handleUpgrade}
+          loading={isRedirecting}
+        />
+        {upgradeError && (
+          <p className="text-kumi-coral font-bold text-sm pt-2">
+            {upgradeError}
+          </p>
+        )}
+      </KumiCard>
 
       <KumiCard bordered className="space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">

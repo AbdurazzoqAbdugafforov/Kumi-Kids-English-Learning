@@ -40,14 +40,14 @@ const categoryOptions: Array<{
   {
     key: "problem",
     label: "Muammo",
-    description: "Xatolik, ochilmayotgan bo'lim yoki texnik nosozlik",
+    description: "Errorlik, ochilmayotgan bo'lim yoki texnik nosozlik",
     icon: AlertTriangle,
     cardClass: "bg-kumi-coral/10 border-kumi-coral/35",
   },
   {
     key: "news",
-    label: "Yangilik",
-    description: "Yangi g'oya, taklif yoki platforma bo'yicha fikr",
+    label: "Newlik",
+    description: "New g'oya, taklif yoki platforma bo'yicha fikr",
     icon: Megaphone,
     cardClass: "bg-kumi-blue/10 border-kumi-blue/35",
   },
@@ -62,14 +62,14 @@ const categoryOptions: Array<{
 
 const categoryHelpText: Record<SupportCategory, string> = {
   problem: "Nima ishlamayotganini yozing: qaysi sahifa va qaysi tugma.",
-  news: "Yangi g'oya yoki yaxshilash taklifini yozing.",
+  news: "New g'oya yoki yaxshilash taklifini yozing.",
   info: "Qoida, funksiyalar yoki account bo'yicha savolingizni yozing.",
 };
 
 const subjectPlaceholder: Record<SupportCategory, string> = {
   problem: "Masalan: Test sahifasi ochilmayapti",
-  news: "Masalan: Yangi mini-o'yin qo'shish taklifi",
-  info: "Masalan: Parents mode qanday ishlaydi?",
+  news: "Masalan: New mini-o'yin qo'shish taklifi",
+  info: "Masalan: Progress qanday hisoblanadi?",
 };
 
 const messagePlaceholder: Record<SupportCategory, string> = {
@@ -87,7 +87,7 @@ function badgeVariantByCategory(category?: SupportCategory) {
 
 function labelByCategory(category?: SupportCategory) {
   if (category === "problem") return "Muammo";
-  if (category === "news") return "Yangilik";
+  if (category === "news") return "Newlik";
   return "Ma'lumot";
 }
 
@@ -433,11 +433,7 @@ export default function SupportPage() {
                         label="Javob o'qildi"
                       />
                     ) : (
-                      <KumiBadge
-                        size="sm"
-                        variant="coral"
-                        label="Yangi javob"
-                      />
+                      <KumiBadge size="sm" variant="coral" label="New javob" />
                     )
                   ) : (
                     <KumiBadge

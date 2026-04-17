@@ -89,18 +89,18 @@ export function DailyQuestCard({
 
   const title =
     questType === "lessons"
-      ? "3 ta dars tugatib, 100 XP yig'!"
-      : "5 ta testda 60%+ ol!";
+      ? "Complete 3 lessons and earn 100 XP!"
+      : "Score 60%+ in 5 tests!";
 
   return (
     <KumiCard variant="green" bordered className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-lg font-black text-kumi-text inline-flex items-center gap-2">
-          Bugungi vazifa!
+          Today’s Quest!
           <Star className="w-5 h-5 text-kumi-yellow fill-kumi-yellow animate-pulse" />
         </p>
         <span className="text-xs font-bold text-kumi-muted">
-          Bugungi maqsadingiz
+          Your goal for today
         </span>
       </div>
 
@@ -116,25 +116,25 @@ export function DailyQuestCard({
           />
         </div>
         <p className="text-xs font-extrabold text-kumi-muted">
-          {Math.min(progress, target)}/{target} bajarildi
+          {Math.min(progress, target)}/{target} completed
         </p>
       </div>
 
       {claimed ? (
         <div className="rounded-2xl border border-kumi-yellow/40 bg-kumi-yellow/25 px-3 py-3 text-center animate-bounce-in">
           <p className="text-lg font-black text-kumi-text inline-flex items-center gap-1 justify-center">
-            🎉 Ajoyib! +50 bonus XP
+            🎉 Great job! +50 bonus XP
             <Sparkles className="w-4 h-4 text-kumi-yellow-dark" />
           </p>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-xs font-bold text-kumi-muted">
-            Quest tugagach bonus XP avtomatik beriladi.
+            The bonus XP is awarded automatically after you finish the quest.
           </p>
           <Link href={questType === "lessons" ? "/lessons" : "/tests"}>
             <KumiButton size="sm" variant="primary">
-              Boshlash
+              Start
             </KumiButton>
           </Link>
         </div>

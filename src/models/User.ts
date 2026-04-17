@@ -6,6 +6,14 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: "student" | "admin";
+  plan: "free" | "pro" | "premium";
+  learningFocus?:
+    | "vocabulary"
+    | "reading"
+    | "listening"
+    | "grammar"
+    | "speaking"
+    | "none";
   avatar: string;
   coins: number;
   ownedAvatars: string[];
@@ -46,6 +54,23 @@ const UserSchema = new Schema<IUser>(
       type: String,
       enum: ["student", "admin"],
       default: "student",
+    },
+    plan: {
+      type: String,
+      enum: ["free", "pro", "premium"],
+      default: "free",
+    },
+    learningFocus: {
+      type: String,
+      enum: [
+        "vocabulary",
+        "reading",
+        "listening",
+        "grammar",
+        "speaking",
+        "none",
+      ],
+      default: "none",
     },
     avatar: {
       type: String,

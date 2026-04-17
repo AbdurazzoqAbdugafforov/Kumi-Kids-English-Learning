@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
-import { DisplayModeProvider } from "@/components/providers/DisplayModeProvider";
 import { buildPageMetadata, getSiteUrl, seoDefaults } from "@/lib/seo";
 
 const nunito = Nunito({
@@ -77,9 +76,7 @@ export default function RootLayout({
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
-        <AuthProvider>
-          <DisplayModeProvider>{children}</DisplayModeProvider>
-        </AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

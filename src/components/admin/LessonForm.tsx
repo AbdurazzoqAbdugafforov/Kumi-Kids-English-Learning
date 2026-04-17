@@ -166,7 +166,7 @@ function QuestionEditor({
       </div>
       <div>
         <label className="text-xs font-bold text-kumi-muted">
-          To'g'ri javob:
+          Correct javob:
         </label>
         <select
           className={inputCls + " mt-1"}
@@ -295,7 +295,7 @@ export function LessonForm({ initial, onSaved, onCancel }: LessonFormProps) {
 
       if (!res.ok) {
         const json = await res.json();
-        setError(json.message ?? "Xatolik yuz berdi");
+        setError(json.message ?? "Errorlik yuz berdi");
         return;
       }
       onSaved();
@@ -315,7 +315,7 @@ export function LessonForm({ initial, onSaved, onCancel }: LessonFormProps) {
       )}
 
       {/* ── Basic info ── */}
-      <Section title="📋 Asosiy ma'lumotlar">
+      <Section title="📋 Main ma'lumotlar">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <InputRow label="Kun #">
             <input
@@ -389,7 +389,7 @@ export function LessonForm({ initial, onSaved, onCancel }: LessonFormProps) {
       </Section>
 
       {/* ── Words ── */}
-      <Section title="📝 So'zlar">
+      <Section title="📝 Words">
         <div className="space-y-2">
           {form.words.map((w, i) => (
             <div key={i} className="flex gap-2 items-center">
@@ -564,7 +564,7 @@ export function LessonForm({ initial, onSaved, onCancel }: LessonFormProps) {
           icon={<Save className="w-4 h-4" />}
           disabled={loading}
         >
-          {loading ? "Saqlanmoqda..." : isEdit ? "Saqlash" : "Yaratish"}
+          {loading ? "Saqlanmoqda..." : isEdit ? "Save" : "Yaratish"}
         </KumiButton>
         <KumiButton
           type="button"

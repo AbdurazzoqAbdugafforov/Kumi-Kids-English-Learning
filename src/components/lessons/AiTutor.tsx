@@ -64,7 +64,7 @@ export function AiTutor({ lessonId, lessonTitle, onClose }: AiTutorProps) {
             <Bot className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1">
-            <p className="font-extrabold text-kumi-text text-sm">AI O'qituvchi</p>
+            <p className="font-extrabold text-kumi-text text-sm">AI Tutor</p>
             <p className="text-xs text-kumi-muted font-semibold truncate">{lessonTitle}</p>
           </div>
           <button
@@ -156,7 +156,7 @@ export function AiTutorButton({ lessonId, lessonTitle }: AiTutorButtonProps) {
       <button
         onClick={() => setOpen(true)}
         className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-        title="AI O'qituvchi"
+        title="AI Tutor"
       >
         <MessageCircle className="w-6 h-6 text-white" />
       </button>

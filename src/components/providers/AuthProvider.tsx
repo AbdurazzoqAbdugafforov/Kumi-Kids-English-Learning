@@ -16,6 +16,14 @@ interface AuthUser {
   name: string;
   email: string;
   role: "student" | "admin";
+  plan?: "free" | "pro" | "premium";
+  learningFocus?:
+    | "vocabulary"
+    | "reading"
+    | "listening"
+    | "grammar"
+    | "speaking"
+    | "none";
   avatar: string;
   coins?: number;
   ownedAvatars?: string[];
@@ -62,6 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           name: String(payload.name ?? ""),
           email: String(payload.email ?? ""),
           role: payload.role === "admin" ? "admin" : "student",
+          plan: payload.plan as "free" | "pro" | "premium" | undefined,
+          learningFocus: payload.learningFocus as any,
           avatar: String(payload.avatar ?? ""),
           coins: Number(payload.coins ?? 0),
           ownedAvatars: payload.ownedAvatars ?? [],

@@ -34,8 +34,8 @@ export function StreakFlame({
   const shieldLeft = Math.max(0, 14 - streak);
   const tooltip =
     streak >= 14
-      ? "Streak Shield faol: 1 kun o'tkazib yuborsangiz ham streak saqlanadi!"
-      : `Yana ${shieldLeft} kun davom ettirsang → Streak Shield olasan!`;
+      ? "Streak Shield is active: your streak stays safe even if you miss one day!"
+      : `Keep it up for ${shieldLeft} more days to unlock Streak Shield!`;
 
   const brokenKey = useMemo(
     () => `kumi-streak-broken-${userId}-${todayKey()}`,
@@ -78,10 +78,10 @@ export function StreakFlame({
             className={`w-10 h-10 ${flameClass} ${streak > 0 ? "animate-pulse" : ""}`}
           />
           <p className="text-3xl font-black text-kumi-text">
-            {streak} kunlik streak!
+            {streak}-day streak!
           </p>
           <p className="text-xs font-extrabold text-kumi-muted">
-            {streak >= 14 ? "Streak Shield 🛡️" : "Streak yoqilgan"}
+            {streak >= 14 ? "Streak Shield 🛡️" : "Streak active"}
           </p>
         </div>
 
@@ -99,24 +99,24 @@ export function StreakFlame({
           >
             <p className="text-4xl mb-2">😔</p>
             <p className="text-xl font-black text-kumi-text">
-              Streak buzildi...
+              Streak broken...
             </p>
             <p className="text-sm font-semibold text-kumi-muted mt-1">
-              Qayta boshlash uchun bugun dars qil +20 XP!
+              Complete a lesson today to restart it and earn +20 XP!
             </p>
             <div className="mt-4 flex gap-2 justify-center">
               <KumiButton
                 variant="outline"
                 onClick={() => setShowBrokenModal(false)}
               >
-                Yopish
+                Close
               </KumiButton>
               <KumiButton
                 variant="secondary"
                 onClick={claimRestartBonus}
                 loading={claiming}
               >
-                +20 XP olish
+                Claim +20 XP
               </KumiButton>
             </div>
           </KumiCard>

@@ -16,7 +16,11 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, avatar } = body as { name?: string; avatar?: string };
+    const { name, avatar, learningFocus } = body as {
+      name?: string;
+      avatar?: string;
+      learningFocus?: string;
+    };
 
     const updates: Record<string, string> = {};
 
@@ -33,6 +37,21 @@ export async function PATCH(req: NextRequest) {
 
     if (avatar !== undefined) {
       updates.avatar = normalizeAvatarValue(avatar);
+    }
+
+    if (learningFocus !== undefined) {
+      if (
+        [
+          "vocabulary",
+          "reading",
+          "listening",
+          "grammar",
+          "speaking",
+          "none",
+        ].includes(learningFocus)
+      ) {
+        updates.learningFocus = learningFocus;
+      }
     }
 
     if (Object.keys(updates).length === 0) {

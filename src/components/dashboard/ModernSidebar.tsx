@@ -5,19 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { resolveAvatar, avatarUrl } from "@/lib/avatar";
-import { XPBar } from "@/components/ui/XPBar";
-import {
-  GraduationCap,
-  BookOpen,
-  BarChart2,
-  Gamepad2,
-  Trophy,
-  Sparkles,
-  Crown,
-  Shield,
-  LogOut,
-  UserCircle,
-} from "lucide-react";
+import { xpProgress } from "@/lib/utils";
+import { Star, LogOut } from "lucide-react";
 
 type NavItem = {
   href: string;
@@ -43,19 +32,16 @@ type UserType = {
 interface ModernSidebarProps {
   user: UserType;
   onLogout: () => void;
-  onToggleMode: () => void;
-  isParentsMode: boolean;
   navItems: NavItem[];
 }
 
 export default function ModernSidebar({
   user,
   onLogout,
-  onToggleMode,
-  isParentsMode,
   navItems,
 }: ModernSidebarProps) {
   const pathname = usePathname();
+  const { current, needed, percent } = xpProgress(user.xp);
 
   const avatarSrc =
     resolveAvatar(user.avatar ?? "") ?? avatarUrl(user.name ?? "Kid");
@@ -73,10 +59,6 @@ export default function ModernSidebar({
   ];
 
   const mobileNavItems = navItems;
-  const modeTitle = isParentsMode ? "Parents Mode" : "Kids Mode";
-  const modeHint = isParentsMode
-    ? "Analytics and structured navigation"
-    : "Fun labels and playful navigation";
 
   const corePaths = [
     "/dashboard",
@@ -108,96 +90,71 @@ export default function ModernSidebar({
     .filter((item): item is NavItem => Boolean(item));
 
   const navSections: NavSection[] = [
-    { key: "core", title: "Asosiy", items: coreItems },
-    { key: "extra", title: "Qo'shimcha", items: extraItems },
+    { key: "core", title: "Main", items: coreItems },
+    { key: "extra", title: "Extras", items: extraItems },
     { key: "admin", title: "Admin", items: adminItems },
   ].filter((section) => section.items.length > 0);
 
   return (
     <>
-      <aside className="hidden lg:flex flex-col w-64 h-screen bg-gradient-to-b from-yellow-50 via-amber-50/60 to-white border-r-2 border-yellow-100 shadow-xl p-5 gap-4 fixed top-0 left-0 z-40">
+      <aside className="hidden lg:flex flex-col w-64 h-screen bg-white border-r border-yellow-100 shadow-sm p-4 gap-3 fixed top-0 left-0 z-40">
         {/* Brand */}
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-2 px-1">
           <Image
             src="/kumi-kids-children.svg"
             alt="KUMI KIDS children"
-            width={48}
-            height={48}
-            className="h-12 w-12 rounded-xl border border-yellow-200 bg-white p-1"
+            width={44}
+            height={44}
+            className="h-11 w-11 rounded-xl border border-yellow-200 bg-white p-1"
             unoptimized
           />
-          <span className="text-2xl font-extrabold bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent">
+          <span className="text-[30px] font-extrabold bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent leading-none">
             KUMI KIDS
           </span>
         </div>
 
         {/* User Info */}
-        <div className="flex items-center gap-3 bg-gradient-to-br from-yellow-100 via-yellow-50 to-white rounded-3xl p-3.5 mb-2 shadow-[0_12px_30px_rgba(234,179,8,0.25)] border border-yellow-200/70 relative">
+        <div className="flex items-center gap-3 rounded-2xl p-3 border border-yellow-200/80 bg-gradient-to-r from-yellow-50 to-white">
           <div className="relative">
             <Image
               src={avatarSrc}
               alt={user.name}
-              width={56}
-              height={56}
-              className="rounded-full border-4 border-yellow-300 shadow-sm ring-2 ring-white/80"
+              width={48}
+              height={48}
+              className="rounded-full border-2 border-yellow-300 shadow-sm"
               unoptimized
             />
-            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-md">
-              <span className="text-xs bg-yellow-400 text-white rounded-full px-2.5 py-0.5 font-bold shadow-sm">
+            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 border border-yellow-100">
+              <span className="text-[10px] bg-yellow-400 text-white rounded-full px-2 py-0.5 font-bold leading-none">
                 Lv {user.level}
               </span>
             </div>
           </div>
           <div>
-            <p className="font-extrabold text-yellow-900 truncate text-lg leading-tight">
+            <p className="font-extrabold text-yellow-900 truncate text-base leading-tight">
               {user.name}
             </p>
-            <p className="text-xs text-yellow-700 capitalize">{user.role}</p>
+            <p className="text-[11px] text-yellow-700 capitalize">
+              {user.role}
+            </p>
           </div>
         </div>
 
-        <div className="px-1 mb-2">
-          <XPBar xp={user.xp} level={user.level} />
-        </div>
-
-        <button
-          onClick={onToggleMode}
-          className={`mb-2 w-full rounded-2xl border-2 px-3 py-2.5 text-left transition-all duration-150 shadow-sm ${
-            isParentsMode
-              ? "bg-gradient-to-r from-blue-100 to-blue-50 border-blue-400"
-              : "bg-gradient-to-r from-yellow-100 to-yellow-50 border-yellow-400"
-          }`}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p
-                className={`text-sm font-extrabold ${
-                  isParentsMode ? "text-blue-800" : "text-yellow-900"
-                }`}
-              >
-                {modeTitle}
-              </p>
-              <p
-                className={`text-[11px] font-semibold ${
-                  isParentsMode ? "text-blue-700" : "text-yellow-700"
-                }`}
-              >
-                {modeHint}
-              </p>
-            </div>
+        <div className="rounded-2xl border border-yellow-100 bg-white px-3 py-2.5 mb-1">
+          <div className="flex items-center justify-between text-xs font-bold text-kumi-muted">
+            <span className="inline-flex items-center gap-1">
+              <Star className="w-3.5 h-3.5 fill-kumi-yellow text-kumi-yellow" />
+              {current} / {needed} XP
+            </span>
+            <span>Lv {user.level}</span>
+          </div>
+          <div className="mt-1.5 h-2 rounded-full bg-black/10 overflow-hidden">
             <div
-              className={`inline-flex h-6 min-w-12 items-center rounded-full px-1 ${
-                isParentsMode ? "bg-blue-300/80" : "bg-yellow-300/80"
-              }`}
-            >
-              <span
-                className={`h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                  isParentsMode ? "translate-x-6" : "translate-x-0"
-                }`}
-              />
-            </div>
+              className="h-full rounded-full bg-gradient-to-r from-kumi-yellow to-kumi-blue"
+              style={{ width: `${percent}%` }}
+            />
           </div>
-        </button>
+        </div>
 
         <nav className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto pr-2 pb-4">
           {navSections.map((section) => (
@@ -214,20 +171,20 @@ export default function ModernSidebar({
                     <Link
                       key={href}
                       href={href}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-base transition-all transform ${
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl font-bold text-[15px] transition-all transform border ${
                         active
-                          ? "bg-yellow-300/40 scale-100 shadow-inner"
-                          : "hover:-translate-y-0.5 hover:shadow-md"
+                          ? "bg-yellow-200/60 border-yellow-300"
+                          : "border-transparent hover:border-yellow-200 hover:bg-yellow-50"
                       }`}
                     >
                       <div
-                        className={`w-10 h-10 flex items-center justify-center rounded-xl ${colorClass} flex-shrink-0`}
+                        className={`w-9 h-9 flex items-center justify-center rounded-xl ${colorClass} flex-shrink-0`}
                       >
-                        <Icon className="w-5 h-5" />
+                        <Icon className="w-4.5 h-4.5" />
                       </div>
                       <div className="inline-flex items-center gap-1.5">
                         <span
-                          className={`text-yellow-900 ${active ? "text-lg" : "text-base"}`}
+                          className={`text-yellow-900 ${active ? "text-base" : "text-[15px]"}`}
                         >
                           {label}
                         </span>
@@ -255,28 +212,6 @@ export default function ModernSidebar({
 
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t-2 border-yellow-100 bg-gradient-to-r from-yellow-50 via-amber-50/70 to-white px-2 py-2 shadow-2xl">
         <nav className="flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            onClick={onToggleMode}
-            className={`min-w-[86px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl border transition-all ${
-              isParentsMode
-                ? "bg-blue-100 border-blue-300"
-                : "bg-yellow-100 border-yellow-300"
-            }`}
-          >
-            <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                isParentsMode
-                  ? "bg-blue-200 text-blue-700"
-                  : "bg-yellow-200 text-yellow-800"
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-            </div>
-            <span className="text-[11px] leading-tight text-yellow-900 text-center line-clamp-1">
-              {isParentsMode ? "Parents" : "Kids"}
-            </span>
-          </button>
-
           {mobileNavItems.map(({ href, label, icon: Icon, hasAlert }, idx) => {
             const active =
               pathname === href || pathname?.startsWith(href + "/");

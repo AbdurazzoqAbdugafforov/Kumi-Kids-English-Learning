@@ -9,13 +9,11 @@ import { KumiBadge } from "@/components/ui/KumiBadge";
 import ExtraLessonTutor from "@/components/lessons/ExtraLessonTutor";
 import { findLessonById, LESSONS } from "@/lib/lessons";
 import type { LessonContent } from "@/lib/lessons";
-import { useDisplayMode } from "@/components/providers/DisplayModeProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 function ExtraLessonsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isParentsMode } = useDisplayMode();
   const { user } = useAuth();
   const userScope = user?.id ?? "guest";
 
@@ -94,7 +92,7 @@ function ExtraLessonsPageContent() {
             variant="secondary"
             onClick={() => router.push("/lessons")}
           >
-            Asosiy lessonlarga qaytish
+            Main lessonlarga qaytish
           </KumiButton>
         </KumiCard>
       </div>
@@ -119,14 +117,12 @@ function ExtraLessonsPageContent() {
         <div className="flex items-center gap-2 flex-wrap">
           <Bot className="w-7 h-7 text-kumi-blue-dark" />
           <h1 className="text-3xl font-black text-kumi-text">
-            {isParentsMode ? "Extra Lesson Zone" : "Extra Lesson Zone 🤖"}
+            Extra Lesson Zone 🤖
           </h1>
-          <KumiBadge variant="coral" label="AI O'qituvchi" />
+          <KumiBadge variant="coral" label="AI Tutor" />
         </div>
         <p className="text-kumi-muted font-semibold mt-1">
-          {isParentsMode
-            ? "AI o'qituvchi o'quvchiga qo'shimcha dars beradi. 67% dan o'tsa, keyingi asosiy lessonga ruxsat beriladi."
-            : "AI seni o'qitadi! 67% dan o'tsang, keyingi lessonga kirasan 🔓"}
+          AI seni o'qitadi! 67% dan o'tsang, keyingi lessonga kirasan 🔓
         </p>
       </div>
 
@@ -136,14 +132,10 @@ function ExtraLessonsPageContent() {
           <AlertTriangle className="w-5 h-5 text-kumi-coral-dark shrink-0 mt-0.5" />
           <div>
             <p className="font-extrabold text-kumi-text">
-              {isParentsMode
-                ? `"${blockedLesson.title}" uchun zarur daraja yetarli emas`
-                : `"${blockedLesson.title}" hali yopiq 🔒`}
+              {`"${blockedLesson.title}" hali yopiq 🔒`}
             </p>
             <p className="text-sm font-semibold text-kumi-muted mt-0.5">
-              {isParentsMode
-                ? `Avval "${extraLesson.title}" extra lessonini 67% dan o'ting.`
-                : `Avval "${extraLesson.title}" extra darsini o't, keyin asosiy lesson ochiladi!`}
+              {`Avval "${extraLesson.title}" extra darsini o't, keyin asosiy lesson ochiladi!`}
             </p>
           </div>
         </KumiCard>
