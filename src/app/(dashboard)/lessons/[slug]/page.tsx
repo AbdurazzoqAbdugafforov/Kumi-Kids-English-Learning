@@ -36,10 +36,47 @@ import { buildKidsLessonToolkit } from "@/lib/lesson-kids";
 
 type Stage = "learn" | "reading" | "grammar" | "practice" | "result";
 
-const WORD_EMOJI_MAP: Record<string, string> = { ant: '🐜', bear: '🐻', cat: '🐱', dog: '🐶', elephant: '🐘', fish: '🐟', goat: '🐐', horse: '🐴', iguana: '🦎', monkey: '🐵', nest: '🪺', owl: '🦉', panda: '🐼', queen: '👑', rabbit: '🐰', snake: '🐍', tiger: '🐯', umbrella: '☂️', whale: '🐋', zebra: '🦓', lion: '🦁', bird: '🐦', frog: '🐸', deer: '🦌', duck: '🦆', wolf: '🐺', one: '1️⃣', two: '2️⃣', three: '3️⃣', four: '4️⃣', five: '5️⃣', six: '6️⃣', seven: '7️⃣', eight: '8️⃣', nine: '9️⃣', ten: '🔟' };
+const WORD_EMOJI_MAP: Record<string, string> = {
+  ant: "🐜",
+  bear: "🐻",
+  cat: "🐱",
+  dog: "🐶",
+  elephant: "🐘",
+  fish: "🐟",
+  goat: "🐐",
+  horse: "🐴",
+  iguana: "🦎",
+  monkey: "🐵",
+  nest: "🪺",
+  owl: "🦉",
+  panda: "🐼",
+  queen: "👑",
+  rabbit: "🐰",
+  snake: "🐍",
+  tiger: "🐯",
+  umbrella: "☂️",
+  whale: "🐋",
+  zebra: "🦓",
+  lion: "🦁",
+  bird: "🐦",
+  frog: "🐸",
+  deer: "🦌",
+  duck: "🦆",
+  wolf: "🐺",
+  one: "1️⃣",
+  two: "2️⃣",
+  three: "3️⃣",
+  four: "4️⃣",
+  five: "5️⃣",
+  six: "6️⃣",
+  seven: "7️⃣",
+  eight: "8️⃣",
+  nine: "9️⃣",
+  ten: "🔟",
+};
 
 function getWordEmoji(word: string): string {
-  return WORD_EMOJI_MAP[word.toLowerCase()] ?? '✨';
+  return WORD_EMOJI_MAP[word.toLowerCase()] ?? "✨";
 }
 
 function extractWordSeed(rawWord?: string): string {
@@ -155,15 +192,11 @@ export default function LessonDetailPage({
     () => extractWordSeed(currentWord?.english),
     [currentWord?.english],
   );
-  
+
   const currentWordRu =
     ruTranslationMap[currentWord?.english.toLowerCase() ?? ""] ?? "...";
-  const currentWordImage =
-    currentWordImageCandidates[
-      Math.min(wordImageAttempt, currentWordImageCandidates.length - 1)
-    ];
   
-  
+
   const currentReadingQ = useMemo(
     () => lesson?.reading.questions[readingIndex],
     [lesson, readingIndex],
@@ -676,14 +709,14 @@ export default function LessonDetailPage({
                       {getWordEmoji(currentWordSeed)}
                     </span>
                   </div>
-                  
+
                   <p className="text-[10px] font-extrabold text-kumi-blue-dark/60 uppercase tracking-[0.2em] mb-2">
                     English Word
                   </p>
                   <p className="text-4xl sm:text-6xl font-black text-slate-800 break-words leading-tight tracking-tight">
                     {currentWord?.english}
                   </p>
-                  
+
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                     <span className="text-[11px] px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-extrabold border border-slate-200">
                       Tap to flip 🔁
@@ -696,13 +729,15 @@ export default function LessonDetailPage({
 
                 <div className="absolute inset-0 rounded-3xl border border-kumi-purple/30 bg-gradient-to-b from-purple-50 via-white to-purple-50/50 p-4 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
                   <div className="relative flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-kumi-green/20 to-kumi-blue/20 mb-6">
-                    <span className="text-4xl">{getWordEmoji(currentWordSeed)}</span>
+                    <span className="text-4xl">
+                      {getWordEmoji(currentWordSeed)}
+                    </span>
                   </div>
-                  
+
                   <p className="text-[10px] font-extrabold text-kumi-purple-dark/60 uppercase tracking-[0.2em] mb-4">
                     Translation
                   </p>
-                  
+
                   <div className="w-full max-w-sm space-y-3">
                     <div className="rounded-2xl border-2 border-kumi-green/20 bg-kumi-green/5 p-4 transition-transform hover:scale-[1.02]">
                       <p className="text-[10px] font-extrabold text-kumi-green-dark uppercase tracking-wider mb-1">
