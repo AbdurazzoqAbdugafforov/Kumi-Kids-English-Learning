@@ -277,13 +277,18 @@ export default function LessonsPage() {
                       {unitLessons.map((lesson) => (
                         <div
                           key={lesson.id}
-                          className="rounded-xl border border-black/10 bg-white px-3 py-2 flex items-center justify-between gap-2 flex-wrap"
+                          className="rounded-2xl border border-black/10 bg-white/90 px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap shadow-sm hover:shadow-md transition-shadow"
                         >
                           <div>
-                            <p className="text-sm font-black text-kumi-text">
-                              {lesson.emoji} Day {lesson.day}: {lesson.title}
+                            <p className="text-sm font-black text-kumi-text inline-flex items-center gap-1.5">
+                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-kumi-yellow/20 border border-kumi-yellow/30">
+                                {lesson.emoji}
+                              </span>
+                              <span>
+                                Day {lesson.day}: {lesson.title}
+                              </span>
                             </p>
-                            <p className="text-xs font-semibold text-kumi-muted">
+                            <p className="text-xs font-semibold text-kumi-muted mt-0.5">
                               {lesson.category}
                             </p>
                           </div>

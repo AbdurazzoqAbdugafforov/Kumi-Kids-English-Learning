@@ -36,170 +36,10 @@ import { buildKidsLessonToolkit } from "@/lib/lesson-kids";
 
 type Stage = "learn" | "reading" | "grammar" | "practice" | "result";
 
-const WORD_IMAGE_QUERY_ALIASES: Record<string, string> = {
-  ant: "ant insect macro",
-  bear: "bear animal",
-  cat: "cat animal",
-  dog: "dog animal",
-  elephant: "elephant animal",
-  fish: "fish animal",
-  goat: "goat animal",
-  horse: "horse animal",
-  iguana: "iguana lizard",
-  monkey: "monkey animal",
-  nest: "bird nest",
-  owl: "owl bird",
-  panda: "panda animal",
-  queen: "queen crown",
-  rabbit: "rabbit animal",
-  snake: "snake reptile",
-  tiger: "tiger animal",
-  umbrella: "umbrella",
-  whale: "whale ocean",
-  zebra: "zebra animal",
-  lion: "lion animal",
-  bird: "bird animal",
-  frog: "frog animal",
-  deer: "deer animal",
-  duck: "duck bird",
-  wolf: "wolf animal",
-  one: "number one",
-  two: "number two",
-  three: "number three",
-  four: "number four",
-  five: "number five",
-  six: "number six",
-  seven: "number seven",
-  eight: "number eight",
-  nine: "number nine",
-  ten: "number ten",
-};
-
-const WORD_IMAGE_URL_MAP: Record<string, string> = {
-  ant: "https://images.unsplash.com/photo-1568265112889-c9d3fc50a26a?auto=format&fit=crop&w=1400&q=80",
-  bear: "https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=1400&q=80",
-  cat: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=80",
-  dog: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=1400&q=80",
-  elephant:
-    "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=1400&q=80",
-  fish: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=1400&q=80",
-  goat: "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1400&q=80",
-  horse:
-    "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?auto=format&fit=crop&w=1400&q=80",
-  iguana:
-    "https://images.unsplash.com/photo-1591824438708-ce405f36ba3d?auto=format&fit=crop&w=1400&q=80",
-  monkey:
-    "https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=1400&q=80",
-  nest: "https://images.unsplash.com/photo-1470093851219-69951fcbb533?auto=format&fit=crop&w=1400&q=80",
-  owl: "https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=1400&q=80",
-  panda:
-    "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=1400&q=80",
-  queen:
-    "https://images.unsplash.com/photo-1562428489-b3bf0f91ab8b?auto=format&fit=crop&w=1400&q=80",
-  rabbit:
-    "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1400&q=80",
-  snake:
-    "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=1400&q=80",
-  tiger:
-    "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1400&q=80",
-  umbrella:
-    "https://images.unsplash.com/photo-1525920980995-f8a382bf42c5?auto=format&fit=crop&w=1400&q=80",
-  whale:
-    "https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=1400&q=80",
-  zebra:
-    "https://images.unsplash.com/photo-1526095179574-86e545346ae6?auto=format&fit=crop&w=1400&q=80",
-  lion: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1400&q=80",
-  bird: "https://images.unsplash.com/photo-1501700493788-fa1a4fc9fe62?auto=format&fit=crop&w=1400&q=80",
-  frog: "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=1400&q=80",
-  deer: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=1400&q=80",
-  duck: "https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&w=1400&q=80",
-  wolf: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=1400&q=80",
-  one: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=1400&q=80",
-  two: "https://images.unsplash.com/photo-1518131678677-a2c5bd4f1f1f?auto=format&fit=crop&w=1400&q=80",
-  three:
-    "https://images.unsplash.com/photo-1461009312844-e80697a81cc7?auto=format&fit=crop&w=1400&q=80",
-  four: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1400&q=80",
-  five: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1400&q=80",
-  six: "https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1400&q=80",
-  seven:
-    "https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1400&q=80",
-  eight:
-    "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1400&q=80",
-  nine: "https://images.unsplash.com/photo-1496619684348-41a74a8f3d4f?auto=format&fit=crop&w=1400&q=80",
-  ten: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1400&q=80",
-};
-
-const WORD_EMOJI_MAP: Record<string, string> = {
-  ant: "🐜",
-  bear: "🐻",
-  cat: "🐱",
-  dog: "🐶",
-  elephant: "🐘",
-  fish: "🐟",
-  goat: "🐐",
-  horse: "🐴",
-  iguana: "🦎",
-  monkey: "🐵",
-  nest: "🪺",
-  owl: "🦉",
-  panda: "🐼",
-  queen: "👑",
-  rabbit: "🐰",
-  snake: "🐍",
-  tiger: "🐯",
-  umbrella: "☂️",
-  whale: "🐋",
-  zebra: "🦓",
-  lion: "🦁",
-  bird: "🐦",
-  frog: "🐸",
-  deer: "🦌",
-  duck: "🦆",
-  wolf: "🐺",
-  one: "1️⃣",
-  two: "2️⃣",
-  three: "3️⃣",
-  four: "4️⃣",
-  five: "5️⃣",
-  six: "6️⃣",
-  seven: "7️⃣",
-  eight: "8️⃣",
-  nine: "9️⃣",
-  ten: "🔟",
-};
-
-function hashWordToInt(input: string): number {
-  let hash = 0;
-  for (let i = 0; i < input.length; i++) {
-    hash = (hash << 5) - hash + input.charCodeAt(i);
-    hash |= 0;
-  }
-  return Math.abs(hash);
-}
+const WORD_EMOJI_MAP: Record<string, string> = { ant: '🐜', bear: '🐻', cat: '🐱', dog: '🐶', elephant: '🐘', fish: '🐟', goat: '🐐', horse: '🐴', iguana: '🦎', monkey: '🐵', nest: '🪺', owl: '🦉', panda: '🐼', queen: '👑', rabbit: '🐰', snake: '🐍', tiger: '🐯', umbrella: '☂️', whale: '🐋', zebra: '🦓', lion: '🦁', bird: '🐦', frog: '🐸', deer: '🦌', duck: '🦆', wolf: '🐺', one: '1️⃣', two: '2️⃣', three: '3️⃣', four: '4️⃣', five: '5️⃣', six: '6️⃣', seven: '7️⃣', eight: '8️⃣', nine: '9️⃣', ten: '🔟' };
 
 function getWordEmoji(word: string): string {
-  return WORD_EMOJI_MAP[word.toLowerCase()] ?? "📘";
-}
-
-function buildLocalFallbackImage(word: string): string {
-  const safeWord = word.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const emoji = getWordEmoji(word);
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='900'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#dbeafe'/><stop offset='45%' stop-color='#f5f3ff'/><stop offset='100%' stop-color='#dcfce7'/></linearGradient><filter id='s' x='-20%' y='-20%' width='140%' height='140%'><feDropShadow dx='0' dy='12' stdDeviation='12' flood-color='#0f172a' flood-opacity='0.15'/></filter></defs><rect width='1400' height='900' rx='42' fill='url(#g)'/><circle cx='700' cy='360' r='190' fill='#ffffff' opacity='0.72'/><circle cx='700' cy='360' r='150' fill='#ffffff' opacity='0.9' filter='url(#s)'/><text x='700' y='408' text-anchor='middle' font-size='200'>${emoji}</text><rect x='390' y='640' width='620' height='110' rx='28' fill='#ffffff' opacity='0.88'/><text x='700' y='712' text-anchor='middle' font-size='72' font-family='Nunito, Arial, sans-serif' font-weight='800' fill='#1A1A2E'>${safeWord}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-function getWordImageCandidates(word: string): string[] {
-  const normalized = word.toLowerCase();
-  const query = WORD_IMAGE_QUERY_ALIASES[normalized] ?? `${word} object`;
-  const lock = hashWordToInt(normalized);
-  const mapped = WORD_IMAGE_URL_MAP[normalized];
-  return [
-    ...(mapped ? [mapped] : []),
-    `https://loremflickr.com/1400/900/${encodeURIComponent(query)}?lock=${lock}`,
-    `https://source.unsplash.com/1400x900/?${encodeURIComponent(query)}`,
-    `https://loremflickr.com/1400/900/${encodeURIComponent(word)}?lock=${lock + 17}`,
-    buildLocalFallbackImage(word),
-  ];
+  return WORD_EMOJI_MAP[word.toLowerCase()] ?? '✨';
 }
 
 function extractWordSeed(rawWord?: string): string {
@@ -315,16 +155,15 @@ export default function LessonDetailPage({
     () => extractWordSeed(currentWord?.english),
     [currentWord?.english],
   );
-  const currentWordImageCandidates = useMemo(
-    () => getWordImageCandidates(currentWordSeed),
-    [currentWordSeed],
-  );
+  
   const currentWordRu =
     ruTranslationMap[currentWord?.english.toLowerCase() ?? ""] ?? "...";
   const currentWordImage =
     currentWordImageCandidates[
       Math.min(wordImageAttempt, currentWordImageCandidates.length - 1)
     ];
+  
+  
   const currentReadingQ = useMemo(
     () => lesson?.reading.questions[readingIndex],
     [lesson, readingIndex],
@@ -826,54 +665,58 @@ export default function LessonDetailPage({
               <button
                 type="button"
                 onClick={() => setShowMeaning((p) => !p)}
-                className="relative w-full h-[300px] sm:h-[340px] rounded-3xl transition-transform duration-500 [transform-style:preserve-3d]"
+                className="relative w-full h-[380px] sm:h-[450px] rounded-3xl transition-transform duration-500 [transform-style:preserve-3d]"
                 style={{
                   transform: showMeaning ? "rotateY(180deg)" : "rotateY(0deg)",
                 }}
               >
-                <div className="absolute inset-0 rounded-3xl border border-kumi-blue/20 bg-gradient-to-b from-kumi-blue/10 via-white to-kumi-green/10 p-3 sm:p-4 [backface-visibility:hidden]">
-                  <img
-                    src={currentWordImage}
-                    alt={currentWordSeed}
-                    onError={() =>
-                      setWordImageAttempt((prev) =>
-                        Math.min(
-                          prev + 1,
-                          currentWordImageCandidates.length - 1,
-                        ),
-                      )
-                    }
-                    className="w-full h-44 sm:h-52 object-cover rounded-2xl border border-black/10"
-                  />
-                  <p className="text-xs font-bold text-kumi-muted mt-3 uppercase tracking-wide">
+                <div className="absolute inset-0 rounded-3xl border border-kumi-blue/30 bg-gradient-to-b from-blue-50 via-white to-blue-50/50 p-4 sm:p-5 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden]">
+                  <div className="relative flex items-center justify-center w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-tr from-kumi-blue/20 to-kumi-purple/20 mb-6 shadow-inner">
+                    <span className="text-6xl sm:text-[5rem] animate-bounce-slow">
+                      {getWordEmoji(currentWordSeed)}
+                    </span>
+                  </div>
+                  
+                  <p className="text-[10px] font-extrabold text-kumi-blue-dark/60 uppercase tracking-[0.2em] mb-2">
                     English Word
                   </p>
-                  <p className="text-2xl sm:text-4xl font-black text-kumi-text mt-1 break-words">
+                  <p className="text-4xl sm:text-6xl font-black text-slate-800 break-words leading-tight tracking-tight">
                     {currentWord?.english}
                   </p>
-                  <p className="text-xs font-semibold text-kumi-muted mt-2">
-                    Tap to flip and see translations
-                  </p>
+                  
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                    <span className="text-[11px] px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-extrabold border border-slate-200">
+                      Tap to flip 🔁
+                    </span>
+                    <span className="text-[11px] px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 font-extrabold border border-blue-100">
+                      Listen 🔊
+                    </span>
+                  </div>
                 </div>
 
-                <div className="absolute inset-0 rounded-3xl border border-kumi-purple/25 bg-gradient-to-b from-kumi-purple/10 via-white to-kumi-yellow/10 p-4 flex flex-col items-center justify-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                  <p className="text-xs font-bold text-kumi-muted uppercase tracking-wide">
+                <div className="absolute inset-0 rounded-3xl border border-kumi-purple/30 bg-gradient-to-b from-purple-50 via-white to-purple-50/50 p-4 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <div className="relative flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-kumi-green/20 to-kumi-blue/20 mb-6">
+                    <span className="text-4xl">{getWordEmoji(currentWordSeed)}</span>
+                  </div>
+                  
+                  <p className="text-[10px] font-extrabold text-kumi-purple-dark/60 uppercase tracking-[0.2em] mb-4">
                     Translation
                   </p>
-                  <div className="mt-4 space-y-3 w-full max-w-xs">
-                    <div className="rounded-2xl border border-kumi-green/25 bg-kumi-green/10 px-3 py-2">
-                      <p className="text-[11px] font-extrabold text-kumi-green-dark uppercase">
+                  
+                  <div className="w-full max-w-sm space-y-3">
+                    <div className="rounded-2xl border-2 border-kumi-green/20 bg-kumi-green/5 p-4 transition-transform hover:scale-[1.02]">
+                      <p className="text-[10px] font-extrabold text-kumi-green-dark uppercase tracking-wider mb-1">
                         Uzbek
                       </p>
-                      <p className="text-lg font-black text-kumi-text mt-0.5 break-words">
+                      <p className="text-2xl sm:text-3xl font-black text-slate-800 break-words">
                         🇺🇿 {currentWord?.uzbek}
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-kumi-blue/25 bg-kumi-blue/10 px-3 py-2">
-                      <p className="text-[11px] font-extrabold text-kumi-blue-dark uppercase">
+                    <div className="rounded-2xl border-2 border-kumi-blue/20 bg-kumi-blue/5 p-4 transition-transform hover:scale-[1.02]">
+                      <p className="text-[10px] font-extrabold text-kumi-blue-dark uppercase tracking-wider mb-1">
                         Russian
                       </p>
-                      <p className="text-lg font-black text-kumi-text mt-0.5 break-words">
+                      <p className="text-2xl sm:text-3xl font-black text-slate-800 break-words">
                         🇷🇺 {currentWordRu}
                       </p>
                     </div>
