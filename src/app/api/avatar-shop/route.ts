@@ -31,13 +31,20 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     const user = await User.findById(authUser.userId)
-      .select("coins avatar ownedAvatars")
+      .select("coins avatar ownedAvatars plan")
       .lean();
 
     if (!user) {
       return NextResponse.json(
         { success: false, message: "User not found" },
         { status: 404 },
+      );
+    }
+
+    let ownedAvatars = user.ownedAvatars ?? ["Penguin"];
+    if (user.plan === "premium" || user.plan === "pro") {
+      ownedAvatars = Array.from(
+        new Set([...ownedAvatars, ...AVATAR_SHOP_ITEMS.map((a) => a.id)]),
       );
     }
 
@@ -85,7 +92,7 @@ export async function GET(req: NextRequest) {
         user: {
           coins: user.coins ?? 0,
           avatar: user.avatar ?? "",
-          ownedAvatars: user.ownedAvatars ?? ["Penguin"],
+          ownedAvatars: ownedAvatars,
         },
       },
     });

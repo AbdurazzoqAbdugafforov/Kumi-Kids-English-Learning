@@ -11,6 +11,7 @@ import {
   Sparkles,
   Star,
   Trophy,
+  Flame,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
@@ -141,7 +142,7 @@ export default function DashboardPage() {
   const completedTests = user.completed_tests?.length ?? 0;
 
   return (
-    <div className="relative space-y-6 animate-slide-up">
+    <div className="relative space-y-8 animate-slide-up pb-24 max-w-5xl mx-auto w-full">
       <div className="pointer-events-none absolute -top-8 -right-10 w-40 h-40 rounded-full bg-kumi-blue/15 blur-3xl" />
       <div className="pointer-events-none absolute top-56 -left-8 w-36 h-36 rounded-full bg-kumi-yellow/20 blur-3xl" />
 
@@ -158,79 +159,69 @@ export default function DashboardPage() {
         }}
       />
 
-      <KumiCard
-        bordered
-        className="relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 shadow-[0_14px_35px_rgba(59,130,246,0.14)]"
-      >
-        <div>
-          <p className="text-kumi-muted font-bold text-lg">{getGreeting()},</p>
-          <h1 className="text-3xl sm:text-4xl font-black text-kumi-text leading-tight">
+      {/* Main Banner */}
+      <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-8 shadow-[0_8px_0_#E5E5E5] relative overflow-hidden flex flex-col md:flex-row items-center md:items-start justify-between gap-6 transform transition-all hover:-translate-y-1">
+        <div className="absolute top-0 right-0 w-48 h-48 bg-[#1CB0F6]/10 rounded-bl-full pointer-events-none" />
+        <div className="absolute bottom-0 right-20 w-32 h-32 bg-[#FFC800]/10 rounded-tl-full pointer-events-none" />
+
+        <div className="z-10">
+          <p className="text-[#AFAF00] font-extrabold text-lg uppercase tracking-wider">
+            {getGreeting()},
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-black text-[#4B4B4B] leading-tight mb-4 flex items-center gap-2">
             {user.name}! 👋
           </h1>
 
-          <div className="mt-2 flex flex-wrap gap-2">
-            <KumiBadge
-              size="sm"
-              variant="blue"
-              label={`Level ${user.level}`}
-              icon={<Rocket className="w-3.5 h-3.5" />}
-            />
-            <KumiBadge
-              size="sm"
-              variant="yellow"
-              label={`${user.xp.toLocaleString()} XP`}
-              icon={<Trophy className="w-3.5 h-3.5" />}
-            />
-            <KumiBadge
-              size="sm"
-              variant="green"
-              label={`${user.streak} day streak`}
-            />
+          <div className="mt-2 flex flex-wrap gap-3">
+            <div className="flex items-center gap-2 bg-[#1CB0F6] text-white px-3 py-1.5 rounded-xl font-bold shadow-[0_4px_0_#1899D6]">
+              <Rocket className="w-4 h-4" /> Level {user.level}
+            </div>
+            <div className="flex items-center gap-2 bg-[#FFC800] text-white px-3 py-1.5 rounded-xl font-bold shadow-[0_4px_0_#E5B400]">
+              <Trophy className="w-4 h-4" /> {user.xp.toLocaleString()} XP
+            </div>
+            <div className="flex items-center gap-2 bg-[#58CC02] text-white px-3 py-1.5 rounded-xl font-bold shadow-[0_4px_0_#4CA801]">
+              <Flame className="w-4 h-4" /> {user.streak} day streak
+            </div>
             {topRecent && (
-              <KumiBadge
-                size="sm"
-                variant="purple"
-                label={`Best score ${topRecent.score}%`}
-              />
+              <div className="flex items-center gap-2 bg-[#CE82FF] text-white px-3 py-1.5 rounded-xl font-bold shadow-[0_4px_0_#A568CC]">
+                <Star className="w-4 h-4" /> Best score {topRecent.score}%
+              </div>
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            <KumiButton
-              size="sm"
-              variant="primary"
-              iconRight={<ArrowRight className="w-4 h-4" />}
+          <div className="mt-6 flex flex-wrap gap-4">
+            <button
               onClick={() => router.push("/lessons")}
+              className="bg-[#58CC02] hover:bg-[#4CA801] text-white font-black text-lg py-3 px-6 rounded-2xl shadow-[0_4px_0_#4CA801] active:shadow-none active:translate-y-1 transition-all uppercase tracking-wide flex items-center gap-2"
             >
-              Continue Learning
-            </KumiButton>
-            <KumiButton
-              size="sm"
-              variant="outline"
+              Continue Learning <ArrowRight className="w-5 h-5" />
+            </button>
+            <button
               onClick={() => router.push("/tests")}
+              className="bg-white hover:bg-[#F7F7F7] text-[#1CB0F6] border-2 border-[#E5E5E5] font-black text-lg py-3 px-6 rounded-2xl shadow-[0_4px_0_#E5E5E5] active:shadow-none active:translate-y-1 transition-all uppercase tracking-wide"
             >
               Take Quiz
-            </KumiButton>
+            </button>
           </div>
         </div>
 
-        <div className="flex-shrink-0">
+        <div className="flex-shrink-0 z-10">
           {avatarSrc ? (
             <Image
               src={avatarSrc}
               alt={user.name}
-              width={76}
-              height={76}
-              className="rounded-full border-4 border-kumi-yellow shadow-kumi ring-2 ring-white/70"
+              width={100}
+              height={100}
+              className="rounded-full border-4 border-[#1CB0F6] bg-white shadow-[0_4px_0_#1899D6] transform hover:scale-110 transition-transform duration-300"
               unoptimized
             />
           ) : (
-            <div className="w-[76px] h-[76px] rounded-full bg-kumi-yellow flex items-center justify-center text-3xl font-black border-4 border-kumi-yellow-dark shadow-kumi">
+            <div className="w-[100px] h-[100px] rounded-full bg-[#1CB0F6] flex items-center justify-center text-4xl font-black text-white border-4 border-[#1899D6] shadow-[0_4px_0_#1899D6] transform hover:scale-110 transition-transform duration-300">
               {user.name[0]}
             </div>
           )}
         </div>
-      </KumiCard>
+      </div>
 
       <DailyQuestCard
         userId={user.id}
@@ -238,66 +229,66 @@ export default function DashboardPage() {
         onGrantBonus={grantBonusXp}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <KumiCard bordered className="lg:col-span-2 space-y-4 bg-white/95">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-sm lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <KumiCardTitle className="text-xl">Progress Snapshot</KumiCardTitle>
-            <KumiBadge
-              size="sm"
-              variant="green"
-              label="Live stats"
-              icon={<Sparkles className="w-3.5 h-3.5" />}
-            />
+            <h2 className="text-2xl font-black text-[#4B4B4B] flex items-center gap-2">
+              <Star className="w-6 h-6 text-[#1CB0F6]" />
+              Progress Snapshot
+            </h2>
+            <div className="bg-[#58CC02]/10 text-[#58CC02] border-2 border-[#58CC02]/20 px-3 py-1 rounded-xl text-sm font-black uppercase flex items-center gap-1">
+              <Sparkles className="w-4 h-4" /> Live stats
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="rounded-2xl border border-kumi-blue/35 bg-kumi-blue/8 px-3 py-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-blue-dark">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="rounded-2xl border-2 border-[#1CB0F6]/20 bg-[#1CB0F6]/10 px-4 py-4 shadow-sm flex flex-col items-center justify-center transform hover:scale-105 transition-transform cursor-default">
+              <p className="text-xs font-black uppercase tracking-wider text-[#1CB0F6]">
                 Level
               </p>
-              <p className="text-2xl font-black text-kumi-text mt-1">
+              <p className="text-3xl font-black text-[#1CB0F6] mt-1">
                 {user.level}
               </p>
             </div>
-            <div className="rounded-2xl border border-kumi-yellow/35 bg-kumi-yellow/12 px-3 py-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-yellow-dark">
+            <div className="rounded-2xl border-2 border-[#FFC800]/20 bg-[#FFC800]/10 px-4 py-4 shadow-sm flex flex-col items-center justify-center transform hover:scale-105 transition-transform cursor-default">
+              <p className="text-xs font-black uppercase tracking-wider text-[#FFC800]">
                 XP
               </p>
-              <p className="text-2xl font-black text-kumi-text mt-1">
+              <p className="text-3xl font-black text-[#FFC800] mt-1">
                 {user.xp}
               </p>
             </div>
-            <div className="rounded-2xl border border-kumi-green/35 bg-kumi-green/12 px-3 py-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-green-dark">
+            <div className="rounded-2xl border-2 border-[#58CC02]/20 bg-[#58CC02]/10 px-4 py-4 shadow-sm flex flex-col items-center justify-center transform hover:scale-105 transition-transform cursor-default">
+              <p className="text-xs font-black uppercase tracking-wider text-[#58CC02]">
                 Streak
               </p>
-              <p className="text-2xl font-black text-kumi-text mt-1">
+              <p className="text-3xl font-black text-[#58CC02] mt-1">
                 {user.streak}d
               </p>
             </div>
-            <div className="rounded-2xl border border-kumi-purple/30 bg-kumi-purple/10 px-3 py-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-muted">
+            <div className="rounded-2xl border-2 border-[#CE82FF]/20 bg-[#CE82FF]/10 px-4 py-4 shadow-sm flex flex-col items-center justify-center transform hover:scale-105 transition-transform cursor-default">
+              <p className="text-xs font-black uppercase tracking-wider text-[#CE82FF]">
                 Avg Score
               </p>
-              <p className="text-2xl font-black text-kumi-text mt-1">
+              <p className="text-3xl font-black text-[#CE82FF] mt-1">
                 {recentAverageScore}%
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-black/8 bg-white p-3">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <p className="text-sm font-extrabold text-kumi-text inline-flex items-center gap-1.5">
-                <Star className="w-4 h-4 fill-kumi-yellow text-kumi-yellow" />
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-5">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p className="text-sm font-black text-[#4B4B4B] uppercase tracking-wide flex items-center gap-2">
+                <Star className="w-5 h-5 text-[#FFC800] fill-[#FFC800]" />
                 XP Progress
               </p>
-              <p className="text-xs font-bold text-kumi-muted">
+              <p className="text-xs font-extrabold text-[#AFAF00] uppercase">
                 Completed tests: {completedTests}
               </p>
             </div>
             <XPBar xp={user.xp} level={user.level} />
           </div>
-        </KumiCard>
+        </div>
 
         <StreakFlame
           streak={user.streak}
@@ -306,89 +297,89 @@ export default function DashboardPage() {
         />
       </div>
 
-      <KumiCard bordered className="bg-white/95 space-y-4">
+      <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-sm space-y-6">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-2xl font-black text-kumi-text">
-            Choose your next adventure! ✨
+          <h2 className="text-2xl font-black text-[#4B4B4B] flex items-center gap-2">
+            <Rocket className="w-6 h-6 text-[#FFC800]" /> Choose your next
+            adventure! ✨
           </h2>
-          <KumiBadge
-            size="sm"
-            variant="green"
-            label="Quick Actions"
-            icon={<Sparkles className="w-3.5 h-3.5" />}
-          />
+          <div className="bg-[#1CB0F6]/10 text-[#1CB0F6] border-2 border-[#1CB0F6]/20 px-3 py-1 rounded-xl text-sm font-black uppercase flex items-center gap-1">
+            <Sparkles className="w-4 h-4" /> Quick Actions
+          </div>
         </div>
         <BigButtonNav />
-      </KumiCard>
+      </div>
 
-      <div>
-        <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-          <h2 className="text-2xl font-black text-kumi-text flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-kumi-blue" />
+      <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between gap-2 mb-6 flex-wrap">
+          <h2 className="text-2xl font-black text-[#4B4B4B] flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-[#CE82FF]" />
             Recent Results
           </h2>
-          <KumiBadge
-            size="sm"
-            variant="purple"
-            label={`${recent.length} records`}
-          />
+          <div className="bg-[#CE82FF]/10 text-[#CE82FF] border-2 border-[#CE82FF]/20 px-3 py-1 rounded-xl text-sm font-black uppercase">
+            {recent.length} records
+          </div>
         </div>
 
         {recentPreview.length > 0 ? (
-          <div className="space-y-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {recentPreview.map((r) => (
-              <KumiCard
+              <div
                 key={r._id}
-                hoverable
-                padding="sm"
-                className={`border border-black/8 ${
+                className={`rounded-2xl border-2 border-[#E5E5E5] p-5 shadow-sm transform transition-all hover:-translate-y-1 ${
                   r.score >= 80
-                    ? "border-l-4 border-l-kumi-green"
+                    ? "hover:border-[#58CC02] hover:shadow-[0_6px_0_#58CC02]"
                     : r.score >= 60
-                      ? "border-l-4 border-l-kumi-yellow"
-                      : "border-l-4 border-l-kumi-coral"
+                      ? "hover:border-[#FFC800] hover:shadow-[0_6px_0_#E5B400]"
+                      : "hover:border-[#FF4B4B] hover:shadow-[0_6px_0_#E23B3B]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="font-extrabold text-kumi-text">
+                    <p className="font-extrabold text-[#4B4B4B] text-lg">
                       {r.testId?.title ?? "Test"}
                     </p>
-                    <p className="text-sm text-kumi-muted capitalize">
+                    <p className="text-sm font-bold text-[#AFAF00] uppercase tracking-wide">
                       {r.testId?.difficulty}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-black text-kumi-text">
+                    <p
+                      className={`text-3xl font-black ${
+                        r.score >= 80
+                          ? "text-[#58CC02]"
+                          : r.score >= 60
+                            ? "text-[#FFC800]"
+                            : "text-[#FF4B4B]"
+                      }`}
+                    >
                       {r.score}%
                     </p>
-                    <p className="text-sm font-bold text-kumi-green-dark">
+                    <p className="text-sm font-black text-[#CE82FF] bg-[#CE82FF]/10 px-2 py-0.5 rounded-lg inline-block mt-1">
                       +{r.xpEarned} XP
                     </p>
                   </div>
                 </div>
-              </KumiCard>
+              </div>
             ))}
           </div>
         ) : (
-          <KumiCard bordered className="text-center space-y-2">
-            <p className="text-lg font-black text-kumi-text">
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-8 text-center space-y-3">
+            <p className="text-xl font-black text-[#4B4B4B]">
               Hali natija yo'q — birinchi testni boshlaymiz!
             </p>
-            <p className="text-sm font-semibold text-kumi-muted">
+            <p className="text-sm font-bold text-[#AFAF00] uppercase">
               Dars yoki testni boshlang, natijalar shu yerda ko'rinadi.
             </p>
-            <div className="flex justify-center">
-              <KumiButton
-                size="sm"
-                variant="secondary"
-                icon={<CheckCircle2 className="w-4 h-4" />}
+            <div className="flex justify-center pt-2">
+              <button
                 onClick={() => router.push("/tests")}
+                className="bg-[#1CB0F6] hover:bg-[#1899D6] text-white font-black text-lg py-3 px-6 rounded-2xl shadow-[0_4px_0_#1899D6] active:shadow-none active:translate-y-1 transition-all uppercase tracking-wide flex items-center gap-2"
               >
-                Testni boshlash
-              </KumiButton>
+                <CheckCircle2 className="w-5 h-5" /> Testni boshlash
+              </button>
             </div>
-          </KumiCard>
+          </div>
         )}
       </div>
     </div>

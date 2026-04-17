@@ -1,17 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock3,
+  Crown,
   GraduationCap,
   ListTree,
+  Lock,
+  MessageCircle,
+  Play,
   Rocket,
   Sparkles,
+  Star,
   Target,
 } from "lucide-react";
 import { KumiCard } from "@/components/ui/KumiCard";
@@ -55,21 +61,34 @@ function getLessonsForUnit(unit: number) {
   return lessons;
 }
 
+const UNIT_COLORS = [
+  { bg: 'bg-[#58CC02]', bgLight: 'bg-[#58CC02]/20', text: 'text-white', border: 'border-[#58A700]', btn: 'text-[#58CC02] bg-white hover:bg-gray-50', hover: 'hover:bg-[#4CA801]' },
+  { bg: 'bg-[#CE82FF]', bgLight: 'bg-[#CE82FF]/20', text: 'text-white', border: 'border-[#A559DB]', btn: 'text-[#CE82FF] bg-white hover:bg-gray-50', hover: 'hover:bg-[#B362E6]' },
+  { bg: 'bg-[#00D3E6]', bgLight: 'bg-[#00D3E6]/20', text: 'text-white', border: 'border-[#00A5B5]', btn: 'text-[#00D3E6] bg-white hover:bg-gray-50', hover: 'hover:bg-[#00B4C4]' },
+  { bg: 'bg-[#FF9600]', bgLight: 'bg-[#FF9600]/20', text: 'text-white', border: 'border-[#CC7900]', btn: 'text-[#FF9600] bg-white hover:bg-gray-50', hover: 'hover:bg-[#D98000]' },
+  { bg: 'bg-[#FF4B4B]', bgLight: 'bg-[#FF4B4B]/20', text: 'text-white', border: 'border-[#CC3C3C]', btn: 'text-[#FF4B4B] bg-white hover:bg-gray-50', hover: 'hover:bg-[#E23B3B]' },
+  { bg: 'bg-[#2B70C9]', bgLight: 'bg-[#2B70C9]/20', text: 'text-white', border: 'border-[#1E5294]', btn: 'text-[#2B70C9] bg-white hover:bg-gray-50', hover: 'hover:bg-[#2561B0]' },
+];
+
+const PATH_OFFSETS = [
+  "translate-x-0",
+  "-translate-x-8",
+  "-translate-x-14",
+  "-translate-x-8",
+  "translate-x-0",
+  "translate-x-8",
+  "translate-x-14",
+  "translate-x-8",
+];
+
 export default function LessonsPage() {
   const { user } = useAuth();
-  const [openUnit, setOpenUnit] = useState<number>(1);
   const [openPlanUnit, setOpenPlanUnit] = useState<number | null>(null);
 
-  const currentPlan =
-    ((user?.plan as "free" | "pro" | "premium") ?? "free") || "free";
+  const currentPlan = ((user?.plan as "free" | "pro" | "premium") ?? "free") || "free";
   const completedToday = getTodayLessonsCompleted(user?.id ?? "guest").length;
   const dailyLimit = getLessonLimit(currentPlan);
-  const remainingToday =
-    dailyLimit === Infinity
-      ? Infinity
-      : Math.max(0, dailyLimit - completedToday);
-
-  const firstLesson = findLessonByDay(1);
+  const remainingToday = dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - completedToday);
 
   const unitLessonsMap = useMemo(() => {
     const map: Record<number, ReturnType<typeof getLessonsForUnit>> = {};
@@ -79,325 +98,193 @@ export default function LessonsPage() {
     return map;
   }, []);
 
-  return (
-    <div className="space-y-5 animate-slide-up">
-      <div className="rounded-3xl border-2 border-kumi-blue/20 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 p-5 sm:p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl sm:text-4xl font-black text-kumi-text flex items-center gap-2">
-              <GraduationCap className="w-8 h-8 text-kumi-blue" />
-              {CURRICULUM_LEVEL} CEFR · Unit-based Lessons
-            </h1>
-            <p className="text-kumi-muted font-semibold mt-1">
-              Lessons are now simple: open a unit, start a lesson, and follow
-              step-by-step learning.
-            </p>
-            <div className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-kumi-blue/25 bg-white/70 px-3 py-1.5">
-              <Sparkles className="w-4 h-4 text-kumi-blue-dark" />
-              <span className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
-                Clear flow · Mobile friendly
-              </span>
-            </div>
-          </div>
+  const [passedLessons, setPassedLessons] = useState<Record<string, boolean>>({});
 
-          <div className="rounded-2xl border border-kumi-green/30 bg-kumi-green/10 px-4 py-3 min-w-[220px] shadow-sm">
-            <p className="text-xs font-extrabold text-kumi-green-dark uppercase tracking-wide">
-              Course Snapshot
-            </p>
-            <p className="mt-1 text-2xl font-black text-kumi-text">12 Units</p>
-            <p className="text-xs font-semibold text-kumi-muted mt-1">
-              30 lessons split by units
-            </p>
-            <div className="mt-2 rounded-xl bg-white/70 px-2.5 py-1 text-[11px] font-bold text-kumi-green-dark inline-flex items-center gap-1.5">
-              <Clock3 className="w-3.5 h-3.5" />
-              45-60 min per class
-            </div>
+  useEffect(() => {
+    const userScope = user?.id ?? "guest";
+    const scorePrefix = `kumi-lesson-score-${userScope}-`;
+    const extraPrefix = "kumi-extra-passed-";
+    const newPassed: Record<string, boolean> = {};
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(scorePrefix)) {
+        const raw = localStorage.getItem(key);
+        const num = Number(raw);
+        if (!isNaN(num) && num >= 67) {
+          newPassed[key.replace(scorePrefix, "")] = true;
+        }
+      }
+      if (key?.startsWith(extraPrefix)) {
+        const raw = localStorage.getItem(key);
+        if (raw === "true") {
+          newPassed[key.replace(extraPrefix, "")] = true;
+        }
+      }
+    }
+    setPassedLessons(newPassed);
+  }, [user?.id]);
+
+  // Determine active lesson
+  const allLessons = KIDS_CURRICULUM_UNITS.flatMap(u => unitLessonsMap[u.unit] || []);
+  const activeLessonIndex = allLessons.findIndex(l => !passedLessons[l.id]);
+  const activeLessonId = activeLessonIndex >= 0 ? allLessons[activeLessonIndex].id : allLessons[0]?.id;
+
+  return (
+    <div className="space-y-6 pb-24 max-w-2xl mx-auto w-full">
+      {/* Top Banner */}
+      <div className="rounded-3xl border-2 border-kumi-blue/20 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 p-5 shadow-sm text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-kumi-text flex items-center justify-center sm:justify-start gap-2">
+            <GraduationCap className="w-7 h-7 text-kumi-blue" />
+            {CURRICULUM_LEVEL} CEFR Path
+          </h1>
+          <p className="text-kumi-muted font-bold text-sm mt-1">
+            Follow the path to master English!
+          </p>
+        </div>
+        <div className="flex gap-2 text-sm font-semibold">
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-white border-2 border-kumi-green/20 px-4 py-2 text-kumi-green-dark">
+            <span className="text-xl font-black">{dailyLimit === Infinity ? "∞" : remainingToday}</span>
+            <span className="text-[10px] uppercase font-bold text-kumi-muted">Available</span>
           </div>
+          {currentPlan !== "premium" && (
+            <Link href="/profile" className="flex flex-col items-center justify-center rounded-2xl bg-white border-2 border-kumi-yellow/20 px-3 py-2 text-kumi-yellow-dark hover:bg-yellow-50 transition-colors">
+              <Crown className="w-5 h-5 mb-0.5" />
+              <span className="text-[10px] uppercase font-bold text-kumi-muted">Upgrade</span>
+            </Link>
+          )}
         </div>
       </div>
 
-      <KumiCard bordered className="space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <p className="text-sm font-extrabold text-kumi-text">
-            Subscription in lessons
-          </p>
-          <KumiBadge
-            size="sm"
-            variant={
-              currentPlan === "premium"
-                ? "yellow"
-                : currentPlan === "pro"
-                  ? "blue"
-                  : "gray"
-            }
-            label={`${currentPlan.toUpperCase()} PLAN`}
-          />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm font-semibold text-kumi-muted">
-          <div className="rounded-2xl border border-kumi-blue/20 bg-kumi-blue/8 px-3 py-2">
-            Today completed:{" "}
-            <strong className="text-kumi-text">{completedToday}</strong>
-          </div>
-          <div className="rounded-2xl border border-kumi-green/25 bg-kumi-green/10 px-3 py-2">
-            Limit:{" "}
-            <strong className="text-kumi-text">
-              {dailyLimit === Infinity ? "Unlimited" : dailyLimit}
-            </strong>
-          </div>
-          <div className="rounded-2xl border border-kumi-yellow/25 bg-kumi-yellow/10 px-3 py-2">
-            Available now:{" "}
-            <strong className="text-kumi-text">
-              {remainingToday === Infinity ? "Unlimited" : remainingToday}
-            </strong>
-          </div>
-        </div>
-        {currentPlan !== "premium" && (
-          <div className="pt-1">
-            <Link href="/profile">
-              <KumiButton size="sm" variant="outline">
-                Upgrade plan for more lessons
-              </KumiButton>
-            </Link>
-          </div>
-        )}
-      </KumiCard>
-
-      {firstLesson && (
-        <div className="rounded-3xl border-2 border-kumi-green/30 bg-gradient-to-r from-kumi-green/10 via-kumi-blue/10 to-kumi-yellow/10 p-4 sm:p-5 flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-wide text-kumi-green-dark">
-              Quick start
-            </p>
-            <p className="text-lg font-black text-kumi-text mt-0.5">
-              Birinchi darsni hozir boshlang 🚀
-            </p>
-            <p className="text-xs font-semibold text-kumi-muted mt-1">
-              Day 1: {firstLesson.title}
-            </p>
-          </div>
-          <Link href={`/lessons/${firstLesson.id}`}>
-            <KumiButton variant="primary" icon={<Rocket className="w-4 h-4" />}>
-              Start Learning
-            </KumiButton>
-          </Link>
-        </div>
-      )}
-
-      <KumiCard bordered className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Target className="w-4 h-4 text-kumi-blue-dark" />
-          <p className="font-extrabold text-kumi-text">How it works now</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm font-semibold text-kumi-muted">
-          <p className="rounded-2xl border border-kumi-blue/20 bg-kumi-blue/8 px-3 py-2">
-            1) Open a unit
-          </p>
-          <p className="rounded-2xl border border-kumi-yellow/25 bg-kumi-yellow/10 px-3 py-2">
-            2) Pick a lesson from the unit list
-          </p>
-          <p className="rounded-2xl border border-kumi-green/25 bg-kumi-green/10 px-3 py-2">
-            3) Open full teaching plan if needed
-          </p>
-        </div>
-      </KumiCard>
-
-      <div className="space-y-4">
-        {KIDS_CURRICULUM_UNITS.map((unit) => {
-          const isOpen = openUnit === unit.unit;
-          const isPlanOpen = openPlanUnit === unit.unit;
+      {/* Path List */}
+      <div className="space-y-8 mt-6">
+        {KIDS_CURRICULUM_UNITS.map((unit, unitIdx) => {
           const unitLessons = unitLessonsMap[unit.unit] ?? [];
-          const { startDay, endDay } = getUnitDayRange(unit.unit);
-          const startLesson = unitLessons[0];
+          const isUnitCompleted = unitLessons.length > 0 && unitLessons.every((l) => passedLessons[l.id]);
+          const colorTheme = UNIT_COLORS[unitIdx % UNIT_COLORS.length];
+          const isPlanOpen = openPlanUnit === unit.unit;
 
           return (
-            <KumiCard
-              key={unit.unit}
-              bordered
-              className="space-y-3 shadow-sm bg-gradient-to-br from-white via-kumi-blue/5 to-kumi-green/5"
-            >
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-kumi-blue/15 border border-kumi-blue/25 inline-flex items-center justify-center text-kumi-blue-dark font-black">
-                    U{unit.unit}
-                  </div>
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-black text-kumi-text">
-                      {unit.title}
-                    </h2>
-                    <p className="text-xs font-semibold text-kumi-muted">
-                      Day {startDay}-{endDay} · {unitLessons.length} lessons
-                    </p>
-                  </div>
+            <div key={unit.unit} className="relative">
+              {/* Unit Header */}
+              <div className={`rounded-3xl border-b-4 ${colorTheme.bg} ${colorTheme.border} p-4 sm:p-5 flex items-center justify-between text-white mb-6 relative z-10 shadow-sm`}>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black flex items-center gap-2">
+                    Unit {unit.unit}
+                    {isUnitCompleted && (
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-green-500">
+                        <Check className="w-4 h-4" strokeWidth={4} />
+                      </span>
+                    )}
+                  </h2>
+                  <p className="text-sm font-bold opacity-90 mt-1">
+                    {unit.title}
+                  </p>
                 </div>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                  <KumiBadge
-                    size="sm"
-                    variant="blue"
-                    label={`${CURRICULUM_LEVEL} Level`}
-                  />
-                  {startLesson && (
-                    <Link href={`/lessons/${startLesson.id}`}>
-                      <KumiButton
-                        size="sm"
-                        variant="primary"
-                        icon={<Rocket className="w-4 h-4" />}
-                        className="w-full sm:w-auto"
-                      >
-                        Start Unit
-                      </KumiButton>
-                    </Link>
-                  )}
-                  <KumiButton
-                    size="sm"
-                    variant="outline"
-                    icon={
-                      isOpen ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )
-                    }
-                    onClick={() => setOpenUnit(isOpen ? 0 : unit.unit)}
-                    className="w-full sm:w-auto"
-                  >
-                    {isOpen ? "Hide" : "Open"}
-                  </KumiButton>
-                </div>
+                <button
+                  onClick={() => setOpenPlanUnit(isPlanOpen ? null : unit.unit)}
+                  className={`px-4 py-2 rounded-2xl font-bold uppercase tracking-wide text-sm shadow-[0_4px_0_rgba(0,0,0,0.1)] transition-transform active:translate-y-1 active:shadow-none ${colorTheme.btn}`}
+                >
+                  <span className="flex items-center gap-2">
+                    <BookOpen className="w-4 h-4" />
+                    <span className="hidden sm:inline">Guidebook</span>
+                  </span>
+                </button>
               </div>
 
-              {isOpen && (
-                <div className="space-y-3">
-                  <div className="rounded-2xl border border-kumi-blue/20 bg-white/80 p-3">
-                    <p className="text-sm font-extrabold text-kumi-blue-dark inline-flex items-center gap-2">
-                      <ListTree className="w-4 h-4" />
-                      Lessons in this unit
-                    </p>
-                    <div className="mt-2 space-y-2">
-                      {unitLessons.map((lesson) => (
-                        <div
-                          key={lesson.id}
-                          className="rounded-2xl border border-black/10 bg-white/90 px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap shadow-sm hover:shadow-md transition-shadow"
-                        >
-                          <div>
-                            <p className="text-sm font-black text-kumi-text inline-flex items-center gap-1.5">
-                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-kumi-yellow/20 border border-kumi-yellow/30">
-                                {lesson.emoji}
-                              </span>
-                              <span>
-                                Day {lesson.day}: {lesson.title}
-                              </span>
-                            </p>
-                            <p className="text-xs font-semibold text-kumi-muted mt-0.5">
-                              {lesson.category}
-                            </p>
-                          </div>
-                          <Link href={`/lessons/${lesson.id}`}>
-                            <KumiButton
-                              size="sm"
-                              variant="secondary"
-                              icon={<BookOpen className="w-4 h-4" />}
-                              className="w-full sm:w-auto"
-                            >
-                              Start
-                            </KumiButton>
-                          </Link>
-                        </div>
-                      ))}
+              {/* Guidebook expansion */}
+              {isPlanOpen && (
+                <div className="mb-8 rounded-3xl border-2 border-black/10 bg-white p-5 shadow-sm">
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-kumi-blue/10 p-4">
+                      <p className="text-sm font-extrabold text-kumi-blue-dark">Grammar</p>
+                      <ul className="mt-2 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
+                        {unit.grammar.map((g) => (
+                          <li key={g.point}>
+                            <span className="font-black text-kumi-text">{g.point}:</span> {g.explanation}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="rounded-2xl bg-kumi-green/10 p-4">
+                      <p className="text-sm font-extrabold text-kumi-green-dark">Flow</p>
+                      <ul className="mt-2 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
+                        <li>{unit.flow.warmUp}</li>
+                        <li>{unit.flow.presentation}</li>
+                        <li>{unit.flow.wrapUp}</li>
+                      </ul>
                     </div>
                   </div>
-
-                  <div className="rounded-2xl border border-kumi-green/25 bg-kumi-green/10 p-3">
-                    <p className="text-sm font-extrabold text-kumi-green-dark">
-                      Main learning goals
-                    </p>
-                    <ul className="mt-1.5 list-disc pl-5 space-y-1 text-sm font-semibold text-kumi-muted">
-                      {unit.objectives.slice(0, 4).map((goal) => (
-                        <li key={goal}>{goal}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-kumi-yellow/25 bg-kumi-yellow/10 p-3 flex-wrap">
-                    <p className="text-sm font-semibold text-kumi-muted">
-                      Teacher view: full methodology and worksheet details
-                    </p>
-                    <KumiButton
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        setOpenPlanUnit(isPlanOpen ? null : unit.unit)
-                      }
-                    >
-                      {isPlanOpen
-                        ? "Hide full teaching plan"
-                        : "Show full teaching plan"}
-                    </KumiButton>
-                  </div>
-
-                  {isPlanOpen && (
-                    <div className="space-y-3 rounded-2xl border border-kumi-blue/20 bg-kumi-blue/8 p-3">
-                      <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wide text-kumi-blue-dark">
-                          Grammar Focus
-                        </p>
-                        <ul className="mt-1.5 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
-                          {unit.grammar.map((g) => (
-                            <li key={g.point}>
-                              <span className="font-black text-kumi-text">
-                                {g.point}:
-                              </span>{" "}
-                              {g.explanation}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wide text-kumi-blue-dark">
-                          Materials Needed
-                        </p>
-                        <ul className="mt-1.5 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
-                          {unit.materials.map((material) => (
-                            <li key={material}>{material}</li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wide text-kumi-blue-dark">
-                          Lesson Flow (45-60 min)
-                        </p>
-                        <ul className="mt-1.5 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
-                          <li>{unit.flow.warmUp}</li>
-                          <li>{unit.flow.presentation}</li>
-                          {unit.flow.practice.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                          <li>{unit.flow.funTask}</li>
-                          <li>{unit.flow.wrapUp}</li>
-                        </ul>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wide text-kumi-blue-dark">
-                          Homework & Assessment
-                        </p>
-                        <ul className="mt-1.5 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
-                          {unit.homework.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                        <p className="text-sm font-semibold text-kumi-muted mt-2 inline-flex items-start gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 mt-0.5 text-kumi-green-dark" />
-                          {unit.assessment}
-                        </p>
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
-            </KumiCard>
+
+              {/* Nodes Path */}
+              <div className="flex flex-col items-center space-y-4 py-4 relative">
+                {unitLessons.map((lesson, lessonIdx) => {
+                  const isPassed = passedLessons[lesson.id];
+                  const isActive = lesson.id === activeLessonId;
+                  const isLocked = !isPassed && !isActive;
+                  const offsetClass = PATH_OFFSETS[lessonIdx % PATH_OFFSETS.length];
+
+                  let nodeStyles = "";
+                  let iconContent = null;
+
+                  if (isPassed) {
+                    nodeStyles = `bg-[#FFC800] border-b-[6px] border-[#E5B400] text-white`;
+                    iconContent = <Check className="w-8 h-8 opacity-90" strokeWidth={4} />;
+                  } else if (isActive) {
+                    nodeStyles = `${colorTheme.bg} border-b-[6px] ${colorTheme.border} text-white ring-4 ring-offset-4 ring-black/10 shadow-xl scale-110`;
+                    iconContent = <Star className="w-8 h-8 fill-white/20" strokeWidth={3} />;
+                  } else {
+                    nodeStyles = `bg-[#E5E5E5] border-b-[6px] border-[#CECECE] text-gray-400`;
+                    iconContent = <Lock className="w-6 h-6" strokeWidth={3} />;
+                  }
+
+                  return (
+                    <div key={lesson.id} className={`w-full flex justify-center`}>
+                      <div className={`relative ${offsetClass} transition-transform duraiton-300 hover:scale-105`}>
+                        {/* Start Popover for active lesson */}
+                        {isActive && (
+                          <div className="absolute -top-12 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer z-20">
+                            <Link href={`/lessons/${lesson.id}`}>
+                              <div className={`px-4 py-2 ${colorTheme.bg} text-white font-black uppercase tracking-wider text-sm rounded-xl shadow-lg whitespace-nowrap`}>
+                                Start
+                                <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[8px] border-r-[8px] border-t-[8px] border-l-transparent border-r-transparent border-t-[${colorTheme.bg.replace('bg-[', '').replace(']', '')}]`} />
+                              </div>
+                            </Link>
+                          </div>
+                        )}
+
+                        <Link 
+                          href={`/lessons/${lesson.id}`} 
+                          className={`
+                            block rounded-full w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] 
+                            flex items-center justify-center relative active:translate-y-1 active:border-b-0
+                            transition-all duration-200 z-10
+                            ${nodeStyles}
+                          `}
+                        >
+                          {/* Inner white light ring if active for 3D effect */}
+                          {isActive && <div className="absolute inset-0 rounded-full border-t-[4px] border-white/20" />}
+                          {isPassed && <div className="absolute inset-0 rounded-full border-t-[4px] border-white/30" />}
+                          
+                          {/* Crown for completed or Star/Lock */}
+                          <div className="relative z-10">
+                            {iconContent}
+                          </div>
+                        </Link>
+                        
+                        {/* Label */}
+                        <div className="opacity-0 hover:opacity-100 absolute left-full ml-4 top-1/2 -translate-y-1/2 bg-white px-3 py-1.5 rounded-xl border-2 border-black/10 text-xs font-bold text-gray-500 whitespace-nowrap shadow-sm pointer-events-none transition-opacity">
+                          Day {lesson.day}: {lesson.title}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </div>

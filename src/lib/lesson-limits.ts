@@ -2,8 +2,8 @@
  * Daily lesson limits by subscription plan
  */
 export const LESSON_LIMITS = {
-  free: 1,
-  pro: 5,
+  free: 3,
+  pro: 10,
   premium: Infinity, // unlimited
 } as const;
 

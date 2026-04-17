@@ -11,40 +11,121 @@ const gameItemSchema = new mongoose.Schema({
   answer: String,
 });
 
-const GameItem = mongoose.models.GameItem || mongoose.model("GameItem", gameItemSchema);
+const GameItem =
+  mongoose.models.GameItem || mongoose.model("GameItem", gameItemSchema);
 
 const games = [
-  // 1. Quiz Master (English Adventure Quiz) - Bolalar uchun
-  { type: "quiz", question: "What animal says 'Meow'?", options: ["Dog", "Cat", "Cow", "Bird"], answer: "Cat" },
-  { type: "quiz", question: "What color is the sun?", options: ["Blue", "Green", "Yellow", "Red"], answer: "Yellow" },
-  { type: "quiz", question: "How many legs does a spider have?", options: ["Four", "Six", "Eight", "Ten"], answer: "Eight" },
-  { type: "quiz", question: "Which fruit is long and yellow?", options: ["Apple", "Banana", "Grapes", "Orange"], answer: "Banana" },
-  
-  // 2. Word Match (Word Magic Match) - Juftlik topish, antonim/sinonim
-  { type: "match", question: "Find the opposite of: 'HOT'", options: ["Cold", "Warm", "Big", "Fast"], answer: "Cold" },
-  { type: "match", question: "Match the baby animal: 'Dog'", options: ["Kitten", "Puppy", "Calf", "Chick"], answer: "Puppy" },
-  { type: "match", question: "Find the opposite of: 'HAPPY'", options: ["Sad", "Angry", "Tired", "Slow"], answer: "Sad" },
-  { type: "match", question: "Which weather goes with 'Umbrella'?", options: ["Sun", "Rain", "Snow", "Wind"], answer: "Rain" },
+  // 1. match
+  {
+    type: "match",
+    question: "Match the word: 'Apple'",
+    options: ["Olma", "Banan", "Uzum", "Gilos"],
+    answer: "Olma",
+  },
+  {
+    type: "match",
+    question: "Match the word: 'Dog'",
+    options: ["Mushuk", "Kuchuk", "Ot", "Qush"],
+    answer: "Kuchuk",
+  },
+  {
+    type: "match",
+    question: "Match the opposite: 'FAST'",
+    options: ["Tez", "Sekin", "Katta", "Kichik"],
+    answer: "Sekin",
+  },
+  {
+    type: "match",
+    question: "Match the word: 'Water'",
+    options: ["Quyosh", "Suv", "Olov", "Shamol"],
+    answer: "Suv",
+  },
 
-  // 3. Speed Typing (Typing Hero) - Qisqa qiziqarli jumlalar
-  { type: "typing", question: "Type this magic spell:", options: [], answer: "I love learning English!" },
-  { type: "typing", question: "Be a speed hero, type:", options: [], answer: "The cute cat is sleeping." },
-  { type: "typing", question: "Type as fast as you can:", options: [], answer: "A big blue bird is flying." },
-  { type: "typing", question: "Show your typing skills:", options: [], answer: "One two three four five." },
-  
-  // 4. Grammar Pro (Grammar Wizard) - Bo'shliqni to'ldirish
-  { type: "grammar", question: "She ___ a book every day.", options: ["read", "reads", "reading", "is read"], answer: "reads" },
-  { type: "grammar", question: "I have ___ apple in my bag.", options: ["a", "an", "the", "two"], answer: "an" },
-  { type: "grammar", question: "The cat is ___ the table.", options: ["in", "under", "between", "flying"], answer: "under" },
-  { type: "grammar", question: "___ are you from?", options: ["Who", "What", "Where", "When"], answer: "Where" }
+  // 2. translate
+  {
+    type: "translate",
+    question: "How do you say: 'Men o'qiyman.'?",
+    options: ["I sleep.", "I read.", "I run.", "I eat."],
+    answer: "I read.",
+  },
+  {
+    type: "translate",
+    question: "Translate: 'U qiz chiroyli.'",
+    options: ["She is beautiful.", "He is fast.", "They are happy.", "It is big."],
+    answer: "She is beautiful.",
+  },
+  {
+    type: "translate",
+    question: "Translate: 'We love English.'",
+    options: ["Ular ingliz tilini yoqtiradi.", "Biz ingliz tilini yaxshi ko'ramiz.", "Men kitob o'qiyman.", "Siz juda tezsiniz."],
+    answer: "Biz ingliz tilini yaxshi ko'ramiz.",
+  },
+  {
+    type: "translate",
+    question: "How do you say: 'Mening ismim Ali.'?",
+    options: ["My name is Ali.", "I am Ali.", "He is Ali.", "You are Ali."],
+    answer: "My name is Ali.",
+  },
+
+  // 3. listen
+  {
+    type: "listen",
+    question: "Listen to the word carefully!",
+    options: ["Telephone", "Television", "Computer", "Laptop"],
+    answer: "Telephone",
+  },
+  {
+    type: "listen",
+    question: "Listen to the word carefully!",
+    options: ["Elephant", "Giraffe", "Tiger", "Lion"],
+    answer: "Elephant",
+  },
+  {
+    type: "listen",
+    question: "Listen to the word carefully!",
+    options: ["Beautiful", "Wonderful", "Amazing", "Awesome"],
+    answer: "Beautiful",
+  },
+  {
+    type: "listen",
+    question: "Listen to the word carefully!",
+    options: ["Strawberry", "Watermelon", "Pineapple", "Blueberry"],
+    answer: "Strawberry",
+  },
+
+  // 4. quiz
+  {
+    type: "quiz",
+    question: "Which one is a yellow fruit?",
+    options: ["Apple", "Banana", "Grapes", "Orange"],
+    answer: "Banana",
+  },
+  {
+    type: "quiz",
+    question: "What do you use to write?",
+    options: ["Pen", "Spoon", "Shoe", "Cup"],
+    answer: "Pen",
+  },
+  {
+    type: "quiz",
+    question: "Which animal has a long neck?",
+    options: ["Dog", "Giraffe", "Cat", "Fish"],
+    answer: "Giraffe",
+  },
+  {
+    type: "quiz",
+    question: "What is 5 + 5 in English?",
+    options: ["Seven", "Nine", "Ten", "Twelve"],
+    answer: "Ten",
+  },
 ];
 
 async function seedGames() {
   await mongoose.connect(MONGODB_URI as string);
-  console.log("Connected to MongoDB for kids Games Seeding...");
+  console.log("Connected to MongoDB for Duolingo Games Seeding...");
   await GameItem.deleteMany({});
   await GameItem.insertMany(games);
-  console.log("Seeded " + games.length + " kid-friendly games successfully.");
+  console.log("Seeded " + games.length + " Duolingo-style games successfully.");
   process.exit(0);
 }
 

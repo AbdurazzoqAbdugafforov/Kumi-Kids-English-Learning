@@ -77,6 +77,7 @@ interface UserSummary {
   name: string;
   email: string;
   role: "student" | "admin";
+  plan: "free" | "pro" | "premium";
   xp: number;
   level: number;
   streak: number;
@@ -463,6 +464,7 @@ export default function AdminPage() {
   const [usersLoading, setUsersLoading] = useState(true);
   const [deletingUser, setDeletingUser] = useState<string | null>(null);
   const [togglingRole, setTogglingRole] = useState<string | null>(null);
+  const [updatingPlan, setUpdatingPlan] = useState<string | null>(null);
 
   // ── Games config state ───────────────────────────────────────────────
   const [gamesLoading, setGamesLoading] = useState(false);
@@ -1251,6 +1253,23 @@ export default function AdminPage() {
     loadUsers();
   };
 
+  const handleUpdatePlan = async (
+    u: UserSummary,
+    newPlan: "free" | "pro" | "premium",
+  ) => {
+    setUpdatingPlan(u._id);
+    try {
+      await fetch(`/api/admin/users/${u._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: newPlan }),
+      });
+      loadUsers();
+    } finally {
+      setUpdatingPlan(null);
+    }
+  };
+
   if (authLoading || (user && user.role !== "admin")) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -1354,7 +1373,7 @@ export default function AdminPage() {
       </div>
 
       {/* Tab switcher */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none whitespace-nowrap">
         <button
           onClick={() => setActiveTab("tests")}
           className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-extrabold transition-all ${
@@ -1440,7 +1459,7 @@ export default function AdminPage() {
       {/* ── GAMES TAB ───────────────────────────────────────────────────── */}
       {activeTab === "games" && (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 max-[400px]:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <KumiCard variant="blue" bordered className="text-center">
               <p className="text-3xl font-black text-white">
                 {gameItems.length}
@@ -1479,8 +1498,8 @@ export default function AdminPage() {
                   Games Base boshqaruvi
                 </p>
                 <p className="text-sm font-semibold text-kumi-muted">
-                  Gamesni yoqing/o'chiring, random ehtimolini va ro'yxat
-                  hajmini sozlang.
+                  Gamesni yoqing/o'chiring, random ehtimolini va ro'yxat hajmini
+                  sozlang.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1789,7 +1808,7 @@ export default function AdminPage() {
                       </p>
 
                       {lines.length === 0 ? (
-                        <p className="text-xs font-semibold text-kumi-muted">
+                        <p className="text-xs font-semibold text-kumi-muted truncate max-w-full block">
                           Hozircha baza bo'sh.
                         </p>
                       ) : (
@@ -1866,7 +1885,7 @@ export default function AdminPage() {
                 Hozirgi bazadagi savollar ({gameBankPreview.length} ta)
               </p>
               {gameBankPreview.length === 0 ? (
-                <p className="text-xs font-semibold text-kumi-muted">
+                <p className="text-xs font-semibold text-kumi-muted truncate max-w-full block">
                   Savollar ko'rinishi uchun avval JSONni yuklang yoki namunani
                   qo'ying.
                 </p>
@@ -1982,7 +2001,7 @@ export default function AdminPage() {
           </KumiCard>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 max-[400px]:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <KumiCard variant="blue" bordered className="text-center">
               <p className="text-3xl font-black text-white">{tests.length}</p>
               <p className="text-xs font-bold text-white/80 mt-1">
@@ -2105,7 +2124,7 @@ export default function AdminPage() {
       {activeTab === "lessons" && (
         <>
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 max-[380px]:grid-cols-1 sm:grid-cols-3 gap-4">
             <KumiCard variant="blue" bordered className="text-center">
               <p className="text-3xl font-black text-white">
                 {LESSONS.length + lessons.length}
@@ -2285,7 +2304,7 @@ export default function AdminPage() {
       {activeTab === "users" && (
         <>
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 max-[400px]:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <KumiCard variant="blue" bordered className="text-center">
               <p className="text-3xl font-black text-white">{users.length}</p>
               <p className="text-xs font-bold text-white/80 mt-1">Jami</p>
@@ -2357,9 +2376,20 @@ export default function AdminPage() {
                             <GraduationCap className="w-3 h-3" /> O'quvchi
                           </span>
                         )}
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${
+                            u.plan === "premium"
+                              ? "bg-purple-100 text-purple-700"
+                              : u.plan === "pro"
+                                ? "bg-blue-100 text-blue-700"
+                                : "bg-gray-100 text-gray-700"
+                          }`}
+                        >
+                          {u.plan?.toUpperCase() || "FREE"}
+                        </span>
                       </div>
                       <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                        <span className="text-xs font-semibold text-kumi-muted">
+                        <span className="text-xs font-semibold text-kumi-muted truncate max-w-full block">
                           {u.email}
                         </span>
                         <span className="text-xs font-bold text-kumi-yellow-dark">
@@ -2379,6 +2409,22 @@ export default function AdminPage() {
 
                     {/* Actions */}
                     <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => {
+                          const nextPlan =
+                            !u.plan || u.plan === "free"
+                              ? "pro"
+                              : u.plan === "pro"
+                                ? "premium"
+                                : "free";
+                          handleUpdatePlan(u, nextPlan as any);
+                        }}
+                        disabled={updatingPlan === u._id}
+                        title="Obunani o'zgartirish"
+                        className="p-2 rounded-xl hover:bg-purple-100 transition-colors disabled:opacity-40"
+                      >
+                        <Crown className="w-4 h-4 text-purple-600" />
+                      </button>
                       <button
                         onClick={() => handleToggleRole(u)}
                         disabled={togglingRole === u._id}
@@ -2438,7 +2484,7 @@ export default function AdminPage() {
               )}
               {eventForm && (
                 <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 max-[380px]:grid-cols-1 sm:grid-cols-3 gap-4">
                     <KumiCard variant="blue" bordered className="text-center">
                       <p className="text-3xl font-black text-white">
                         {eventClaimCount}
@@ -2553,7 +2599,7 @@ export default function AdminPage() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 max-[400px]:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div>
                         <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
                           XP mukofot
@@ -2764,7 +2810,7 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 max-[400px]:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
                     <label className="text-xs font-extrabold text-kumi-muted mb-1 block">
                       XP mukofot

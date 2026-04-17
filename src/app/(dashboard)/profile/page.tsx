@@ -14,6 +14,9 @@ import {
   Pencil,
   X,
   Check,
+  ShieldAlert,
+  Settings,
+  Trophy,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { KumiCard } from "@/components/ui/KumiCard";
@@ -53,7 +56,7 @@ export default function ProfileePage() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="w-16 h-16 border-4 border-kumi-yellow border-t-transparent rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-[#58CC02] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -110,7 +113,7 @@ export default function ProfileePage() {
         setError(json.message ?? "Something went wrong");
       } else {
         await refresh();
-        setSuccess("Profilee updated!");
+        setSuccess("Profile updated!");
         setEditing(false);
       }
     } catch {
@@ -198,6 +201,7 @@ export default function ProfileePage() {
   const normalizedCurrentAvatar = normalizeAvatarValue(user.avatar ?? "");
   const normalizedDraftAvatar = normalizeAvatarValue(avatar);
   const trimmedDraftName = name.trim();
+
   const effectivePlan = ((user.plan as "free" | "pro" | "premium") ??
     "free") as "free" | "pro" | "premium";
   const isNameValid =
@@ -218,65 +222,63 @@ export default function ProfileePage() {
       label: "Total XP",
       value: user.xp.toLocaleString(),
       icon: Star,
-      variant: "yellow" as const,
-      iconClass: "text-kumi-yellow fill-kumi-yellow",
+      bg: "bg-[#FFC800]/10",
+      border: "border-[#FFC800]/20",
+      text: "text-[#FFC800]",
     },
     {
       label: "Level",
       value: user.level,
       icon: Zap,
-      variant: "blue" as const,
-      iconClass: "text-kumi-blue",
+      bg: "bg-[#1CB0F6]/10",
+      border: "border-[#1CB0F6]/20",
+      text: "text-[#1CB0F6]",
     },
     {
       label: "Day Streak",
       value: user.streak,
       icon: Flame,
-      variant: "coral" as const,
-      iconClass: "text-kumi-coral",
+      bg: "bg-[#FF4B4B]/10",
+      border: "border-[#FF4B4B]/20",
+      text: "text-[#FF4B4B]",
     },
     {
       label: "Tests Done",
       value: user.completed_tests?.length ?? 0,
       icon: BookCheck,
-      variant: "green" as const,
-      iconClass: "text-kumi-green",
+      bg: "bg-[#58CC02]/10",
+      border: "border-[#58CC02]/20",
+      text: "text-[#58CC02]",
     },
   ];
 
   return (
-    <div className="space-y-8 animate-slide-up max-w-2xl">
-      {/* Header */}
-      <div>
-        <h1 className="text-4xl font-black text-kumi-text">My Profilee</h1>
-        <p className="text-kumi-muted font-semibold mt-1">
-          Your account info and progress stats
-        </p>
-      </div>
-
-      {/* Avatar + Identity card */}
-      <KumiCard
-        bordered
-        className="flex flex-col sm:flex-row items-center sm:items-start gap-6"
-      >
-        {/* Avatar */}
-        <div className="flex-shrink-0">
-          <Image
-            src={previewAvatar}
-            alt={editing ? trimmedDraftName || user.name : user.name}
-            width={96}
-            height={96}
-            className="rounded-full border-4 border-kumi-yellow shadow-kumi bg-white"
-            unoptimized
-          />
+    <div className="space-y-6 pb-24 max-w-3xl mx-auto w-full animate-slide-up">
+      {/* Header Profile Card */}
+      <div className="relative pt-12">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
+          <div className="relative">
+            <Image
+              src={previewAvatar}
+              alt={editing ? trimmedDraftName || user.name : user.name}
+              width={110}
+              height={110}
+              className="rounded-full border-[6px] border-white bg-white shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+              unoptimized
+            />
+            {effectivePlan !== "free" && (
+              <div className="absolute -bottom-2 -right-2 bg-[#FFC800] border-2 border-white rounded-full p-2 shadow-sm text-white">
+                <Crown className="w-5 h-5" strokeWidth={3} />
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Info */}
-        <div className="flex-1 w-full space-y-3">
+        <div className="bg-white rounded-3xl border-2 border-[#E5E5E5] pt-20 pb-6 px-6 shadow-sm text-center">
           {editing ? (
-            <div className="space-y-4">
+            <div className="space-y-4 max-w-md mx-auto text-left mt-2">
               <div>
-                <label className="block text-sm font-bold text-kumi-muted mb-1">
+                <label className="block text-sm font-extrabold text-[#AFAF00] uppercase mb-1">
                   Display Name
                 </label>
                 <input
@@ -284,22 +286,19 @@ export default function ProfileePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={50}
-                  className="w-full px-4 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg"
+                  className="w-full px-4 py-3 rounded-2xl border-2 border-[#E5E5E5] focus:border-[#1CB0F6] bg-[#F7F7F7] focus:bg-white outline-none font-bold text-[#4B4B4B] transition-colors"
                 />
-                <p className="text-xs text-kumi-muted font-semibold mt-1">
-                  {Math.max(50 - name.length, 0)} characters left
-                </p>
               </div>
 
               {effectivePlan === "premium" && (
                 <div>
-                  <label className="block text-sm font-bold text-kumi-muted mb-1 text-purple-600 flex items-center gap-1">
-                    <Crown className="w-4 h-4" /> My Learning Focus
+                  <label className="block text-sm font-extrabold text-[#CE82FF] uppercase mb-1 flex items-center gap-1">
+                    <Trophy className="w-4 h-4" /> My Goal
                   </label>
                   <select
                     value={learningFocus}
                     onChange={(e) => setLearningFocus(e.target.value)}
-                    className="w-full px-4 py-2 rounded-2xl border-2 border-purple-200 focus:border-purple-500 outline-none font-extrabold text-purple-900 bg-purple-50"
+                    className="w-full px-4 py-3 rounded-2xl border-2 border-[#E5E5E5] focus:border-[#CE82FF] bg-[#F7F7F7] focus:bg-white outline-none font-bold text-[#4B4B4B] transition-colors"
                   >
                     <option value="none">General / Balanced</option>
                     <option value="vocabulary">Vocabulary</option>
@@ -308,33 +307,27 @@ export default function ProfileePage() {
                     <option value="grammar">Grammar</option>
                     <option value="speaking">Speaking</option>
                   </select>
-                  <p className="text-xs text-purple-600/70 font-semibold mt-1">
-                    Our system will emphasize this skill more in your practice
-                    sessions.
-                  </p>
                 </div>
               )}
 
               {/* Avatar image picker */}
               <div>
-                <label className="block text-sm font-bold text-kumi-muted mb-2">
-                  Choose your character 🎉
+                <label className="block text-sm font-extrabold text-[#58CC02] uppercase mb-2">
+                  Choose Avatar
                 </label>
 
-                {/* Free avatars */}
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
                   {FREE_AVATAR_SEEDS.map((seed) => (
                     <button
                       key={seed}
                       type="button"
                       onClick={() => setAvatar(seed)}
                       className={cn(
-                        "w-12 h-12 rounded-2xl overflow-hidden border-4 transition-all duration-100 bg-white",
+                        "w-12 h-12 rounded-2xl overflow-hidden border-4 transition-transform duration-200 bg-[#F7F7F7]",
                         avatar === seed
-                          ? "border-kumi-yellow scale-110 shadow-kumi-sm"
-                          : "border-transparent hover:scale-105 hover:border-kumi-yellow/50",
+                          ? "border-[#1CB0F6] scale-110 shadow-md"
+                          : "border-transparent hover:scale-105",
                       )}
-                      title={seed}
                     >
                       <Image
                         src={avatarUrl(seed)}
@@ -348,194 +341,162 @@ export default function ProfileePage() {
                   ))}
                 </div>
 
-                {/* Owned premium avatars */}
                 {(() => {
                   const ownedPremium = PREMIUM_AVATAR_IDS.filter((id) =>
                     (user.ownedAvatars ?? ["Penguin"]).includes(id),
                   );
-                  if (!ownedPremium.length) return null;
-                  return (
-                    <div className="mt-3">
-                      <p className="text-xs font-extrabold text-kumi-yellow-dark mb-2">
-                        👑 Premium (owned)
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {ownedPremium.map((seed) => (
-                          <button
-                            key={seed}
-                            type="button"
-                            onClick={() => setAvatar(seed)}
-                            className={cn(
-                              "w-12 h-12 rounded-2xl overflow-hidden border-4 transition-all duration-100 bg-white relative",
-                              avatar === seed
-                                ? "border-kumi-yellow scale-110 shadow-kumi-sm"
-                                : "border-kumi-yellow/60 hover:scale-105 hover:border-kumi-yellow",
-                            )}
-                            title={seed}
-                          >
-                            <Image
-                              src={avatarUrl(seed)}
-                              alt={seed}
-                              width={48}
-                              height={48}
-                              unoptimized
-                              className="w-full h-full object-cover"
-                            />
-                          </button>
-                        ))}
+                  if (ownedPremium.length)
+                    return (
+                      <div className="mt-4 pt-4 border-t-2 border-[#E5E5E5]">
+                        <p className="text-xs font-extrabold text-[#FFC800] uppercase mb-2">
+                          Premium (Owned)
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {ownedPremium.map((seed) => (
+                            <button
+                              key={seed}
+                              type="button"
+                              onClick={() => setAvatar(seed)}
+                              className={cn(
+                                "w-12 h-12 rounded-2xl overflow-hidden border-4 transition-transform duration-200 bg-[#F7F7F7]",
+                                avatar === seed
+                                  ? "border-[#FFC800] scale-110 shadow-md"
+                                  : "border-transparent hover:scale-105",
+                              )}
+                            >
+                              <Image
+                                src={avatarUrl(seed)}
+                                alt={seed}
+                                width={48}
+                                height={48}
+                                unoptimized
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })()}
-
-                {/* Locked premium teaser */}
-                {(() => {
-                  const lockedPremium = PREMIUM_AVATAR_IDS.filter(
-                    (id) => !(user.ownedAvatars ?? ["Penguin"]).includes(id),
-                  );
-                  if (!lockedPremium.length) return null;
-                  return (
-                    <div className="mt-3">
-                      <p className="text-xs font-extrabold text-kumi-muted mb-2">
-                        🔒 Locked — buy from Avatar Shop
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {lockedPremium.map((seed) => (
-                          <div
-                            key={seed}
-                            className="w-12 h-12 rounded-2xl overflow-hidden border-4 border-dashed border-black/15 bg-black/5 relative flex items-center justify-center"
-                            title={`${seed} — buy in shop`}
-                          >
-                            <Image
-                              src={avatarUrl(seed)}
-                              alt={seed}
-                              width={48}
-                              height={48}
-                              unoptimized
-                              className="w-full h-full object-cover opacity-30"
-                            />
-                            <span className="absolute text-base">🔒</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
+                    );
+                  return null;
                 })()}
               </div>
+
               {error && (
-                <p className="text-kumi-coral font-bold text-sm">{error}</p>
-              )}
-              {!isNameValid && (
-                <p className="text-kumi-coral font-bold text-sm">
-                  Name must be 2–50 characters
+                <p className="text-[#FF4B4B] font-bold text-sm bg-[#FF4B4B]/10 p-3 rounded-2xl border-2 border-[#FF4B4B]/20">
+                  {error}
                 </p>
               )}
-              <div className="flex gap-2 pt-1">
-                <KumiButton
-                  variant="success"
-                  size="sm"
-                  loading={saving}
-                  disabled={!hasChanges || !isNameValid}
+
+              <div className="flex gap-2 pt-4">
+                <button
+                  disabled={!hasChanges || !isNameValid || saving}
                   onClick={saveEdit}
-                  icon={<Check className="w-4 h-4" />}
+                  className="flex-1 bg-[#58CC02] hover:bg-[#4CA801] text-white font-bold py-3 rounded-2xl shadow-[0_4px_0_#58A700] active:shadow-none active:translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
                 >
-                  Save
-                </KumiButton>
-                <KumiButton
-                  variant="ghost"
-                  size="sm"
-                  onClick={cancelEdit}
+                  {saving ? "Saving..." : "Save Profile"}
+                </button>
+                <button
                   disabled={saving}
-                  icon={<X className="w-4 h-4" />}
+                  onClick={cancelEdit}
+                  className="px-6 bg-[#E5E5E5] hover:bg-[#D5D5D5] text-[#AFAF00] font-bold py-3 rounded-2xl shadow-[0_4px_0_#CECECE] active:shadow-none active:translate-y-1 transition-all uppercase tracking-wide"
                 >
                   Cancel
-                </KumiButton>
+                </button>
               </div>
             </div>
           ) : (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-black text-kumi-text">
-                  {user.name}
-                </h2>
-                <KumiButton
-                  variant="outline"
-                  size="sm"
+            <>
+              <h2 className="text-3xl font-black text-[#4B4B4B]">
+                {user.name}
+              </h2>
+              <div className="flex items-center justify-center gap-4 mt-2 mb-6">
+                <span className="text-[#AFAF00] font-bold text-sm bg-[#F7F7F7] px-3 py-1 rounded-xl">
+                  {user.email}
+                </span>
+                <span className="text-[#AFAF00] font-bold text-sm bg-[#F7F7F7] px-3 py-1 rounded-xl capitalize">
+                  {effectivePlan} Plan
+                </span>
+              </div>
+
+              <div className="max-w-xs mx-auto">
+                <div className="flex items-center justify-between text-sm font-extrabold text-[#AFAF00] mb-2 uppercase px-1">
+                  <span>Level {user.level}</span>
+                  <span>
+                    {current} / {needed} XP
+                  </span>
+                </div>
+                <div className="h-4 bg-[#E5E5E5] rounded-full overflow-hidden relative">
+                  <div
+                    className="absolute top-0 left-0 h-full bg-[#FFC800] rounded-full transition-all duration-500 ease-out"
+                    style={{
+                      width: `${Math.max(5, (current / needed) * 100)}%`,
+                    }}
+                  >
+                    <div className="w-full h-1 bg-white/30 absolute top-0" />
+                  </div>
+                </div>
+                <p className="text-[#AFAF00] font-bold text-xs mt-2 text-center uppercase">
+                  {xpLeft} XP TO NEXT LEVEL!
+                </p>
+              </div>
+
+              <div className="mt-8 pt-6 border-t-2 border-[#E5E5E5] flex justify-center">
+                <button
                   onClick={startEdit}
-                  icon={<Pencil className="w-3.5 h-3.5" />}
+                  className="flex items-center gap-2 bg-white border-2 border-[#E5E5E5] text-[#1CB0F6] font-extrabold uppercase py-3 px-8 rounded-2xl shadow-[0_4px_0_#E5E5E5] active:shadow-none active:translate-y-1 transition-all hover:bg-[#F7F7F7]"
                 >
-                  Edit
-                </KumiButton>
+                  <Settings className="w-5 h-5" /> Edit Profile
+                </button>
               </div>
-
-              <div className="flex items-center gap-2 text-kumi-muted font-semibold text-sm">
-                <Mail className="w-4 h-4" />
-                {user.email}
-              </div>
-
-              <div className="flex items-center gap-2 text-kumi-muted font-semibold text-sm">
-                <User className="w-4 h-4" />
-                <span className="capitalize">{user.role}</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-kumi-muted font-semibold text-sm">
-                <Crown
-                  className={`w-4 h-4 ${effectivePlan === "pro" ? "text-kumi-yellow fill-kumi-yellow" : ""}`}
-                />
-                <span className="capitalize">{effectivePlan} Plan</span>
-              </div>
-
               {success && (
-                <p className="text-kumi-green font-bold text-sm">{success}</p>
+                <p className="text-[#58CC02] font-bold text-sm mt-4 bg-[#58CC02]/10 inline-block px-4 py-2 rounded-xl">
+                  {success}
+                </p>
               )}
-            </div>
+            </>
           )}
-
-          {/* XP Bar */}
-          <div className="pt-2">
-            <XPBar xp={user.xp} level={user.level} />
-            <p className="text-xs text-kumi-muted font-semibold mt-1">
-              {current} / {needed} XP this level · {xpLeft} XP to next level
-            </p>
-          </div>
         </div>
-      </KumiCard>
-
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {stats.map(({ label, value, icon: Icon, variant, iconClass }) => (
-          <KumiCard
-            key={label}
-            variant={variant}
-            bordered
-            padding="sm"
-            className="flex flex-col items-center text-center gap-1"
-          >
-            <Icon className={`w-7 h-7 ${iconClass}`} />
-            <p className="text-2xl font-black text-kumi-text">{value}</p>
-            <p className="text-xs font-bold text-kumi-muted">{label}</p>
-          </KumiCard>
-        ))}
       </div>
 
-      <KumiCard bordered className="space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h3 className="text-xl font-black text-kumi-text">
-              My Subscription
-            </h3>
-            <p className="text-sm text-kumi-muted font-semibold">
-              Each plan card shows only features available for that plan.
-            </p>
-          </div>
+      {/* Stats grid */}
+      <div>
+        <h3 className="text-xl font-black text-[#4B4B4B] mb-4 flex items-center gap-2 px-2">
+          <Trophy className="w-6 h-6 text-[#FFC800]" /> Statistics
+        </h3>
+        <div className="grid grid-cols-2 max-[400px]:grid-cols-1 gap-4">
+          {stats.map(({ label, value, icon: Icon, bg, border, text }) => (
+            <div
+              key={label}
+              className={`rounded-2xl border-2 ${border} ${bg} p-4 flex items-center gap-4`}
+            >
+              <Icon className={`w-8 h-8 ${text} fill-current`} />
+              <div>
+                <p className={`text-2xl font-black ${text} leading-none`}>
+                  {value}
+                </p>
+                <p className="text-sm font-extrabold text-[#AFAF00] uppercase mt-1">
+                  {label}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Subscription Card */}
+      <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-black text-[#4B4B4B] flex items-center gap-2">
+            <Crown className="w-6 h-6 text-[#CE82FF]" /> Subscription
+          </h3>
           <span
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide",
+              "px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider",
               effectivePlan === "premium"
-                ? "bg-kumi-yellow/20 text-kumi-yellow-dark"
+                ? "bg-[#CE82FF]/10 text-[#CE82FF] border-2 border-[#CE82FF]/20"
                 : effectivePlan === "pro"
-                  ? "bg-kumi-blue/15 text-kumi-blue-dark"
-                  : "bg-black/5 text-kumi-muted",
+                  ? "bg-[#1CB0F6]/10 text-[#1CB0F6] border-2 border-[#1CB0F6]/20"
+                  : "bg-[#E5E5E5] text-[#AFAF00] border-2 border-[#E5E5E5]",
             )}
           >
             {effectivePlan} plan
@@ -547,104 +508,85 @@ export default function ProfileePage() {
           loading={isRedirecting}
         />
         {upgradeError && (
-          <p className="text-kumi-coral font-bold text-sm pt-2">
+          <p className="text-[#FF4B4B] font-bold text-sm mt-4 text-center">
             {upgradeError}
           </p>
         )}
-      </KumiCard>
+      </div>
 
-      <KumiCard bordered className="space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h3 className="text-xl font-black text-kumi-text">Security</h3>
-            <p className="text-sm text-kumi-muted font-semibold">
-              Change your account password
-            </p>
-          </div>
-          <KumiButton
-            variant={showPasswordForm ? "ghost" : "outline"}
-            size="sm"
+      {/* Security */}
+      <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-black text-[#4B4B4B] flex items-center gap-2">
+            <ShieldAlert className="w-6 h-6 text-[#FF4B4B]" /> Security
+          </h3>
+          <button
             onClick={togglePasswordForm}
-            icon={<Lock className="w-4 h-4" />}
+            className="text-[#1CB0F6] font-bold text-sm uppercase tracking-wide hover:underline"
           >
             {showPasswordForm ? "Cancel" : "Change Password"}
-          </KumiButton>
+          </button>
         </div>
 
         {showPasswordForm && (
-          <div className="space-y-3">
+          <div className="space-y-4 max-w-sm">
             <div>
-              <label className="block text-sm font-bold text-kumi-muted mb-1">
+              <label className="block text-sm font-extrabold text-[#AFAF00] uppercase mb-1">
                 Current Password
               </label>
               <input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-4 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg"
+                className="w-full px-4 py-3 rounded-2xl border-2 border-[#E5E5E5] focus:border-[#1CB0F6] bg-[#F7F7F7] focus:bg-white outline-none font-bold text-[#4B4B4B]"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-kumi-muted mb-1">
+              <label className="block text-sm font-extrabold text-[#AFAF00] uppercase mb-1">
                 New Password
               </label>
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-4 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg"
+                className="w-full px-4 py-3 rounded-2xl border-2 border-[#E5E5E5] focus:border-[#1CB0F6] bg-[#F7F7F7] focus:bg-white outline-none font-bold text-[#4B4B4B]"
               />
-              <p className="text-xs text-kumi-muted font-semibold mt-1">
-                Minimum 8 characters, 1 uppercase, 1 number
-              </p>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-kumi-muted mb-1">
-                Confirm New Password
+              <label className="block text-sm font-extrabold text-[#AFAF00] uppercase mb-1">
+                Confirm Password
               </label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-2 rounded-2xl border-2 border-black/10 focus:border-kumi-yellow outline-none font-semibold text-kumi-text bg-kumi-bg"
+                className="w-full px-4 py-3 rounded-2xl border-2 border-[#E5E5E5] focus:border-[#1CB0F6] bg-[#F7F7F7] focus:bg-white outline-none font-bold text-[#4B4B4B]"
               />
             </div>
 
             {passwordError && (
-              <p className="text-kumi-coral font-bold text-sm">
+              <p className="text-[#FF4B4B] font-bold text-sm bg-[#FF4B4B]/10 p-3 rounded-xl border-2 border-[#FF4B4B]/20">
                 {passwordError}
               </p>
             )}
+            {passwordSuccess && (
+              <p className="text-[#58CC02] font-bold text-sm bg-[#58CC02]/10 p-3 rounded-xl border-2 border-[#58CC02]/20">
+                {passwordSuccess}
+              </p>
+            )}
 
-            <div className="flex gap-2 pt-1">
-              <KumiButton
-                variant="success"
-                size="sm"
-                loading={passwordSaving}
-                onClick={changePassword}
-                icon={<Check className="w-4 h-4" />}
-              >
-                Update Password
-              </KumiButton>
-              <KumiButton
-                variant="ghost"
-                size="sm"
-                onClick={togglePasswordForm}
-                disabled={passwordSaving}
-                icon={<X className="w-4 h-4" />}
-              >
-                Cancel
-              </KumiButton>
-            </div>
+            <button
+              onClick={changePassword}
+              disabled={passwordSaving}
+              className="w-full bg-[#1CB0F6] hover:bg-[#1899D6] text-white font-bold py-3 rounded-2xl shadow-[0_4px_0_#1899D6] active:shadow-none active:translate-y-1 transition-all disabled:opacity-50 uppercase tracking-wide mt-2"
+            >
+              {passwordSaving ? "Updating..." : "Update Password"}
+            </button>
           </div>
         )}
-
-        {passwordSuccess && (
-          <p className="text-kumi-green font-bold text-sm">{passwordSuccess}</p>
-        )}
-      </KumiCard>
+      </div>
     </div>
   );
 }

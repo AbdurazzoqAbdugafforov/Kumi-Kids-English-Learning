@@ -195,7 +195,6 @@ export default function LessonDetailPage({
 
   const currentWordRu =
     ruTranslationMap[currentWord?.english.toLowerCase() ?? ""] ?? "...";
-  
 
   const currentReadingQ = useMemo(
     () => lesson?.reading.questions[readingIndex],
@@ -392,15 +391,17 @@ export default function LessonDetailPage({
   if (!lesson) {
     return (
       <div className="max-w-xl mx-auto space-y-6 animate-slide-up">
-        <KumiCard bordered className="text-center">
+        <div className="w-full">
           <p className="text-5xl mb-3">📚</p>
-          <KumiCardTitle>Lesson topilmadi</KumiCardTitle>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+            Lesson topilmadi
+          </h2>
           <div className="mt-5">
             <KumiButton onClick={() => router.push("/lessons")}>
               Lessonlarga qaytish
             </KumiButton>
           </div>
-        </KumiCard>
+        </div>
       </div>
     );
   }
@@ -408,10 +409,12 @@ export default function LessonDetailPage({
   if (unlockedDay === null) {
     return (
       <div className="max-w-xl mx-auto space-y-6 animate-slide-up">
-        <KumiCard bordered className="text-center py-10">
+        <div className="w-full">
           <p className="text-3xl mb-2">⏳</p>
-          <KumiCardTitle>Dars holati tekshirilmoqda...</KumiCardTitle>
-        </KumiCard>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+            Dars holati tekshirilmoqda...
+          </h2>
+        </div>
       </div>
     );
   }
@@ -429,11 +432,11 @@ export default function LessonDetailPage({
       !isLevelLocked && userPlan === "free" && nextUnlockTime !== null;
     return (
       <div className="max-w-xl mx-auto space-y-6 animate-slide-up">
-        <KumiCard bordered variant="coral" className="text-center">
+        <div className="w-full">
           <p className="text-5xl mb-3">
             {isLimitLocked ? "🚧" : isTimeLocked ? "⏰" : "🔒"}
           </p>
-          <KumiCardTitle>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
             {isLimitLocked
               ? "Bugungi limit tugadi"
               : isTimeLocked
@@ -441,7 +444,7 @@ export default function LessonDetailPage({
                 : isLevelLocked
                   ? "Level yetarli emas"
                   : "Bu dars hali yopiq"}
-          </KumiCardTitle>
+          </h2>
           {isLimitLocked ? (
             <p className="text-sm font-semibold text-kumi-muted mt-2">
               Bugungi dars limitiga yetdingiz. Tarifni oshiring yoki ertaga
@@ -474,7 +477,7 @@ export default function LessonDetailPage({
               Lessonlarga qaytish
             </KumiButton>
           </div>
-        </KumiCard>
+        </div>
       </div>
     );
   }
@@ -622,710 +625,692 @@ export default function LessonDetailPage({
   );
 
   return (
-    <div className="space-y-5 animate-slide-up">
-      {/* Header */}
-      <KumiCard
-        bordered
-        className="flex items-start justify-between gap-3 flex-wrap bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10"
-      >
-        <div>
-          <h1 className="text-3xl font-black text-kumi-text">
-            {lesson.emoji} {lesson.title}
-          </h1>
-          <p className="text-kumi-muted font-semibold mt-1">{lesson.goal}</p>
-          <div className="mt-2">
-            <KumiBadge
-              label={`${stageProgressPct}% completed`}
-              variant="green"
-              size="sm"
-              icon={<Sparkles className="w-3.5 h-3.5" />}
-            />
-          </div>
-        </div>
-        <KumiBadge
-          label={`Kun ${lesson.day}`}
-          variant="blue"
-          icon={<BookOpen className="w-3.5 h-3.5" />}
-        />
-      </KumiCard>
-
-      {/* Stage progress */}
-      <KumiCard bordered className="space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <p className="text-sm font-extrabold text-kumi-text inline-flex items-center gap-1">
-            <Layers3 className="w-4 h-4 text-kumi-blue-dark" />
-            Lesson Steps
-          </p>
-          <p className="text-xs font-bold text-kumi-muted">
-            {stageProgressPct}% progress
-          </p>
-        </div>
-        <div className="rounded-full bg-black/8 h-2.5 overflow-hidden">
+    <div className="fixed inset-0 z-[100] bg-white flex flex-col animate-in slide-in-from-bottom-4 duration-300">
+      <div className="flex items-center justify-between gap-4 p-4 sm:p-6 pb-2 bg-white">
+        <button
+          onClick={() => router.push("/lessons")}
+          className="text-slate-300 hover:text-slate-500 transition-colors p-2"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-8 h-8 text-[#AFAFAF] hover:text-[#888888]"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+        <div className="flex-1 max-w-2xl mx-auto h-4 rounded-full bg-slate-200 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-kumi-blue to-kumi-green transition-all duration-500"
+            className="h-full rounded-full bg-[#58CC02] transition-all duration-500 ease-out relative after:content-[''] after:absolute after:top-1 after:bottom-1 after:left-2 after:right-2 after:bg-white/20 after:rounded-full"
             style={{ width: `${stageProgressPct}%` }}
           />
         </div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {STAGES.map((s, idx) => (
-            <div key={s.key} className="flex items-center gap-1.5">
-              {idx > 0 && (
-                <ChevronRight className="w-3.5 h-3.5 text-kumi-muted" />
-              )}
-              <KumiBadge
-                variant={stageVariant(s.key)}
-                size="sm"
-                label={s.label}
-              />
-            </div>
-          ))}
-        </div>
-      </KumiCard>
-
-      {/* ── STAGE 1: Learn Words ─────────────────────────────────────────────── */}
-      {stage === "learn" && (
-        <KumiCard bordered>
-          <KumiCardTitle>1-qadam: So'z o'rganamiz 📚</KumiCardTitle>
-          <p className="text-xs font-bold text-kumi-muted mt-1">
-            Tap the card to flip · Uzbek + Russian translation included
-          </p>
-          <div className="mt-4 rounded-3xl border-2 border-black/10 bg-white p-3 sm:p-6 text-center">
-            <p className="text-xs font-bold text-kumi-muted">
-              So'z {wordIndex + 1} / {totalWords}
-            </p>
-
-            <div className="mt-3 [perspective:1200px]">
-              <button
-                type="button"
-                onClick={() => setShowMeaning((p) => !p)}
-                className="relative w-full h-[380px] sm:h-[450px] rounded-3xl transition-transform duration-500 [transform-style:preserve-3d]"
-                style={{
-                  transform: showMeaning ? "rotateY(180deg)" : "rotateY(0deg)",
-                }}
-              >
-                <div className="absolute inset-0 rounded-3xl border border-kumi-blue/30 bg-gradient-to-b from-blue-50 via-white to-blue-50/50 p-4 sm:p-5 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden]">
-                  <div className="relative flex items-center justify-center w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-tr from-kumi-blue/20 to-kumi-purple/20 mb-6 shadow-inner">
-                    <span className="text-6xl sm:text-[5rem] animate-bounce-slow">
-                      {getWordEmoji(currentWordSeed)}
-                    </span>
-                  </div>
-
-                  <p className="text-[10px] font-extrabold text-kumi-blue-dark/60 uppercase tracking-[0.2em] mb-2">
-                    English Word
-                  </p>
-                  <p className="text-4xl sm:text-6xl font-black text-slate-800 break-words leading-tight tracking-tight">
-                    {currentWord?.english}
-                  </p>
-
-                  <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-                    <span className="text-[11px] px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-extrabold border border-slate-200">
-                      Tap to flip 🔁
-                    </span>
-                    <span className="text-[11px] px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 font-extrabold border border-blue-100">
-                      Listen 🔊
-                    </span>
-                  </div>
-                </div>
-
-                <div className="absolute inset-0 rounded-3xl border border-kumi-purple/30 bg-gradient-to-b from-purple-50 via-white to-purple-50/50 p-4 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                  <div className="relative flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-kumi-green/20 to-kumi-blue/20 mb-6">
-                    <span className="text-4xl">
-                      {getWordEmoji(currentWordSeed)}
-                    </span>
-                  </div>
-
-                  <p className="text-[10px] font-extrabold text-kumi-purple-dark/60 uppercase tracking-[0.2em] mb-4">
-                    Translation
-                  </p>
-
-                  <div className="w-full max-w-sm space-y-3">
-                    <div className="rounded-2xl border-2 border-kumi-green/20 bg-kumi-green/5 p-4 transition-transform hover:scale-[1.02]">
-                      <p className="text-[10px] font-extrabold text-kumi-green-dark uppercase tracking-wider mb-1">
-                        Uzbek
-                      </p>
-                      <p className="text-2xl sm:text-3xl font-black text-slate-800 break-words">
-                        🇺🇿 {currentWord?.uzbek}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border-2 border-kumi-blue/20 bg-kumi-blue/5 p-4 transition-transform hover:scale-[1.02]">
-                      <p className="text-[10px] font-extrabold text-kumi-blue-dark uppercase tracking-wider mb-1">
-                        Russian
-                      </p>
-                      <p className="text-2xl sm:text-3xl font-black text-slate-800 break-words">
-                        🇷🇺 {currentWordRu}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:flex gap-2 justify-center mt-4">
-              <KumiButton
-                variant="secondary"
-                size="sm"
-                onClick={speakWord}
-                icon={<Volume2 className="w-4 h-4" />}
-                className="w-full"
-              >
-                Tingla
-              </KumiButton>
-              <KumiButton
-                variant="outline"
-                onClick={() => setShowMeaning((p) => !p)}
-                className="w-full"
-              >
-                {showMeaning ? "Front side" : "Flip card"}
-              </KumiButton>
-              <KumiButton
-                variant="ghost"
-                onClick={() => {
-                  setWordIndex((p) => p - 1);
-                  setShowMeaning(false);
-                }}
-                disabled={wordIndex === 0}
-                className="w-full"
-              >
-                Oldingi
-              </KumiButton>
-              <KumiButton
-                variant="ghost"
-                onClick={() => {
-                  setWordIndex((p) => p + 1);
-                  setShowMeaning(false);
-                }}
-                disabled={wordIndex === totalWords - 1}
-                className="w-full"
-              >
-                Keyingi
-              </KumiButton>
-            </div>
-          </div>
-          {/* All words mini table */}
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            {lesson.words.map((w, i) => (
-              <button
-                key={w.english}
-                onClick={() => {
-                  setWordIndex(i);
-                  setShowMeaning(true);
-                }}
-                className={`rounded-xl border px-2.5 py-1.5 text-left transition-colors ${i === wordIndex ? "border-kumi-blue bg-kumi-blue/10" : "border-black/8 bg-black/3 hover:bg-black/6"}`}
-              >
-                <p className="text-sm font-extrabold text-kumi-text">
-                  {w.english}
-                </p>
-                <p className="text-xs font-semibold text-kumi-muted">
-                  {w.uzbek}
-                </p>
-              </button>
-            ))}
-          </div>
-
-          {kidsToolkit && (
-            <div className="mt-4 rounded-2xl border border-kumi-green/30 bg-kumi-green/10 p-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-xs font-extrabold text-kumi-green-dark uppercase tracking-wide inline-flex items-center gap-1">
-                  <Headphones className="w-3.5 h-3.5" /> Tingla va qaytar
-                </p>
-                <KumiButton
-                  size="sm"
-                  variant="outline"
-                  onClick={playListenRepeatDrill}
-                  disabled={drillPlaying}
-                  icon={<Volume2 className="w-4 h-4" />}
-                >
-                  {drillPlaying ? "Ijro etilmoqda..." : "Start"}
-                </KumiButton>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {kidsToolkit.listenRepeatWords.map((word) => (
-                  <KumiBadge
-                    key={word}
-                    variant="green"
-                    size="sm"
-                    label={word}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-5">
-            <KumiButton
-              variant="secondary"
-              onClick={() => {
-                setStage("reading");
-              }}
-              iconRight={<ArrowRight className="w-5 h-5" />}
-            >
-              O'qishga o'tish
-            </KumiButton>
-          </div>
-        </KumiCard>
-      )}
-
-      {/* ── STAGE 2: Reading ──────────────────────────────────────────────────── */}
-      {stage === "reading" && (
-        <KumiCard bordered variant="green">
-          <KumiCardTitle>2-qadam: O'qish 📖</KumiCardTitle>
-          <p className="text-sm font-semibold text-kumi-muted mt-1">
-            Matnni o'qi va javobni tanla.
-          </p>
-
-          {/* Passage */}
-          <div className="mt-4 rounded-2xl bg-white border-2 border-kumi-green/30 px-4 py-4">
-            <p className="text-sm font-extrabold text-kumi-muted uppercase mb-2">
-              Matn:
-            </p>
-            <p className="text-base font-semibold text-kumi-text leading-relaxed">
-              {lesson.reading.passage}
-            </p>
-          </div>
-
-          {!readingDone ? (
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between text-sm font-bold text-kumi-muted">
-                <span>
-                  Savol {readingIndex + 1} / {lesson.reading.questions.length}
-                </span>
-                <span>Correct: {readingScore}</span>
-              </div>
-              <div className="rounded-2xl bg-white border-2 border-black/10 px-4 py-4">
-                <p className="text-lg font-black text-kumi-text">
-                  {currentReadingQ?.prompt}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-                  {currentReadingQ?.options.map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => setReadingSelected(opt)}
-                      className={`rounded-2xl border-2 px-3 py-2.5 text-left font-bold text-sm transition-all ${readingSelected === opt ? "border-kumi-green bg-kumi-green/20" : "border-black/10 bg-white hover:border-kumi-green/40"}`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <KumiButton variant="outline" onClick={() => setStage("learn")}>
-                  Wordsga qaytish
-                </KumiButton>
-                <KumiButton
-                  variant="secondary"
-                  disabled={!readingSelected}
-                  onClick={handleReadingNext}
-                  iconRight={
-                    readingIndex === lesson.reading.questions.length - 1 ? (
-                      <CheckCircle2 className="w-5 h-5" />
-                    ) : (
-                      <ArrowRight className="w-5 h-5" />
-                    )
-                  }
-                >
-                  {readingIndex === lesson.reading.questions.length - 1
-                    ? "Yakunlash"
-                    : "Keyingi"}
-                </KumiButton>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <div className="rounded-2xl bg-white border-2 border-kumi-green px-4 py-4 text-center">
-                <p className="text-3xl mb-1">📖</p>
-                <p className="text-2xl font-black text-kumi-text">
-                  {readingScore} / {lesson.reading.questions.length}
-                </p>
-                <p className="text-sm font-semibold text-kumi-muted mt-1">
-                  Reading tugatildi!
-                </p>
-              </div>
-
-              {kidsToolkit && (
-                <div className="rounded-2xl bg-white border-2 border-kumi-green/35 px-4 py-4 space-y-2">
-                  <p className="text-sm font-extrabold text-kumi-green-dark">
-                    Mini Story 🎬
-                  </p>
-                  <p className="text-sm font-semibold text-kumi-muted line-clamp-2">
-                    {kidsToolkit.story.lines[0]} {kidsToolkit.story.lines[1]}
-                  </p>
-                  <div className="space-y-2">
-                    {kidsToolkit.story.questions
-                      .slice(0, 1)
-                      .map((question, qIdx) => (
-                        <div
-                          key={question.prompt}
-                          className="rounded-xl border border-black/8 px-3 py-2"
-                        >
-                          <p className="text-xs font-extrabold text-kumi-text">
-                            {question.prompt}
-                          </p>
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {question.options.map((option) => {
-                              const selected = storyAnswers[qIdx] === option;
-                              return (
-                                <button
-                                  key={option}
-                                  onClick={() => pickStoryAnswer(qIdx, option)}
-                                  className={`rounded-full px-2.5 py-1 text-xs font-bold border ${selected ? "bg-kumi-blue/15 border-kumi-blue/40 text-kumi-blue-dark" : "bg-white border-black/10 text-kumi-muted"}`}
-                                >
-                                  {option}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                  <p className="text-xs font-bold text-kumi-green-dark">
-                    Story score: {storyCorrectCount}/
-                    {kidsToolkit.story.questions.length}
-                  </p>
-                </div>
-              )}
-
-              <KumiButton
-                variant="primary"
-                onClick={() => {
-                  setStage("grammar");
-                }}
-                iconRight={<ArrowRight className="w-5 h-5" />}
-              >
-                Grammar ga o'tish
-              </KumiButton>
-            </div>
-          )}
-        </KumiCard>
-      )}
-
-      {/* ── STAGE 3: Grammar ──────────────────────────────────────────────────── */}
-      {stage === "grammar" && (
-        <KumiCard bordered variant="blue">
-          <div className="flex items-center gap-2">
-            <Brain className="w-5 h-5 text-kumi-blue-dark" />
-            <KumiCardTitle>3-qadam: Grammatika 📘</KumiCardTitle>
-          </div>
-
-          {/* Grammar rule explanation */}
-          <div className="mt-4 rounded-2xl bg-white border-2 border-kumi-blue/30 px-4 py-4 space-y-3">
-            <p className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
-              Qoida
-            </p>
-            <p className="font-extrabold text-kumi-text">
-              {lesson.grammar.title}
-            </p>
-            <p className="text-sm font-semibold text-kumi-muted">
-              {lesson.grammar.rule}
-            </p>
-            <div>
-              <p className="text-xs font-extrabold text-kumi-muted mb-1.5">
-                Misollar
+      </div>
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 pb-40 flex flex-col justify-center">
+        <div className="mx-auto max-w-2xl w-full h-full flex flex-col items-center">
+          {/* ── STAGE 1: Learn Words ─────────────────────────────────────────────── */}
+          {stage === "learn" && (
+            <div className="w-full">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+                1-qadam: So'z o'rganamiz 📚
+              </h2>
+              <p className="text-xs font-bold text-kumi-muted mt-1">
+                Tap the card to flip · Uzbek + Russian translation included
               </p>
-              <div className="space-y-1.5">
-                {lesson.grammar.examples.map((ex) => (
-                  <div
-                    key={ex}
-                    className="rounded-xl bg-kumi-blue/8 px-3 py-1.5"
-                  >
-                    <p className="text-sm font-bold text-kumi-blue-dark italic">
-                      "{ex}"
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+              <div className="mt-4 rounded-3xl border-2 border-black/10 bg-white p-3 sm:p-6 text-center">
+                <p className="text-xs font-bold text-kumi-muted">
+                  So'z {wordIndex + 1} / {totalWords}
+                </p>
 
-          {/* Grammar exercises */}
-          {!grammarDone ? (
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between text-sm font-bold text-kumi-muted">
-                <span>
-                  Mashq {grammarIndex + 1} / {lesson.grammar.exercises.length}
-                </span>
-                <span>Correct: {grammarScore}</span>
-              </div>
-              <div className="rounded-2xl bg-white border-2 border-black/10 px-4 py-4">
-                <p className="text-lg font-black text-kumi-text">
-                  {currentGrammarQ?.prompt}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-                  {currentGrammarQ?.options.map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => setGrammarSelected(opt)}
-                      className={`rounded-2xl border-2 px-3 py-2.5 text-left font-bold text-sm transition-all ${grammarSelected === opt ? "border-kumi-blue bg-kumi-blue/20" : "border-black/10 bg-white hover:border-kumi-blue/40"}`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <KumiButton
-                  variant="outline"
-                  onClick={() => setStage("reading")}
-                >
-                  Reading ga qaytish
-                </KumiButton>
-                <KumiButton
-                  variant="secondary"
-                  disabled={!grammarSelected}
-                  onClick={handleGrammarNext}
-                  iconRight={
-                    grammarIndex === lesson.grammar.exercises.length - 1 ? (
-                      <CheckCircle2 className="w-5 h-5" />
-                    ) : (
-                      <ArrowRight className="w-5 h-5" />
-                    )
-                  }
-                >
-                  {grammarIndex === lesson.grammar.exercises.length - 1
-                    ? "Yakunlash"
-                    : "Keyingi"}
-                </KumiButton>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <div className="rounded-2xl bg-white border-2 border-kumi-blue px-4 py-4 text-center">
-                <p className="text-3xl mb-1">📘</p>
-                <p className="text-2xl font-black text-kumi-text">
-                  {grammarScore} / {lesson.grammar.exercises.length}
-                </p>
-                <p className="text-sm font-semibold text-kumi-muted mt-1">
-                  Grammar tugatildi!
-                </p>
-              </div>
-              <KumiButton
-                variant="primary"
-                onClick={() => {
-                  setStage("practice");
-                }}
-                iconRight={<ArrowRight className="w-5 h-5" />}
-              >
-                Mashqqa o'tish
-              </KumiButton>
-            </div>
-          )}
-        </KumiCard>
-      )}
-
-      {/* ── STAGE 4: Practice ───────────────────────────────────────────────── */}
-      {stage === "practice" && (
-        <KumiCard bordered variant="yellow">
-          <KumiCardTitle>4-qadam: Mashq 🧩</KumiCardTitle>
-          <p className="text-sm font-semibold text-kumi-muted mt-1">
-            Correct javobni tanlang.
-          </p>
-          {kidsToolkit && (
-            <p className="text-xs font-bold text-kumi-green-dark mt-1">
-              {
-                kidsToolkit.encouragement[
-                  score % kidsToolkit.encouragement.length
-                ]
-              }
-            </p>
-          )}
-          <div className="mt-4 space-y-4">
-            <div className="flex items-center justify-between gap-2 text-sm font-bold text-kumi-muted">
-              <span>
-                Savol {questionIndex + 1} / {totalQuestions}
-              </span>
-              <span>Correct: {score}</span>
-            </div>
-            <div className="rounded-2xl bg-white border-2 border-black/10 px-4 py-4">
-              <p className="text-xl font-black text-kumi-text">
-                {currentQuestion?.prompt}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-                {currentQuestion?.options.map((option) => (
+                <div className="mt-3 [perspective:1200px]">
                   <button
-                    key={option}
-                    onClick={() => setSelectedOption(option)}
-                    className={`rounded-2xl border-2 px-4 py-3 text-left font-bold transition-all ${selectedOption === option ? "border-kumi-blue bg-kumi-blue/20" : "border-black/10 bg-white hover:border-kumi-yellow"}`}
+                    type="button"
+                    onClick={() => setShowMeaning((p) => !p)}
+                    className="relative w-full h-[380px] sm:h-[450px] rounded-3xl transition-transform duration-500 [transform-style:preserve-3d]"
+                    style={{
+                      transform: showMeaning
+                        ? "rotateY(180deg)"
+                        : "rotateY(0deg)",
+                    }}
                   >
-                    {option}
+                    <div className="absolute inset-0 rounded-3xl border border-kumi-blue/30 bg-gradient-to-b from-blue-50 via-white to-blue-50/50 p-4 sm:p-5 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden]">
+                      <div className="relative flex items-center justify-center w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-tr from-kumi-blue/20 to-kumi-purple/20 mb-6 shadow-inner">
+                        <span className="text-6xl sm:text-[5rem] animate-bounce-slow">
+                          {getWordEmoji(currentWordSeed)}
+                        </span>
+                      </div>
+
+                      <p className="text-[10px] font-extrabold text-kumi-blue-dark/60 uppercase tracking-[0.2em] mb-2">
+                        English Word
+                      </p>
+                      <p className="text-4xl sm:text-6xl font-black text-slate-800 break-words leading-tight tracking-tight">
+                        {currentWord?.english}
+                      </p>
+
+                      <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                        <span className="text-[11px] px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-extrabold border border-slate-200">
+                          Tap to flip 🔁
+                        </span>
+                        <span className="text-[11px] px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 font-extrabold border border-blue-100">
+                          Listen 🔊
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="absolute inset-0 rounded-3xl border border-kumi-purple/30 bg-gradient-to-b from-purple-50 via-white to-purple-50/50 p-4 flex flex-col items-center justify-center shadow-[0_8px_30px_rgba(15,23,42,0.06)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                      <div className="relative flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-kumi-green/20 to-kumi-blue/20 mb-6">
+                        <span className="text-4xl">
+                          {getWordEmoji(currentWordSeed)}
+                        </span>
+                      </div>
+
+                      <p className="text-[10px] font-extrabold text-kumi-purple-dark/60 uppercase tracking-[0.2em] mb-4">
+                        Translation
+                      </p>
+
+                      <div className="w-full max-w-sm space-y-3">
+                        <div className="rounded-2xl border-2 border-kumi-green/20 bg-kumi-green/5 p-4 transition-transform hover:scale-[1.02]">
+                          <p className="text-[10px] font-extrabold text-kumi-green-dark uppercase tracking-wider mb-1">
+                            Uzbek
+                          </p>
+                          <p className="text-2xl sm:text-3xl font-black text-slate-800 break-words">
+                            🇺🇿 {currentWord?.uzbek}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl border-2 border-kumi-blue/20 bg-kumi-blue/5 p-4 transition-transform hover:scale-[1.02]">
+                          <p className="text-[10px] font-extrabold text-kumi-blue-dark uppercase tracking-wider mb-1">
+                            Russian
+                          </p>
+                          <p className="text-2xl sm:text-3xl font-black text-slate-800 break-words">
+                            🇷🇺 {currentWordRu}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:flex gap-2 justify-center mt-4">
+                  <KumiButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={speakWord}
+                    icon={<Volume2 className="w-4 h-4" />}
+                    className="w-full"
+                  >
+                    Tingla
+                  </KumiButton>
+                  <KumiButton
+                    variant="outline"
+                    onClick={() => setShowMeaning((p) => !p)}
+                    className="w-full"
+                  >
+                    {showMeaning ? "Front side" : "Flip card"}
+                  </KumiButton>
+                  <KumiButton
+                    variant="ghost"
+                    onClick={() => {
+                      setWordIndex((p) => p - 1);
+                      setShowMeaning(false);
+                    }}
+                    disabled={wordIndex === 0}
+                    className="w-full"
+                  >
+                    Oldingi
+                  </KumiButton>
+                  <KumiButton
+                    variant="ghost"
+                    onClick={() => {
+                      setWordIndex((p) => p + 1);
+                      setShowMeaning(false);
+                    }}
+                    disabled={wordIndex === totalWords - 1}
+                    className="w-full"
+                  >
+                    Keyingi
+                  </KumiButton>
+                </div>
+              </div>
+              {/* All words mini table */}
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {lesson.words.map((w, i) => (
+                  <button
+                    key={w.english}
+                    onClick={() => {
+                      setWordIndex(i);
+                      setShowMeaning(true);
+                    }}
+                    className={`w-full text-center rounded-2xl border-[2px] border-b-[4px] px-4 lg:px-6 py-3 sm:py-4 transition-all ${i === wordIndex ? "border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]" : "border-[#E5E5E5] bg-white hover:bg-[#F7F7F7] active:border-b-[2px] active:translate-y-[2px]"}`}
+                  >
+                    <p className="text-sm font-extrabold text-kumi-text">
+                      {w.english}
+                    </p>
+                    <p className="text-xs font-semibold text-kumi-muted">
+                      {w.uzbek}
+                    </p>
                   </button>
                 ))}
               </div>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              <KumiButton variant="outline" onClick={() => setStage("grammar")}>
-                Grammar ga qaytish
-              </KumiButton>
-              <KumiButton
-                variant="secondary"
-                disabled={!selectedOption}
-                onClick={handlePracticeNext}
-                iconRight={
-                  questionIndex === totalQuestions - 1 ? (
-                    <CheckCircle2 className="w-5 h-5" />
-                  ) : (
-                    <ArrowRight className="w-5 h-5" />
-                  )
-                }
-              >
-                {questionIndex === totalQuestions - 1 ? "Yakunlash" : "Keyingi"}
-              </KumiButton>
-            </div>
-          </div>
-        </KumiCard>
-      )}
 
-      {/* ── STAGE 5: Result ─────────────────────────────────────────────────── */}
-      {stage === "result" &&
-        (() => {
-          const passed = passedLesson;
-          const lessonIndex = LESSONS.findIndex((l) => l.id === lesson.id);
-          const nextLesson = lessonIndex >= 0 ? LESSONS[lessonIndex + 1] : null;
-          const totalPractice = readingScore + grammarScore + practiceForResult;
-          return (
-            <KumiCard bordered variant={passed ? "green" : "coral"}>
-              <KumiCardTitle>
-                {passed ? "5-qadam: Zo'r! 🌟" : "5-qadam: Natija 📊"}
-              </KumiCardTitle>
-              <div className="mt-4 space-y-4">
-                {/* Score summary */}
-                <div
-                  className={`rounded-2xl bg-white border-2 ${passed ? "border-kumi-green" : "border-kumi-coral"} px-4 py-4`}
-                >
-                  <p className="text-4xl text-center mb-2">
-                    {passed ? "🎉" : "💪"}
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-                    <div>
-                      <p className="text-xl font-black text-kumi-blue">
-                        {readingScore}/{lesson.reading.questions.length}
-                      </p>
-                      <p className="text-xs font-bold text-kumi-muted">
-                        Reading
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-black text-kumi-blue">
-                        {grammarScore}/{lesson.grammar.exercises.length}
-                      </p>
-                      <p className="text-xs font-bold text-kumi-muted">
-                        Grammar
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-black text-kumi-blue">
-                        {practiceForResult}/{totalQuestions}
-                      </p>
-                      <p className="text-xs font-bold text-kumi-muted">Mashq</p>
-                    </div>
+              {kidsToolkit && (
+                <div className="mt-4 rounded-3xl border-2 border-[#58CC02]/30 border-b-[4px] bg-[#F0FDF4] p-5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <p className="text-xs font-extrabold text-kumi-green-dark uppercase tracking-wide inline-flex items-center gap-1">
+                      <Headphones className="w-3.5 h-3.5" /> Tingla va qaytar
+                    </p>
+                    <KumiButton
+                      size="sm"
+                      variant="outline"
+                      onClick={playListenRepeatDrill}
+                      disabled={drillPlaying}
+                      icon={<Volume2 className="w-4 h-4" />}
+                    >
+                      {drillPlaying ? "Ijro etilmoqda..." : "Start"}
+                    </KumiButton>
                   </div>
-                  <div className="mt-3 text-center">
-                    <p className="text-3xl font-black text-kumi-text">
-                      {overallPct}%
-                    </p>
-                    <p className="text-sm font-semibold text-kumi-muted">
-                      Umumiy natija
-                    </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {kidsToolkit.listenRepeatWords.map((word) => (
+                      <KumiBadge
+                        key={word}
+                        variant="green"
+                        size="sm"
+                        label={word}
+                      />
+                    ))}
                   </div>
                 </div>
+              )}
 
-                {!passed && nextLesson && (
-                  <div className="rounded-2xl border-2 border-kumi-coral/40 bg-kumi-coral/10 px-4 py-3 flex items-start gap-2">
-                    <AlertTriangle className="w-5 h-5 text-kumi-coral-dark shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-extrabold text-kumi-text text-sm">
-                        Keyingi lesson yopildi.
-                      </p>
-                      <p className="text-xs font-semibold text-kumi-muted mt-0.5">
-                        Extra Lesson Zone'dan o'ting — keyin{" "}
-                        <strong>{nextLesson.title}</strong> ochiladi.
-                      </p>
+              <div className="mt-5">
+                <KumiButton
+                  variant="secondary"
+                  onClick={() => {
+                    setStage("reading");
+                  }}
+                  iconRight={<ArrowRight className="w-5 h-5" />}
+                >
+                  O'qishga o'tish
+                </KumiButton>
+              </div>
+            </div>
+          )}
+
+          {/* ── STAGE 2: Reading ──────────────────────────────────────────────────── */}
+          {stage === "reading" && (
+            <div className="w-full">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+                2-qadam: O'qish 📖
+              </h2>
+              <p className="text-sm font-semibold text-kumi-muted mt-1">
+                Matnni o'qi va javobni tanla.
+              </p>
+
+              {/* Passage */}
+              <div className="mt-4 rounded-3xl bg-[#F0FDF4] border-2 border-[#58CC02]/30 border-b-[4px] px-5 py-6 shadow-sm">
+                <p className="text-sm font-extrabold text-kumi-muted uppercase mb-2">
+                  Matn:
+                </p>
+                <p className="text-base font-semibold text-kumi-text leading-relaxed">
+                  {lesson.reading.passage}
+                </p>
+              </div>
+
+              {!readingDone ? (
+                <div className="mt-4 space-y-3">
+                  <div className="flex items-center justify-between text-sm font-bold text-kumi-muted">
+                    <span>
+                      Savol {readingIndex + 1} /{" "}
+                      {lesson.reading.questions.length}
+                    </span>
+                    <span>Correct: {readingScore}</span>
+                  </div>
+                  <div className="rounded-3xl bg-white border-2 border-slate-200 border-b-[4px] px-5 py-6 shadow-sm">
+                    <p className="text-lg font-black text-kumi-text">
+                      {currentReadingQ?.prompt}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                      {currentReadingQ?.options.map((opt) => (
+                        <button
+                          key={opt}
+                          onClick={() => setReadingSelected(opt)}
+                          className={`w-full rounded-2xl border-2 px-4 py-3 sm:py-4 text-left font-black text-base transition-all active:translate-y-1 ${readingSelected === opt ? "border-kumi-green border-b-2 bg-kumi-green/10 text-kumi-green-dark" : "border-slate-200 border-b-[4px] bg-white hover:bg-slate-50 text-slate-700"}`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
                     </div>
                   </div>
-                )}
-
-                {kidsToolkit && (
-                  <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/8 px-4 py-3">
-                    <p className="text-sm font-extrabold text-kumi-blue-dark">
-                      {kidsToolkit.badge.name} 🏅
+                  <div className="flex gap-2">
+                    <KumiButton
+                      variant="outline"
+                      onClick={() => setStage("learn")}
+                    >
+                      Wordsga qaytish
+                    </KumiButton>
+                    <KumiButton
+                      variant="secondary"
+                      disabled={!readingSelected}
+                      onClick={handleReadingNext}
+                      iconRight={
+                        readingIndex === lesson.reading.questions.length - 1 ? (
+                          <CheckCircle2 className="w-5 h-5" />
+                        ) : (
+                          <ArrowRight className="w-5 h-5" />
+                        )
+                      }
+                    >
+                      {readingIndex === lesson.reading.questions.length - 1
+                        ? "Yakunlash"
+                        : "Keyingi"}
+                    </KumiButton>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  <div className="rounded-2xl bg-white border-2 border-kumi-green px-4 py-4 text-center">
+                    <p className="text-3xl mb-1">📖</p>
+                    <p className="text-2xl font-black text-kumi-text">
+                      {readingScore} / {lesson.reading.questions.length}
                     </p>
-                    <p className="text-xs font-semibold text-kumi-muted mt-1">
-                      {passed
-                        ? kidsToolkit.encouragement[0]
-                        : kidsToolkit.encouragement[
-                            (readingScore + grammarScore + practiceForResult) %
-                              kidsToolkit.encouragement.length
-                          ]}
+                    <p className="text-sm font-semibold text-kumi-muted mt-1">
+                      Reading tugatildi!
                     </p>
                   </div>
-                )}
 
-                <div className="flex gap-3 flex-wrap">
-                  <KumiButton
-                    variant="outline"
-                    onClick={resetAll}
-                    icon={<RotateCcw className="w-4 h-4" />}
-                  >
-                    Boshidan
-                  </KumiButton>
-                  {!passed && nextLesson ? (
-                    <Link href={`/lessons/extra?lesson=${nextLesson.id}`}>
-                      <KumiButton
-                        variant="secondary"
-                        icon={<Bot className="w-4 h-4" />}
-                      >
-                        Extra Lesson Zone 🤖
-                      </KumiButton>
-                    </Link>
-                  ) : matchedTestId ? (
-                    autoRedirectingQuiz ? (
-                      <KumiButton
-                        variant="secondary"
-                        icon={<CheckCircle2 className="w-4 h-4" />}
-                        disabled
-                      >
-                        Testga o'tilmoqda... ✅
-                      </KumiButton>
-                    ) : (
-                      <Link href={`/tests/${matchedTestId}`}>
-                        <KumiButton
-                          variant="secondary"
-                          icon={<CheckCircle2 className="w-4 h-4" />}
-                        >
-                          Test boshlash ✅
-                        </KumiButton>
-                      </Link>
-                    )
-                  ) : (
-                    <Link href="/lessons">
-                      <KumiButton variant="secondary">
-                        Lessonlarga qaytish
-                      </KumiButton>
-                    </Link>
+                  {kidsToolkit && (
+                    <div className="rounded-2xl bg-white border-2 border-kumi-green/35 px-4 py-4 space-y-2">
+                      <p className="text-sm font-extrabold text-kumi-green-dark">
+                        Mini Story 🎬
+                      </p>
+                      <p className="text-sm font-semibold text-kumi-muted line-clamp-2">
+                        {kidsToolkit.story.lines[0]}{" "}
+                        {kidsToolkit.story.lines[1]}
+                      </p>
+                      <div className="space-y-2">
+                        {kidsToolkit.story.questions
+                          .slice(0, 1)
+                          .map((question, qIdx) => (
+                            <div
+                              key={question.prompt}
+                              className="rounded-xl border border-black/8 px-3 py-2"
+                            >
+                              <p className="text-xs font-extrabold text-kumi-text">
+                                {question.prompt}
+                              </p>
+                              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                {question.options.map((option) => {
+                                  const selected =
+                                    storyAnswers[qIdx] === option;
+                                  return (
+                                    <button
+                                      key={option}
+                                      onClick={() =>
+                                        pickStoryAnswer(qIdx, option)
+                                      }
+                                      className={`rounded-full px-2.5 py-1 text-xs font-bold border ${selected ? "bg-kumi-blue/15 border-kumi-blue/40 text-kumi-blue-dark" : "bg-white border-black/10 text-kumi-muted"}`}
+                                    >
+                                      {option}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                      <p className="text-xs font-bold text-kumi-green-dark">
+                        Story score: {storyCorrectCount}/
+                        {kidsToolkit.story.questions.length}
+                      </p>
+                    </div>
                   )}
+
+                  <KumiButton
+                    variant="primary"
+                    onClick={() => {
+                      setStage("grammar");
+                    }}
+                    iconRight={<ArrowRight className="w-5 h-5" />}
+                  >
+                    Grammar ga o'tish
+                  </KumiButton>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── STAGE 3: Grammar ──────────────────────────────────────────────────── */}
+          {stage === "grammar" && (
+            <div className="w-full">
+              <div className="flex items-center gap-2">
+                <Brain className="w-5 h-5 text-kumi-blue-dark" />
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+                  3-qadam: Grammatika 📘
+                </h2>
+              </div>
+
+              {/* Grammar rule explanation */}
+              <div className="mt-4 rounded-3xl bg-[#F0F9FF] border-2 border-[#3b82f6]/30 border-b-[4px] px-5 py-6 shadow-sm space-y-4">
+                <p className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
+                  Qoida
+                </p>
+                <p className="font-extrabold text-kumi-text">
+                  {lesson.grammar.title}
+                </p>
+                <p className="text-sm font-semibold text-kumi-muted">
+                  {lesson.grammar.rule}
+                </p>
+                <div>
+                  <p className="text-xs font-extrabold text-kumi-muted mb-1.5">
+                    Misollar
+                  </p>
+                  <div className="space-y-1.5">
+                    {lesson.grammar.examples.map((ex) => (
+                      <div
+                        key={ex}
+                        className="rounded-xl bg-kumi-blue/8 px-3 py-1.5"
+                      >
+                        <p className="text-sm font-bold text-kumi-blue-dark italic">
+                          "{ex}"
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </KumiCard>
-          );
-        })()}
 
-      {/* Related lessons */}
-      {relatedLessons.length > 0 && (
-        <KumiCard bordered>
-          <KumiCardTitle>Shu yo'nalishdagi lessonlar</KumiCardTitle>
-          <div className="mt-3 flex gap-2 flex-wrap">
-            {relatedLessons.map((item) => (
-              <Link key={item.id} href={`/lessons/${item.id}`}>
-                <KumiBadge
-                  variant="purple"
-                  label={`${item.emoji} ${item.title}`}
-                />
-              </Link>
-            ))}
-          </div>
-        </KumiCard>
-      )}
+              {/* Grammar exercises */}
+              {!grammarDone ? (
+                <div className="mt-4 space-y-3">
+                  <div className="flex items-center justify-between text-sm font-bold text-kumi-muted">
+                    <span>
+                      Mashq {grammarIndex + 1} /{" "}
+                      {lesson.grammar.exercises.length}
+                    </span>
+                    <span>Correct: {grammarScore}</span>
+                  </div>
+                  <div className="rounded-3xl bg-white border-2 border-slate-200 border-b-[4px] px-5 py-6 shadow-sm">
+                    <p className="text-lg font-black text-kumi-text">
+                      {currentGrammarQ?.prompt}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                      {currentGrammarQ?.options.map((opt) => (
+                        <button
+                          key={opt}
+                          onClick={() => setGrammarSelected(opt)}
+                          className={`w-full rounded-2xl border-2 px-4 py-3 sm:py-4 text-left font-black text-base transition-all active:translate-y-1 ${grammarSelected === opt ? "border-kumi-blue border-b-2 bg-kumi-blue/10 text-kumi-blue-dark" : "border-slate-200 border-b-[4px] bg-white hover:bg-slate-50 text-slate-700"}`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <KumiButton
+                      variant="outline"
+                      onClick={() => setStage("reading")}
+                    >
+                      Reading ga qaytish
+                    </KumiButton>
+                    <KumiButton
+                      variant="secondary"
+                      disabled={!grammarSelected}
+                      onClick={handleGrammarNext}
+                      iconRight={
+                        grammarIndex === lesson.grammar.exercises.length - 1 ? (
+                          <CheckCircle2 className="w-5 h-5" />
+                        ) : (
+                          <ArrowRight className="w-5 h-5" />
+                        )
+                      }
+                    >
+                      {grammarIndex === lesson.grammar.exercises.length - 1
+                        ? "Yakunlash"
+                        : "Keyingi"}
+                    </KumiButton>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  <div className="rounded-2xl bg-white border-2 border-kumi-blue px-4 py-4 text-center">
+                    <p className="text-3xl mb-1">📘</p>
+                    <p className="text-2xl font-black text-kumi-text">
+                      {grammarScore} / {lesson.grammar.exercises.length}
+                    </p>
+                    <p className="text-sm font-semibold text-kumi-muted mt-1">
+                      Grammar tugatildi!
+                    </p>
+                  </div>
+                  <KumiButton
+                    variant="primary"
+                    onClick={() => {
+                      setStage("practice");
+                    }}
+                    iconRight={<ArrowRight className="w-5 h-5" />}
+                  >
+                    Mashqqa o'tish
+                  </KumiButton>
+                </div>
+              )}
+            </div>
+          )}
 
-      {/* AI Tutor floating button */}
-      <AiTutorButton lessonId={lesson.id} lessonTitle={lesson.title} />
+          {/* ── STAGE 4: Practice ───────────────────────────────────────────────── */}
+          {stage === "practice" && (
+            <div className="w-full">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+                4-qadam: Mashq 🧩
+              </h2>
+              <p className="text-sm font-semibold text-kumi-muted mt-1">
+                Correct javobni tanlang.
+              </p>
+              {kidsToolkit && (
+                <p className="text-xs font-bold text-kumi-green-dark mt-1">
+                  {
+                    kidsToolkit.encouragement[
+                      score % kidsToolkit.encouragement.length
+                    ]
+                  }
+                </p>
+              )}
+              <div className="mt-4 space-y-4">
+                <div className="flex items-center justify-between gap-2 text-sm font-bold text-kumi-muted">
+                  <span>
+                    Savol {questionIndex + 1} / {totalQuestions}
+                  </span>
+                  <span>Correct: {score}</span>
+                </div>
+                <div className="rounded-3xl bg-white border-2 border-slate-200 border-b-[4px] px-5 py-6 shadow-sm">
+                  <p className="text-xl font-black text-kumi-text">
+                    {currentQuestion?.prompt}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
+                    {currentQuestion?.options.map((option) => (
+                      <button
+                        key={option}
+                        onClick={() => setSelectedOption(option)}
+                        className={`w-full rounded-2xl border-2 px-4 py-3 sm:py-4 text-left font-black text-base transition-all active:translate-y-1 ${selectedOption === option ? "border-kumi-blue border-b-2 bg-kumi-blue/10 text-kumi-blue-dark" : "border-slate-200 border-b-[4px] bg-white hover:bg-slate-50 text-slate-700"}`}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <KumiButton
+                    variant="outline"
+                    onClick={() => setStage("grammar")}
+                  >
+                    Grammar ga qaytish
+                  </KumiButton>
+                  <KumiButton
+                    variant="secondary"
+                    disabled={!selectedOption}
+                    onClick={handlePracticeNext}
+                    iconRight={
+                      questionIndex === totalQuestions - 1 ? (
+                        <CheckCircle2 className="w-5 h-5" />
+                      ) : (
+                        <ArrowRight className="w-5 h-5" />
+                      )
+                    }
+                  >
+                    {questionIndex === totalQuestions - 1
+                      ? "Yakunlash"
+                      : "Keyingi"}
+                  </KumiButton>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── STAGE 5: Result ─────────────────────────────────────────────────── */}
+          {stage === "result" &&
+            (() => {
+              const passed = passedLesson;
+              const lessonIndex = LESSONS.findIndex((l) => l.id === lesson.id);
+              const nextLesson =
+                lessonIndex >= 0 ? LESSONS[lessonIndex + 1] : null;
+              const totalPractice =
+                readingScore + grammarScore + practiceForResult;
+              return (
+                <div className="w-full">
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2 mt-4 text-center">
+                    {passed ? "5-qadam: Zo'r! 🌟" : "5-qadam: Natija 📊"}
+                  </h2>
+                  <div className="mt-4 space-y-4">
+                    {/* Score summary */}
+                    <div
+                      className={`rounded-2xl bg-white border-2 ${passed ? "border-kumi-green" : "border-kumi-coral"} px-4 py-4`}
+                    >
+                      <p className="text-4xl text-center mb-2">
+                        {passed ? "🎉" : "💪"}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                        <div>
+                          <p className="text-xl font-black text-kumi-blue">
+                            {readingScore}/{lesson.reading.questions.length}
+                          </p>
+                          <p className="text-xs font-bold text-kumi-muted">
+                            Reading
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xl font-black text-kumi-blue">
+                            {grammarScore}/{lesson.grammar.exercises.length}
+                          </p>
+                          <p className="text-xs font-bold text-kumi-muted">
+                            Grammar
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xl font-black text-kumi-blue">
+                            {practiceForResult}/{totalQuestions}
+                          </p>
+                          <p className="text-xs font-bold text-kumi-muted">
+                            Mashq
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-3 text-center">
+                        <p className="text-3xl font-black text-kumi-text">
+                          {overallPct}%
+                        </p>
+                        <p className="text-sm font-semibold text-kumi-muted">
+                          Umumiy natija
+                        </p>
+                      </div>
+                    </div>
+
+                    {!passed && nextLesson && (
+                      <div className="rounded-2xl border-2 border-kumi-coral/40 bg-kumi-coral/10 px-4 py-3 flex items-start gap-2">
+                        <AlertTriangle className="w-5 h-5 text-kumi-coral-dark shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-extrabold text-kumi-text text-sm">
+                            Keyingi lesson yopildi.
+                          </p>
+                          <p className="text-xs font-semibold text-kumi-muted mt-0.5">
+                            Extra Lesson Zone'dan o'ting — keyin{" "}
+                            <strong>{nextLesson.title}</strong> ochiladi.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {kidsToolkit && (
+                      <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/8 px-4 py-3">
+                        <p className="text-sm font-extrabold text-kumi-blue-dark">
+                          {kidsToolkit.badge.name} 🏅
+                        </p>
+                        <p className="text-xs font-semibold text-kumi-muted mt-1">
+                          {passed
+                            ? kidsToolkit.encouragement[0]
+                            : kidsToolkit.encouragement[
+                                (readingScore +
+                                  grammarScore +
+                                  practiceForResult) %
+                                  kidsToolkit.encouragement.length
+                              ]}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex gap-3 flex-wrap">
+                      <KumiButton
+                        variant="outline"
+                        onClick={resetAll}
+                        icon={<RotateCcw className="w-4 h-4" />}
+                      >
+                        Boshidan
+                      </KumiButton>
+                      {!passed && nextLesson ? (
+                        <Link href={`/lessons/extra?lesson=${nextLesson.id}`}>
+                          <KumiButton
+                            variant="secondary"
+                            icon={<Bot className="w-4 h-4" />}
+                          >
+                            Extra Lesson Zone 🤖
+                          </KumiButton>
+                        </Link>
+                      ) : matchedTestId ? (
+                        autoRedirectingQuiz ? (
+                          <KumiButton
+                            variant="secondary"
+                            icon={<CheckCircle2 className="w-4 h-4" />}
+                            disabled
+                          >
+                            Testga o'tilmoqda... ✅
+                          </KumiButton>
+                        ) : (
+                          <Link href={`/tests/${matchedTestId}`}>
+                            <KumiButton
+                              variant="secondary"
+                              icon={<CheckCircle2 className="w-4 h-4" />}
+                            >
+                              Test boshlash ✅
+                            </KumiButton>
+                          </Link>
+                        )
+                      ) : (
+                        <Link href="/lessons">
+                          <KumiButton variant="secondary">
+                            Lessonlarga qaytish
+                          </KumiButton>
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+          {/* AI Tutor floating button */}
+          <AiTutorButton lessonId={lesson.id} lessonTitle={lesson.title} />
+        </div>
+      </div>
     </div>
   );
 }

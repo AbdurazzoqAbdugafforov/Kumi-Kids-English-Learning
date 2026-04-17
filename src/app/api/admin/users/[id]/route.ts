@@ -17,18 +17,26 @@ export async function PATCH(
       );
     }
     await connectDB();
-    const { role } = (await req.json()) as { role: string };
-    if (role !== "student" && role !== "admin") {
+    const body = await req.json();
+
+    let updateData: any = {};
+    if (body.role && ["student", "admin"].includes(body.role)) {
+      updateData.role = body.role;
+    }
+    if (body.plan && ["free", "pro", "premium"].includes(body.plan)) {
+      updateData.plan = body.plan;
+    }
+
+    if (Object.keys(updateData).length === 0) {
       return NextResponse.json(
-        { success: false, message: "Invalid role" },
+        { success: false, message: "Invalid updates" },
         { status: 400 },
       );
     }
-    const updated = await User.findByIdAndUpdate(
-      params.id,
-      { role },
-      { new: true, select: "-password" },
-    ).lean();
+    const updated = await User.findByIdAndUpdate(params.id, updateData, {
+      new: true,
+      select: "-password",
+    }).lean();
     if (!updated) {
       return NextResponse.json(
         { success: false, message: "User not found" },
