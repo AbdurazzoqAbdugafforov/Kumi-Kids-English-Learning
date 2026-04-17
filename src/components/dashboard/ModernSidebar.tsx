@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { resolveAvatar, avatarUrl } from "@/lib/avatar";
 import { xpProgress } from "@/lib/utils";
-import { Star, LogOut } from "lucide-react";
+import { Star, LogOut, X } from "lucide-react";
 
 type NavItem = {
   href: string;
@@ -42,23 +42,26 @@ export default function ModernSidebar({
 }: ModernSidebarProps) {
   const pathname = usePathname();
   const { current, needed, percent } = xpProgress(user.xp);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  const [isFlowerSpinning, setIsFlowerSpinning] = React.useState(false);
+  const spinTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   const avatarSrc =
     resolveAvatar(user.avatar ?? "") ?? avatarUrl(user.name ?? "Kid");
 
   const bubbleColors = [
-    "bg-yellow-100 text-yellow-700",
-    "bg-pink-100 text-pink-700",
-    "bg-green-100 text-green-700",
-    "bg-blue-100 text-blue-700",
-    "bg-purple-100 text-purple-700",
-    "bg-amber-100 text-amber-700",
-    "bg-emerald-100 text-emerald-700",
-    "bg-cyan-100 text-cyan-700",
-    "bg-rose-100 text-rose-700",
+    "bg-kumi-blue/20 text-kumi-blue",
+    "bg-kumi-yellow/20 text-kumi-yellow-dark",
+    "bg-kumi-green/20 text-kumi-green-dark",
+    "bg-kumi-purple/20 text-kumi-purple",
+    "bg-kumi-coral/20 text-kumi-coral-dark",
+    "bg-kumi-blue/20 text-kumi-blue",
+    "bg-kumi-green/20 text-kumi-green-dark",
+    "bg-kumi-yellow/20 text-kumi-yellow-dark",
+    "bg-kumi-purple/20 text-kumi-purple",
   ];
-
-  const mobileNavItems = navItems;
 
   const corePaths = [
     "/dashboard",
@@ -90,57 +93,124 @@ export default function ModernSidebar({
     .filter((item): item is NavItem => Boolean(item));
 
   const navSections: NavSection[] = [
-    { key: "core", title: "Main", items: coreItems },
-    { key: "extra", title: "Extras", items: extraItems },
-    { key: "admin", title: "Admin", items: adminItems },
+    { key: "core", title: "Adventure Map", items: coreItems },
+    { key: "extra", title: "Bonus Zone", items: extraItems },
+    { key: "admin", title: "Captain Tools", items: adminItems },
   ].filter((section) => section.items.length > 0);
+
+  const sectionEmoji: Record<string, string> = {
+    core: "🧭",
+    extra: "🎉",
+    admin: "🛠️",
+  };
+
+  const onFlowerPress = () => {
+    setIsFlowerSpinning(true);
+    setIsSidebarOpen((prev) => !prev);
+    if (spinTimeoutRef.current) {
+      clearTimeout(spinTimeoutRef.current);
+    }
+    spinTimeoutRef.current = setTimeout(() => {
+      setIsFlowerSpinning(false);
+      spinTimeoutRef.current = null;
+    }, 500);
+  };
+
+  React.useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    return () => {
+      if (spinTimeoutRef.current) {
+        clearTimeout(spinTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <>
-      <aside className="hidden lg:flex flex-col w-64 h-screen bg-white border-r border-yellow-100 shadow-sm p-4 gap-3 fixed top-0 left-0 z-40">
+      {isSidebarOpen && (
+        <button
+          aria-label="Close sidebar overlay"
+          onClick={() => setIsSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-kumi-text/30 backdrop-blur-[1px]"
+        />
+      )}
+
+      <button
+        aria-label="Open flower menu"
+        onClick={onFlowerPress}
+        className={`fixed left-4 bottom-5 z-50 w-14 h-14 rounded-full border-2 border-kumi-purple/35 bg-white shadow-[0_8px_20px_rgba(206,147,216,0.35)] flex items-center justify-center transition-transform duration-500 ${
+          isFlowerSpinning ? "rotate-[360deg] scale-110" : "rotate-0"
+        }`}
+      >
+        <span className="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-yellow/50" />
+        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-purple/45" />
+        <span className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-green/45" />
+        <span className="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-blue/45" />
+        <span className="relative z-10 text-lg leading-none">🌸</span>
+      </button>
+
+      <aside
+        className={`fixed top-0 left-0 z-50 flex flex-col w-72 max-w-[90vw] h-screen bg-gradient-to-b from-white via-kumi-blue/8 to-kumi-green/10 border-r border-kumi-blue/20 shadow-[10px_0_35px_rgba(56,189,248,0.14)] p-4 gap-3 text-kumi-text transition-transform duration-300 ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="pointer-events-none absolute top-10 right-5 w-28 h-28 rounded-full bg-kumi-blue/15 blur-2xl" />
+        <div className="pointer-events-none absolute bottom-20 left-4 w-24 h-24 rounded-full bg-kumi-purple/15 blur-2xl" />
         {/* Brand */}
-        <div className="flex items-center gap-3 mb-2 px-1">
-          <Image
-            src="/kumi-kids-children.svg"
-            alt="KUMI KIDS children"
-            width={44}
-            height={44}
-            className="h-11 w-11 rounded-xl border border-yellow-200 bg-white p-1"
-            unoptimized
-          />
-          <span className="text-[30px] font-extrabold bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent leading-none">
-            KUMI KIDS
-          </span>
+        <div className="flex items-center justify-between gap-2 mb-2 px-2 py-1.5 rounded-2xl border border-kumi-blue/20 bg-white/75 backdrop-blur-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <Image
+              src="/kumi-kids-children.svg"
+              alt="KUMI KIDS children"
+              width={44}
+              height={44}
+              className="h-11 w-11 rounded-xl border border-yellow-200 bg-white p-1"
+              unoptimized
+            />
+            <span className="text-[28px] font-extrabold bg-gradient-to-r from-kumi-yellow to-kumi-green bg-clip-text text-transparent leading-none whitespace-nowrap">
+              KUMI KIDS
+            </span>
+          </div>
+          <button
+            aria-label="Close sidebar"
+            onClick={() => setIsSidebarOpen(false)}
+            className="h-8 w-8 rounded-full border border-kumi-blue/20 bg-white/90 flex items-center justify-center text-kumi-muted hover:text-kumi-text hover:bg-white"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* User Info */}
-        <div className="flex items-center gap-3 rounded-2xl p-3 border border-yellow-200/80 bg-gradient-to-r from-yellow-50 to-white">
+        <div className="flex items-center gap-3 rounded-2xl p-3 border border-kumi-blue/20 bg-white/80 backdrop-blur-sm shadow-[0_0_20px_rgba(56,189,248,0.12)]">
           <div className="relative">
             <Image
               src={avatarSrc}
               alt={user.name}
               width={48}
               height={48}
-              className="rounded-full border-2 border-yellow-300 shadow-sm"
+              className="rounded-full border-2 border-kumi-yellow shadow-sm"
               unoptimized
             />
-            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 border border-yellow-100">
-              <span className="text-[10px] bg-yellow-400 text-white rounded-full px-2 py-0.5 font-bold leading-none">
+            <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 border border-kumi-yellow/40">
+              <span className="text-[10px] bg-kumi-yellow text-kumi-text rounded-full px-2 py-0.5 font-bold leading-none">
                 Lv {user.level}
               </span>
             </div>
           </div>
           <div>
-            <p className="font-extrabold text-yellow-900 truncate text-base leading-tight">
+            <p className="font-extrabold text-kumi-text truncate text-base leading-tight">
               {user.name}
             </p>
-            <p className="text-[11px] text-yellow-700 capitalize">
+            <p className="text-[11px] text-kumi-muted capitalize">
               {user.role}
             </p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-yellow-100 bg-white px-3 py-2.5 mb-1">
+        <div className="rounded-2xl border border-kumi-blue/20 bg-white/80 backdrop-blur-sm px-3 py-2.5 mb-1">
           <div className="flex items-center justify-between text-xs font-bold text-kumi-muted">
             <span className="inline-flex items-center gap-1">
               <Star className="w-3.5 h-3.5 fill-kumi-yellow text-kumi-yellow" />
@@ -150,17 +220,21 @@ export default function ModernSidebar({
           </div>
           <div className="mt-1.5 h-2 rounded-full bg-black/10 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-kumi-yellow to-kumi-blue"
+              className="h-full rounded-full bg-gradient-to-r from-kumi-blue to-kumi-yellow"
               style={{ width: `${percent}%` }}
             />
           </div>
         </div>
 
-        <nav className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto pr-2 pb-4">
+        <nav className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto pr-1 pb-4">
           {navSections.map((section) => (
-            <div key={section.key} className="space-y-1">
-              <p className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-yellow-700/80">
-                {section.title}
+            <div
+              key={section.key}
+              className="space-y-1 rounded-2xl border border-kumi-blue/15 bg-white/45 p-2"
+            >
+              <p className="px-1 text-[11px] font-extrabold uppercase tracking-wider text-kumi-muted/80 inline-flex items-center gap-1.5">
+                <span>{sectionEmoji[section.key] ?? "✨"}</span>
+                <span>{section.title}</span>
               </p>
               {section.items.map(
                 ({ href, label, icon: Icon, hasAlert }, idx) => {
@@ -171,25 +245,39 @@ export default function ModernSidebar({
                     <Link
                       key={href}
                       href={href}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl font-bold text-[15px] transition-all transform border ${
+                      className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-[15px] transition-all border ${
                         active
-                          ? "bg-yellow-200/60 border-yellow-300"
-                          : "border-transparent hover:border-yellow-200 hover:bg-yellow-50"
+                          ? "bg-gradient-to-r from-kumi-blue/20 to-kumi-purple/20 border-kumi-blue/30 shadow-[0_0_10px_rgba(56,189,248,0.2)]"
+                          : "border-transparent hover:border-kumi-blue/20 hover:bg-white/80"
                       }`}
                     >
-                      <div
-                        className={`w-9 h-9 flex items-center justify-center rounded-xl ${colorClass} flex-shrink-0`}
-                      >
-                        <Icon className="w-4.5 h-4.5" />
+                      <div className="relative w-9 h-9 flex-shrink-0">
+                        <span
+                          className={`absolute top-0 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-yellow/35 transition-all duration-300 ${active ? "scale-100" : "scale-0 group-hover:scale-100"}`}
+                        />
+                        <span
+                          className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-purple/30 transition-all duration-300 ${active ? "scale-100" : "scale-0 group-hover:scale-100"}`}
+                        />
+                        <span
+                          className={`absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-green/30 transition-all duration-300 ${active ? "scale-100" : "scale-0 group-hover:scale-100"}`}
+                        />
+                        <span
+                          className={`absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-blue/30 transition-all duration-300 ${active ? "scale-100" : "scale-0 group-hover:scale-100"}`}
+                        />
+                        <div
+                          className={`relative z-10 w-9 h-9 flex items-center justify-center rounded-full ${colorClass}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
                       </div>
                       <div className="inline-flex items-center gap-1.5">
                         <span
-                          className={`text-yellow-900 ${active ? "text-base" : "text-[15px]"}`}
+                          className={`text-kumi-text ${active ? "text-base" : "text-[15px]"}`}
                         >
                           {label}
                         </span>
                         {hasAlert && (
-                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-kumi-coral" />
+                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-kumi-coral shadow-[0_0_8px_rgba(251,113,133,0.8)]" />
                         )}
                       </div>
                     </Link>
@@ -203,54 +291,12 @@ export default function ModernSidebar({
         <div className="mt-auto">
           <button
             onClick={onLogout}
-            className="flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-yellow-700 hover:bg-yellow-200 transition-all w-full"
+            className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-kumi-coral hover:bg-kumi-coral/15 border border-kumi-coral/25 transition-all w-full bg-white/70"
           >
-            <LogOut className="w-5 h-5" /> Log Out
+            <LogOut className="w-5 h-5" /> Bye For Now 👋
           </button>
         </div>
       </aside>
-
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t-2 border-yellow-100 bg-gradient-to-r from-yellow-50 via-amber-50/70 to-white px-2 py-2 shadow-2xl">
-        <nav className="flex items-center gap-2 overflow-x-auto pb-1">
-          {mobileNavItems.map(({ href, label, icon: Icon, hasAlert }, idx) => {
-            const active =
-              pathname === href || pathname?.startsWith(href + "/");
-            const colorClass = bubbleColors[idx % bubbleColors.length];
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`min-w-[86px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl border transition-all ${
-                  active
-                    ? "bg-yellow-200/80 border-yellow-300"
-                    : "bg-white/90 border-yellow-100"
-                }`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center ${colorClass}`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
-                <span className="text-[11px] leading-tight text-yellow-900 text-center line-clamp-1">
-                  {label.split(" ")[0]}
-                </span>
-                {hasAlert && (
-                  <span className="inline-block w-2 h-2 rounded-full bg-kumi-coral" />
-                )}
-              </Link>
-            );
-          })}
-          <button
-            onClick={onLogout}
-            className="min-w-[86px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl border border-yellow-100 bg-white/90 text-yellow-700"
-          >
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-rose-100 text-rose-700">
-              <LogOut className="w-4 h-4" />
-            </div>
-            <span className="text-[11px] leading-tight">Logout</span>
-          </button>
-        </nav>
-      </div>
     </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { loadStripe } from "@stripe/stripe-js";
 import {
   User,
   Crown,
@@ -183,26 +182,15 @@ export default function ProfileePage() {
     setIsRedirecting(true);
     setUpgradeError("");
     try {
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
-      });
-
-      if (!res.ok) {
-        const { message } = await res.json();
-        throw new Error(message || "Failed to create checkout session");
-      }
-
-      const { sessionId } = await res.json();
-      const stripe: any = await loadStripe(
-        process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+      const telegramUsername = "Abu_1232";
+      const message = encodeURIComponent(
+        `Assalomu alaykum, men ${plan.toUpperCase()} plan sotib olmoqchiman.`,
       );
-      if (!stripe) throw new Error("Stripe.js failed to load");
-
-      await stripe.redirectToCheckout({ sessionId });
+      const telegramUrl = `https://t.me/${telegramUsername}?text=${message}`;
+      window.open(telegramUrl, "_blank", "noopener,noreferrer");
     } catch (err: any) {
       setUpgradeError(err.message);
+    } finally {
       setIsRedirecting(false);
     }
   };
@@ -210,6 +198,8 @@ export default function ProfileePage() {
   const normalizedCurrentAvatar = normalizeAvatarValue(user.avatar ?? "");
   const normalizedDraftAvatar = normalizeAvatarValue(avatar);
   const trimmedDraftName = name.trim();
+  const effectivePlan = ((user.plan as "free" | "pro" | "premium") ??
+    "free") as "free" | "pro" | "premium";
   const isNameValid =
     trimmedDraftName.length >= 2 && trimmedDraftName.length <= 50;
   const hasChanges =
@@ -301,7 +291,7 @@ export default function ProfileePage() {
                 </p>
               </div>
 
-              {user.plan === "premium" && (
+              {effectivePlan === "premium" && (
                 <div>
                   <label className="block text-sm font-bold text-kumi-muted mb-1 text-purple-600 flex items-center gap-1">
                     <Crown className="w-4 h-4" /> My Learning Focus
@@ -490,9 +480,9 @@ export default function ProfileePage() {
 
               <div className="flex items-center gap-2 text-kumi-muted font-semibold text-sm">
                 <Crown
-                  className={`w-4 h-4 ${user.plan === "pro" ? "text-kumi-yellow fill-kumi-yellow" : ""}`}
+                  className={`w-4 h-4 ${effectivePlan === "pro" ? "text-kumi-yellow fill-kumi-yellow" : ""}`}
                 />
-                <span className="capitalize">{user.plan || "free"} Plan</span>
+                <span className="capitalize">{effectivePlan} Plan</span>
               </div>
 
               {success && (
@@ -529,16 +519,30 @@ export default function ProfileePage() {
       </div>
 
       <KumiCard bordered className="space-y-4">
-        <div className="mb-6">
-          <h3 className="text-xl font-black text-kumi-text">
-            Subscription Options
-          </h3>
-          <p className="text-sm text-kumi-muted font-semibold">
-            Choose the plan that fits your learning style.
-          </p>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 className="text-xl font-black text-kumi-text">
+              My Subscription
+            </h3>
+            <p className="text-sm text-kumi-muted font-semibold">
+              Each plan card shows only features available for that plan.
+            </p>
+          </div>
+          <span
+            className={cn(
+              "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide",
+              effectivePlan === "premium"
+                ? "bg-kumi-yellow/20 text-kumi-yellow-dark"
+                : effectivePlan === "pro"
+                  ? "bg-kumi-blue/15 text-kumi-blue-dark"
+                  : "bg-black/5 text-kumi-muted",
+            )}
+          >
+            {effectivePlan} plan
+          </span>
         </div>
         <SubscriptionTiers
-          currentPlan={user.plan}
+          currentPlan={effectivePlan}
           onUpgrade={handleUpgrade}
           loading={isRedirecting}
         />

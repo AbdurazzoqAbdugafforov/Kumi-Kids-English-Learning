@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-  Star,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
-  Sparkles,
   Rocket,
+  Sparkles,
+  Star,
   Trophy,
-  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
@@ -22,7 +22,6 @@ import { StreakFlame } from "@/components/dashboard/StreakFlame";
 import { DailyQuestCard } from "@/components/dashboard/DailyQuestCard";
 import { LevelUpCelebration } from "@/components/dashboard/LevelUpCelebration";
 import { resolveAvatar } from "@/lib/avatar";
-import { findLessonById } from "@/lib/lessons";
 
 interface RecentProgress {
   _id: string;
@@ -35,22 +34,6 @@ interface RecentProgress {
   score: number;
   xpEarned: number;
   date: string;
-}
-
-interface AnalyticsSummary {
-  totalSessions: number;
-  averageScore: number;
-  categoryBreakdown: Array<{
-    category: string;
-    avgScore: number;
-    sessions: number;
-  }>;
-  weeklyTrend: Array<{ date: string; avgScore: number }>;
-}
-
-function todayKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
 function levelAvatar(level: number) {
@@ -72,36 +55,25 @@ function badgeFromXP(xp: number) {
   return badges[idx];
 }
 
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "☀️ Good morning";
+  if (h < 17) return "🌤 Good afternoon";
+  return "🌙 Good evening";
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading, refresh } = useAuth();
+
   const [recent, setRecent] = useState<RecentProgress[]>([]);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [oldLevel, setOldLevel] = useState(1);
-  const todayWords = useMemo(() => {
-    if (typeof window === "undefined" || !user?.id) {
-      return [] as Array<{ english: string; uzbek: string }>;
-    }
-    const key = `kumi-lessons-started-${user.id}-${todayKey()}`;
-    try {
-      const raw = localStorage.getItem(key);
-      const ids = raw ? (JSON.parse(raw) as string[]) : [];
-      const words = ids
-        .map((id) => findLessonById(id))
-        .filter((lesson): lesson is NonNullable<typeof lesson> =>
-          Boolean(lesson),
-        )
-        .flatMap((lesson) => lesson.words.slice(0, 2));
-      return words.slice(0, 6);
-    } catch {
-      return [];
-    }
-  }, [user?.id]);
 
   useEffect(() => {
     const loadRecent = async () => {
       try {
-        const response = await fetch("/api/progress?limit=40");
+        const response = await fetch("/api/progress?limit=20");
         if (!response.ok) {
           setRecent([]);
           return;
@@ -120,7 +92,7 @@ export default function DashboardPage() {
       }
     };
 
-    loadRecent();
+    void loadRecent();
   }, []);
 
   useEffect(() => {
@@ -155,15 +127,8 @@ export default function DashboardPage() {
     );
   }
 
-  const getGreeting = () => {
-    const h = new Date().getHours();
-    if (h < 12) return "☀️ Good morning";
-    if (h < 17) return "🌤 Good afternoon";
-    return "🌙 Good evening";
-  };
-
   const avatarSrc = resolveAvatar(user.avatar ?? "");
-  const recentPreview = recent.slice(0, 8);
+  const recentPreview = recent.slice(0, 6);
   const topRecent = recent.length
     ? [...recent].sort((a, b) => b.score - a.score)[0]
     : null;
@@ -173,11 +138,12 @@ export default function DashboardPage() {
           recentPreview.length,
       )
     : 0;
+  const completedTests = user.completed_tests?.length ?? 0;
 
   return (
-    <div className="relative space-y-8 animate-slide-up">
-      <div className="pointer-events-none absolute -top-10 -right-12 w-44 h-44 rounded-full bg-kumi-blue/20 blur-3xl" />
-      <div className="pointer-events-none absolute top-52 -left-10 w-40 h-40 rounded-full bg-kumi-yellow/25 blur-3xl" />
+    <div className="relative space-y-6 animate-slide-up">
+      <div className="pointer-events-none absolute -top-8 -right-10 w-40 h-40 rounded-full bg-kumi-blue/15 blur-3xl" />
+      <div className="pointer-events-none absolute top-56 -left-8 w-36 h-36 rounded-full bg-kumi-yellow/20 blur-3xl" />
 
       <LevelUpCelebration
         open={showLevelUp}
@@ -192,20 +158,16 @@ export default function DashboardPage() {
         }}
       />
 
-      {/* Hero greeting */}
       <KumiCard
         bordered
-        className="relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 shadow-[0_20px_45px_rgba(59,130,246,0.14)] backdrop-blur-sm"
+        className="relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 shadow-[0_14px_35px_rgba(59,130,246,0.14)]"
       >
-        <div className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-kumi-yellow/25 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-kumi-blue/20 blur-2xl" />
         <div>
-          <p className="text-kumi-muted font-bold text-lg">
-            {`${getGreeting()},`}
-          </p>
-          <h1 className="text-4xl font-black text-kumi-text leading-tight">
-            {`${user.name}! 👋`}
+          <p className="text-kumi-muted font-bold text-lg">{getGreeting()},</p>
+          <h1 className="text-3xl sm:text-4xl font-black text-kumi-text leading-tight">
+            {user.name}! 👋
           </h1>
+
           <div className="mt-2 flex flex-wrap gap-2">
             <KumiBadge
               size="sm"
@@ -227,8 +189,8 @@ export default function DashboardPage() {
             {topRecent && (
               <KumiBadge
                 size="sm"
-                variant="yellow"
-                label={`Best recent: ${topRecent.score}%`}
+                variant="purple"
+                label={`Best score ${topRecent.score}%`}
               />
             )}
           </div>
@@ -236,11 +198,11 @@ export default function DashboardPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             <KumiButton
               size="sm"
-              variant="secondary"
+              variant="primary"
               iconRight={<ArrowRight className="w-4 h-4" />}
               onClick={() => router.push("/lessons")}
             >
-              Start Lesson
+              Continue Learning
             </KumiButton>
             <KumiButton
               size="sm"
@@ -251,18 +213,19 @@ export default function DashboardPage() {
             </KumiButton>
           </div>
         </div>
+
         <div className="flex-shrink-0">
           {avatarSrc ? (
             <Image
               src={avatarSrc}
               alt={user.name}
-              width={72}
-              height={72}
+              width={76}
+              height={76}
               className="rounded-full border-4 border-kumi-yellow shadow-kumi ring-2 ring-white/70"
               unoptimized
             />
           ) : (
-            <div className="w-18 h-18 rounded-full bg-kumi-yellow flex items-center justify-center text-3xl font-black border-4 border-kumi-yellow-dark shadow-kumi">
+            <div className="w-[76px] h-[76px] rounded-full bg-kumi-yellow flex items-center justify-center text-3xl font-black border-4 border-kumi-yellow-dark shadow-kumi">
               {user.name[0]}
             </div>
           )}
@@ -275,116 +238,76 @@ export default function DashboardPage() {
         onGrantBonus={grantBonusXp}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl border border-kumi-blue/35 bg-white/90 px-4 py-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-blue-dark">
-            Current Level
-          </p>
-          <p className="text-2xl font-black text-kumi-text mt-1">
-            {user.level}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-kumi-green/35 bg-white/90 px-4 py-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-green-dark">
-            Streak
-          </p>
-          <p className="text-2xl font-black text-kumi-text mt-1">
-            {user.streak}d
-          </p>
-        </div>
-        <div className="rounded-2xl border border-kumi-yellow/40 bg-white/90 px-4 py-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-yellow-dark">
-            Completed Tests
-          </p>
-          <p className="text-2xl font-black text-kumi-text mt-1">
-            {user.completed_tests?.length ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-kumi-purple/35 bg-white/90 px-4 py-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-muted">
-            Recent Avg Score
-          </p>
-          <p className="text-2xl font-black text-kumi-text mt-1">
-            {recentAverageScore}%
-          </p>
-        </div>
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <KumiCard bordered className="lg:col-span-2 space-y-4 bg-white/95">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <KumiCardTitle className="text-xl">Progress Snapshot</KumiCardTitle>
+            <KumiBadge
+              size="sm"
+              variant="green"
+              label="Live stats"
+              icon={<Sparkles className="w-3.5 h-3.5" />}
+            />
+          </div>
 
-      <KumiCard bordered className="space-y-3 bg-white/95">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <KumiCardTitle className="text-xl">Bugungi reja</KumiCardTitle>
-          <KumiBadge size="sm" variant="green" label="Easy steps" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div className="rounded-2xl border border-kumi-blue/30 bg-kumi-blue/10 px-3 py-2.5">
-            <p className="text-xs font-extrabold text-kumi-blue-dark uppercase tracking-wide">
-              1. Lesson
-            </p>
-            <p className="text-sm font-bold text-kumi-text mt-1">
-              New so'zlarni o'rgan
-            </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="rounded-2xl border border-kumi-blue/35 bg-kumi-blue/8 px-3 py-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-blue-dark">
+                Level
+              </p>
+              <p className="text-2xl font-black text-kumi-text mt-1">
+                {user.level}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-kumi-yellow/35 bg-kumi-yellow/12 px-3 py-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-yellow-dark">
+                XP
+              </p>
+              <p className="text-2xl font-black text-kumi-text mt-1">
+                {user.xp}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-kumi-green/35 bg-kumi-green/12 px-3 py-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-green-dark">
+                Streak
+              </p>
+              <p className="text-2xl font-black text-kumi-text mt-1">
+                {user.streak}d
+              </p>
+            </div>
+            <div className="rounded-2xl border border-kumi-purple/30 bg-kumi-purple/10 px-3 py-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-kumi-muted">
+                Avg Score
+              </p>
+              <p className="text-2xl font-black text-kumi-text mt-1">
+                {recentAverageScore}%
+              </p>
+            </div>
           </div>
-          <div className="rounded-2xl border border-kumi-yellow/35 bg-kumi-yellow/20 px-3 py-2.5">
-            <p className="text-xs font-extrabold text-kumi-yellow-dark uppercase tracking-wide">
-              2. Practice
-            </p>
-            <p className="text-sm font-bold text-kumi-text mt-1">
-              Mini test bilan mustahkamla
-            </p>
-          </div>
-          <div className="rounded-2xl border border-kumi-green/35 bg-kumi-green/15 px-3 py-2.5">
-            <p className="text-xs font-extrabold text-kumi-green-dark uppercase tracking-wide">
-              3. Reward
-            </p>
-            <p className="text-sm font-bold text-kumi-text mt-1">
-              XP ol va streakni saqla
-            </p>
-          </div>
-        </div>
-      </KumiCard>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* XP Card */}
-        <KumiCard
-          variant="blue"
-          bordered
-          className="flex flex-col gap-2 shadow-[0_14px_30px_rgba(59,130,246,0.18)] backdrop-blur-sm"
-        >
-          <div className="flex items-center gap-2 mb-1">
-            <Star className="w-5 h-5 text-kumi-yellow fill-kumi-yellow" />
-            <KumiCardTitle className="!text-white">Your XP</KumiCardTitle>
+          <div className="rounded-2xl border border-black/8 bg-white p-3">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p className="text-sm font-extrabold text-kumi-text inline-flex items-center gap-1.5">
+                <Star className="w-4 h-4 fill-kumi-yellow text-kumi-yellow" />
+                XP Progress
+              </p>
+              <p className="text-xs font-bold text-kumi-muted">
+                Completed tests: {completedTests}
+              </p>
+            </div>
+            <XPBar xp={user.xp} level={user.level} />
           </div>
-          <p className="text-3xl font-black text-white">
-            {user.xp.toLocaleString()}
-          </p>
-          <XPBar xp={user.xp} level={user.level} />
         </KumiCard>
 
-        {/* Streak Card */}
         <StreakFlame
           streak={user.streak}
           userId={user.id}
           onGrantBonus={grantBonusXp}
         />
-
-        {/* Tests Completed */}
-        <KumiCard
-          variant="green"
-          bordered
-          className="flex flex-col justify-center items-center text-center gap-1 shadow-[0_14px_30px_rgba(34,197,94,0.18)] backdrop-blur-sm"
-        >
-          <CheckCircle2 className="w-8 h-8 text-kumi-green-dark" />
-          <p className="text-3xl font-black text-kumi-text">
-            {user.completed_tests?.length ?? 0}
-          </p>
-          <p className="font-bold text-kumi-muted text-sm">Tests Completed</p>
-        </KumiCard>
       </div>
 
-      {/* Big nav buttons */}
       <KumiCard bordered className="bg-white/95 space-y-4">
-        <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-2xl font-black text-kumi-text">
             Choose your next adventure! ✨
           </h2>
@@ -398,12 +321,11 @@ export default function DashboardPage() {
         <BigButtonNav />
       </KumiCard>
 
-      {/* Recent activity */}
       <div>
-        <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+        <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
           <h2 className="text-2xl font-black text-kumi-text flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-kumi-blue" />
-            Your Latest Wins 🏅
+            Recent Results
           </h2>
           <KumiBadge
             size="sm"
@@ -413,7 +335,7 @@ export default function DashboardPage() {
         </div>
 
         {recentPreview.length > 0 ? (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {recentPreview.map((r) => (
               <KumiCard
                 key={r._id}
@@ -427,7 +349,7 @@ export default function DashboardPage() {
                       : "border-l-4 border-l-kumi-coral"
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="font-extrabold text-kumi-text">
                       {r.testId?.title ?? "Test"}
@@ -460,6 +382,7 @@ export default function DashboardPage() {
               <KumiButton
                 size="sm"
                 variant="secondary"
+                icon={<CheckCircle2 className="w-4 h-4" />}
                 onClick={() => router.push("/tests")}
               >
                 Testni boshlash

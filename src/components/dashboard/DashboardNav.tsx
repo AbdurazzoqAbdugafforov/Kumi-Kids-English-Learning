@@ -85,22 +85,22 @@ export function DashboardNav() {
   if (!user) return null;
 
   let navItems = [
-    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-    { href: "/lessons", label: "Lessons", icon: GraduationCap },
-    { href: "/tests", label: "Tests", icon: BookOpen },
-    { href: "/analytics", label: "Progress", icon: BarChart2 },
-    { href: "/games", label: "Games", icon: Gamepad2 },
-    { href: "/videos", label: "Videos", icon: Video },
-    { href: "/seasonal-event", label: "Seasonal Event", icon: Sparkles },
-    { href: "/avatar-shop", label: "Avatar Shop", icon: Crown },
-    { href: "/leaderboard", label: "Champions", icon: Trophy },
+    { href: "/dashboard", label: "Home 🏠", icon: LayoutDashboard },
+    { href: "/lessons", label: "Learn 📚", icon: GraduationCap },
+    { href: "/tests", label: "Quiz 📝", icon: BookOpen },
+    { href: "/analytics", label: "My Progress ⭐", icon: BarChart2 },
+    { href: "/games", label: "Play 🎮", icon: Gamepad2 },
+    { href: "/videos", label: "Watch 🎬", icon: Video },
+    { href: "/seasonal-event", label: "Event 🌟", icon: Sparkles },
+    { href: "/avatar-shop", label: "Avatars 👑", icon: Crown },
+    { href: "/leaderboard", label: "Top Kids 🏆", icon: Trophy },
     {
       href: "/support",
-      label: "Support",
+      label: "Help 💬",
       icon: MessageSquare,
       hasAlert: user.role !== "admin" && supportUnreadCount > 0,
     },
-    { href: "/profile", label: "Profile", icon: UserCircle },
+    { href: "/profile", label: "Me 👤", icon: UserCircle },
   ];
 
   // Add Admin Panel link only for admin users

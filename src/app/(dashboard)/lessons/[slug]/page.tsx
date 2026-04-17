@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LESSONS, findLessonById } from "@/lib/lessons";
+import {
+  LESSONS,
+  findLessonById,
+  getUnlockedLessonDayByLevel,
+} from "@/lib/lessons";
+import {
+  getLessonLimit,
+  getTodayLessonsCompleted,
+  recordLessonCompleted,
+} from "@/lib/lesson-limits";
 import {
   BookOpen,
   CheckCircle2,
@@ -26,6 +35,182 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { buildKidsLessonToolkit } from "@/lib/lesson-kids";
 
 type Stage = "learn" | "reading" | "grammar" | "practice" | "result";
+
+const WORD_IMAGE_QUERY_ALIASES: Record<string, string> = {
+  ant: "ant insect macro",
+  bear: "bear animal",
+  cat: "cat animal",
+  dog: "dog animal",
+  elephant: "elephant animal",
+  fish: "fish animal",
+  goat: "goat animal",
+  horse: "horse animal",
+  iguana: "iguana lizard",
+  monkey: "monkey animal",
+  nest: "bird nest",
+  owl: "owl bird",
+  panda: "panda animal",
+  queen: "queen crown",
+  rabbit: "rabbit animal",
+  snake: "snake reptile",
+  tiger: "tiger animal",
+  umbrella: "umbrella",
+  whale: "whale ocean",
+  zebra: "zebra animal",
+  lion: "lion animal",
+  bird: "bird animal",
+  frog: "frog animal",
+  deer: "deer animal",
+  duck: "duck bird",
+  wolf: "wolf animal",
+  one: "number one",
+  two: "number two",
+  three: "number three",
+  four: "number four",
+  five: "number five",
+  six: "number six",
+  seven: "number seven",
+  eight: "number eight",
+  nine: "number nine",
+  ten: "number ten",
+};
+
+const WORD_IMAGE_URL_MAP: Record<string, string> = {
+  ant: "https://images.unsplash.com/photo-1568265112889-c9d3fc50a26a?auto=format&fit=crop&w=1400&q=80",
+  bear: "https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=1400&q=80",
+  cat: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=80",
+  dog: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=1400&q=80",
+  elephant:
+    "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=1400&q=80",
+  fish: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=1400&q=80",
+  goat: "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1400&q=80",
+  horse:
+    "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?auto=format&fit=crop&w=1400&q=80",
+  iguana:
+    "https://images.unsplash.com/photo-1591824438708-ce405f36ba3d?auto=format&fit=crop&w=1400&q=80",
+  monkey:
+    "https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=1400&q=80",
+  nest: "https://images.unsplash.com/photo-1470093851219-69951fcbb533?auto=format&fit=crop&w=1400&q=80",
+  owl: "https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=1400&q=80",
+  panda:
+    "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=1400&q=80",
+  queen:
+    "https://images.unsplash.com/photo-1562428489-b3bf0f91ab8b?auto=format&fit=crop&w=1400&q=80",
+  rabbit:
+    "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=1400&q=80",
+  snake:
+    "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=1400&q=80",
+  tiger:
+    "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1400&q=80",
+  umbrella:
+    "https://images.unsplash.com/photo-1525920980995-f8a382bf42c5?auto=format&fit=crop&w=1400&q=80",
+  whale:
+    "https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=1400&q=80",
+  zebra:
+    "https://images.unsplash.com/photo-1526095179574-86e545346ae6?auto=format&fit=crop&w=1400&q=80",
+  lion: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1400&q=80",
+  bird: "https://images.unsplash.com/photo-1501700493788-fa1a4fc9fe62?auto=format&fit=crop&w=1400&q=80",
+  frog: "https://images.unsplash.com/photo-1531386151447-fd76ad50012f?auto=format&fit=crop&w=1400&q=80",
+  deer: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=1400&q=80",
+  duck: "https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&w=1400&q=80",
+  wolf: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=1400&q=80",
+  one: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=1400&q=80",
+  two: "https://images.unsplash.com/photo-1518131678677-a2c5bd4f1f1f?auto=format&fit=crop&w=1400&q=80",
+  three:
+    "https://images.unsplash.com/photo-1461009312844-e80697a81cc7?auto=format&fit=crop&w=1400&q=80",
+  four: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1400&q=80",
+  five: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1400&q=80",
+  six: "https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1400&q=80",
+  seven:
+    "https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1400&q=80",
+  eight:
+    "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1400&q=80",
+  nine: "https://images.unsplash.com/photo-1496619684348-41a74a8f3d4f?auto=format&fit=crop&w=1400&q=80",
+  ten: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1400&q=80",
+};
+
+const WORD_EMOJI_MAP: Record<string, string> = {
+  ant: "🐜",
+  bear: "🐻",
+  cat: "🐱",
+  dog: "🐶",
+  elephant: "🐘",
+  fish: "🐟",
+  goat: "🐐",
+  horse: "🐴",
+  iguana: "🦎",
+  monkey: "🐵",
+  nest: "🪺",
+  owl: "🦉",
+  panda: "🐼",
+  queen: "👑",
+  rabbit: "🐰",
+  snake: "🐍",
+  tiger: "🐯",
+  umbrella: "☂️",
+  whale: "🐋",
+  zebra: "🦓",
+  lion: "🦁",
+  bird: "🐦",
+  frog: "🐸",
+  deer: "🦌",
+  duck: "🦆",
+  wolf: "🐺",
+  one: "1️⃣",
+  two: "2️⃣",
+  three: "3️⃣",
+  four: "4️⃣",
+  five: "5️⃣",
+  six: "6️⃣",
+  seven: "7️⃣",
+  eight: "8️⃣",
+  nine: "9️⃣",
+  ten: "🔟",
+};
+
+function hashWordToInt(input: string): number {
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    hash = (hash << 5) - hash + input.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function getWordEmoji(word: string): string {
+  return WORD_EMOJI_MAP[word.toLowerCase()] ?? "📘";
+}
+
+function buildLocalFallbackImage(word: string): string {
+  const safeWord = word.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const emoji = getWordEmoji(word);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='900'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#dbeafe'/><stop offset='45%' stop-color='#f5f3ff'/><stop offset='100%' stop-color='#dcfce7'/></linearGradient><filter id='s' x='-20%' y='-20%' width='140%' height='140%'><feDropShadow dx='0' dy='12' stdDeviation='12' flood-color='#0f172a' flood-opacity='0.15'/></filter></defs><rect width='1400' height='900' rx='42' fill='url(#g)'/><circle cx='700' cy='360' r='190' fill='#ffffff' opacity='0.72'/><circle cx='700' cy='360' r='150' fill='#ffffff' opacity='0.9' filter='url(#s)'/><text x='700' y='408' text-anchor='middle' font-size='200'>${emoji}</text><rect x='390' y='640' width='620' height='110' rx='28' fill='#ffffff' opacity='0.88'/><text x='700' y='712' text-anchor='middle' font-size='72' font-family='Nunito, Arial, sans-serif' font-weight='800' fill='#1A1A2E'>${safeWord}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function getWordImageCandidates(word: string): string[] {
+  const normalized = word.toLowerCase();
+  const query = WORD_IMAGE_QUERY_ALIASES[normalized] ?? `${word} object`;
+  const lock = hashWordToInt(normalized);
+  const mapped = WORD_IMAGE_URL_MAP[normalized];
+  return [
+    ...(mapped ? [mapped] : []),
+    `https://loremflickr.com/1400/900/${encodeURIComponent(query)}?lock=${lock}`,
+    `https://source.unsplash.com/1400x900/?${encodeURIComponent(query)}`,
+    `https://loremflickr.com/1400/900/${encodeURIComponent(word)}?lock=${lock + 17}`,
+    buildLocalFallbackImage(word),
+  ];
+}
+
+function extractWordSeed(rawWord?: string): string {
+  if (!rawWord) return "word";
+  const clean = rawWord
+    .replace(/^[A-Z]\s*-\s*/i, "")
+    .replace(/["']/g, "")
+    .trim();
+  const first = clean.split(/\s+/)[0] || clean;
+  return first.replace(/[^a-zA-Z-]/g, "") || "word";
+}
 
 function getNextDayAt7AM(completedAtMs: number): number {
   const d = new Date(completedAtMs);
@@ -61,6 +246,7 @@ export default function LessonDetailPage({
 }) {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const userPlan = (user?.plan as "free" | "pro" | "premium") || "free";
   const lesson = findLessonById(params.slug);
   const userScope = user?.id ?? "guest";
   const [unlockedDay, setUnlockedDay] = useState<number | null>(null);
@@ -68,6 +254,10 @@ export default function LessonDetailPage({
   const [stage, setStage] = useState<Stage>("learn");
   const [wordIndex, setWordIndex] = useState(0);
   const [showMeaning, setShowMeaning] = useState(false);
+  const [wordImageAttempt, setWordImageAttempt] = useState(0);
+  const [ruTranslationMap, setRuTranslationMap] = useState<
+    Record<string, string>
+  >({});
   // reading
   const [readingIndex, setReadingIndex] = useState(0);
   const [readingSelected, setReadingSelected] = useState("");
@@ -121,6 +311,20 @@ export default function LessonDetailPage({
     () => lesson?.words[wordIndex],
     [lesson, wordIndex],
   );
+  const currentWordSeed = useMemo(
+    () => extractWordSeed(currentWord?.english),
+    [currentWord?.english],
+  );
+  const currentWordImageCandidates = useMemo(
+    () => getWordImageCandidates(currentWordSeed),
+    [currentWordSeed],
+  );
+  const currentWordRu =
+    ruTranslationMap[currentWord?.english.toLowerCase() ?? ""] ?? "...";
+  const currentWordImage =
+    currentWordImageCandidates[
+      Math.min(wordImageAttempt, currentWordImageCandidates.length - 1)
+    ];
   const currentReadingQ = useMemo(
     () => lesson?.reading.questions[readingIndex],
     [lesson, readingIndex],
@@ -164,6 +368,51 @@ export default function LessonDetailPage({
     }, 0) ?? 0;
 
   useEffect(() => {
+    setWordImageAttempt(0);
+    setShowMeaning(false);
+  }, [currentWord?.english]);
+
+  useEffect(() => {
+    if (!currentWord?.english) return;
+    const cacheKey = currentWord.english.toLowerCase();
+    if (ruTranslationMap[cacheKey]) return;
+
+    let cancelled = false;
+    const translateToRu = async () => {
+      try {
+        const query = extractWordSeed(currentWord.english);
+        const res = await fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(query)}`,
+        );
+        if (!res.ok) throw new Error("translation-failed");
+        const data = (await res.json()) as any;
+        const translated = Array.isArray(data?.[0])
+          ? data[0].map((entry: any) => entry?.[0]).join("")
+          : "";
+        if (!cancelled) {
+          setRuTranslationMap((prev) => ({
+            ...prev,
+            [cacheKey]: translated || query,
+          }));
+        }
+      } catch {
+        if (!cancelled) {
+          setRuTranslationMap((prev) => ({
+            ...prev,
+            [cacheKey]: extractWordSeed(currentWord.english),
+          }));
+        }
+      }
+    };
+
+    void translateToRu();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentWord?.english, ruTranslationMap]);
+
+  useEffect(() => {
     if (typeof window === "undefined" || loading) return;
     const scorePrefix = `kumi-lesson-score-${userScope}-`;
     const timePrefix = `kumi-lesson-completed-at-${userScope}-`;
@@ -205,23 +454,50 @@ export default function LessonDetailPage({
       });
     }
 
+    let completedCount = 0;
     let unlocked = 1;
+    let computedNextUnlock: number | null = null;
     for (let day = 1; day <= 30; day++) {
       const dayLesson = LESSONS.find((l) => l.day === day);
       if (!dayLesson) break;
       if (!isPassed(dayLesson.id)) break;
+      completedCount += 1;
       // If no timestamp saved, treat completion as right now → require 24h wait
       const completedAt = completionTimes[dayLesson.id] ?? Date.now();
       const nextUnlock = getNextDayAt7AM(completedAt);
       if (Date.now() >= nextUnlock) {
         unlocked = day + 1;
       } else {
-        setNextUnlockTime(nextUnlock);
+        computedNextUnlock = nextUnlock;
         break;
       }
     }
-    setUnlockedDay(Math.min(unlocked, 30));
-  }, [loading, userScope]);
+
+    if (userPlan === "premium") {
+      const unlockedByLevel = getUnlockedLessonDayByLevel(user?.level ?? 1);
+      setUnlockedDay(Math.min(30, unlockedByLevel));
+      setNextUnlockTime(null);
+      return;
+    }
+
+    if (userPlan === "pro") {
+      const dailyLimit = getLessonLimit("pro");
+      const completedToday = getTodayLessonsCompleted(userScope).length;
+      const remainingToday = Math.max(dailyLimit - completedToday, 0);
+      const unlockedForPro = Math.max(
+        1,
+        Math.min(30, completedCount + remainingToday),
+      );
+      const unlockedByLevel = getUnlockedLessonDayByLevel(user?.level ?? 1);
+      setUnlockedDay(Math.min(unlockedForPro, unlockedByLevel));
+      setNextUnlockTime(null);
+      return;
+    }
+
+    const unlockedByLevel = getUnlockedLessonDayByLevel(user?.level ?? 1);
+    setUnlockedDay(Math.min(Math.min(unlocked, 30), unlockedByLevel));
+    setNextUnlockTime(computedNextUnlock);
+  }, [loading, userScope, userPlan, lessonOverallScore, user?.level]);
 
   useEffect(() => {
     if (!lesson || stage !== "result" || !matchedTestId || !passedLesson)
@@ -269,21 +545,51 @@ export default function LessonDetailPage({
   }
 
   if (lesson.day > unlockedDay) {
-    const isTimeLocked = nextUnlockTime !== null;
+    const unlockedByLevel = getUnlockedLessonDayByLevel(user?.level ?? 1);
+    const isLevelLocked = lesson.day > unlockedByLevel;
+    const dailyLimit = getLessonLimit(userPlan);
+    const completedToday = getTodayLessonsCompleted(userScope).length;
+    const isLimitLocked =
+      dailyLimit !== Infinity &&
+      completedToday >= dailyLimit &&
+      userPlan !== "free";
+    const isTimeLocked =
+      !isLevelLocked && userPlan === "free" && nextUnlockTime !== null;
     return (
       <div className="max-w-xl mx-auto space-y-6 animate-slide-up">
         <KumiCard bordered variant="coral" className="text-center">
-          <p className="text-5xl mb-3">{isTimeLocked ? "⏰" : "🔒"}</p>
+          <p className="text-5xl mb-3">
+            {isLimitLocked ? "🚧" : isTimeLocked ? "⏰" : "🔒"}
+          </p>
           <KumiCardTitle>
-            {isTimeLocked ? "Vaqt kutilmoqda" : "Bu dars hali yopiq"}
+            {isLimitLocked
+              ? "Bugungi limit tugadi"
+              : isTimeLocked
+                ? "Vaqt kutilmoqda"
+                : isLevelLocked
+                  ? "Level yetarli emas"
+                  : "Bu dars hali yopiq"}
           </KumiCardTitle>
-          {isTimeLocked && nextUnlockTime ? (
+          {isLimitLocked ? (
+            <p className="text-sm font-semibold text-kumi-muted mt-2">
+              Bugungi dars limitiga yetdingiz. Tarifni oshiring yoki ertaga
+              davom eting.
+            </p>
+          ) : isTimeLocked && nextUnlockTime ? (
             <p className="text-sm font-semibold text-kumi-muted mt-2">
               Bu dars{" "}
               <strong className="text-kumi-text">
                 {formatUnlockTimeSlug(nextUnlockTime)}
               </strong>{" "}
               da ochiladi. Har kun soat 07:00 da yangi dars ochiladi.
+            </p>
+          ) : isLevelLocked ? (
+            <p className="text-sm font-semibold text-kumi-muted mt-2">
+              Hozirgi levelingiz{" "}
+              <strong className="text-kumi-text">{user?.level ?? 1}</strong>.
+              Siz uchun{" "}
+              <strong className="text-kumi-text">1–{unlockedByLevel}</strong>{" "}
+              darslar ochiq.
             </p>
           ) : (
             <p className="text-sm font-semibold text-kumi-muted mt-2">
@@ -392,6 +698,8 @@ export default function LessonDetailPage({
             `kumi-lesson-completed-at-${userScope}-${lesson.id}`,
             String(Date.now()),
           );
+          // Track daily lesson completion for subscription limits
+          recordLessonCompleted(userScope, lesson.id);
         }
       }
       setStage("result");
@@ -507,34 +815,89 @@ export default function LessonDetailPage({
         <KumiCard bordered>
           <KumiCardTitle>1-qadam: So'z o'rganamiz 📚</KumiCardTitle>
           <p className="text-xs font-bold text-kumi-muted mt-1">
-            Bugun {totalWords} ta yangi so'z bor
+            Tap the card to flip · Uzbek + Russian translation included
           </p>
-          <div className="mt-4 rounded-3xl border-2 border-black/10 bg-white p-6 text-center">
+          <div className="mt-4 rounded-3xl border-2 border-black/10 bg-white p-3 sm:p-6 text-center">
             <p className="text-xs font-bold text-kumi-muted">
               So'z {wordIndex + 1} / {totalWords}
             </p>
-            <p className="text-4xl font-black text-kumi-text mt-2">
-              {currentWord?.english}
-            </p>
-            <p className="text-sm font-semibold text-kumi-muted mt-2">
-              {showMeaning
-                ? `🇺🇿 ${currentWord?.uzbek}`
-                : "Ma'nosini ko'rish uchun tugmani bos"}
-            </p>
-            <div className="flex gap-2 justify-center mt-4 flex-wrap">
+
+            <div className="mt-3 [perspective:1200px]">
+              <button
+                type="button"
+                onClick={() => setShowMeaning((p) => !p)}
+                className="relative w-full h-[300px] sm:h-[340px] rounded-3xl transition-transform duration-500 [transform-style:preserve-3d]"
+                style={{
+                  transform: showMeaning ? "rotateY(180deg)" : "rotateY(0deg)",
+                }}
+              >
+                <div className="absolute inset-0 rounded-3xl border border-kumi-blue/20 bg-gradient-to-b from-kumi-blue/10 via-white to-kumi-green/10 p-3 sm:p-4 [backface-visibility:hidden]">
+                  <img
+                    src={currentWordImage}
+                    alt={currentWordSeed}
+                    onError={() =>
+                      setWordImageAttempt((prev) =>
+                        Math.min(
+                          prev + 1,
+                          currentWordImageCandidates.length - 1,
+                        ),
+                      )
+                    }
+                    className="w-full h-44 sm:h-52 object-cover rounded-2xl border border-black/10"
+                  />
+                  <p className="text-xs font-bold text-kumi-muted mt-3 uppercase tracking-wide">
+                    English Word
+                  </p>
+                  <p className="text-2xl sm:text-4xl font-black text-kumi-text mt-1 break-words">
+                    {currentWord?.english}
+                  </p>
+                  <p className="text-xs font-semibold text-kumi-muted mt-2">
+                    Tap to flip and see translations
+                  </p>
+                </div>
+
+                <div className="absolute inset-0 rounded-3xl border border-kumi-purple/25 bg-gradient-to-b from-kumi-purple/10 via-white to-kumi-yellow/10 p-4 flex flex-col items-center justify-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <p className="text-xs font-bold text-kumi-muted uppercase tracking-wide">
+                    Translation
+                  </p>
+                  <div className="mt-4 space-y-3 w-full max-w-xs">
+                    <div className="rounded-2xl border border-kumi-green/25 bg-kumi-green/10 px-3 py-2">
+                      <p className="text-[11px] font-extrabold text-kumi-green-dark uppercase">
+                        Uzbek
+                      </p>
+                      <p className="text-lg font-black text-kumi-text mt-0.5 break-words">
+                        🇺🇿 {currentWord?.uzbek}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-kumi-blue/25 bg-kumi-blue/10 px-3 py-2">
+                      <p className="text-[11px] font-extrabold text-kumi-blue-dark uppercase">
+                        Russian
+                      </p>
+                      <p className="text-lg font-black text-kumi-text mt-0.5 break-words">
+                        🇷🇺 {currentWordRu}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:flex gap-2 justify-center mt-4">
               <KumiButton
                 variant="secondary"
                 size="sm"
                 onClick={speakWord}
                 icon={<Volume2 className="w-4 h-4" />}
+                className="w-full"
               >
                 Tingla
               </KumiButton>
               <KumiButton
                 variant="outline"
                 onClick={() => setShowMeaning((p) => !p)}
+                className="w-full"
               >
-                {showMeaning ? "Yopish" : "Ma'nosini ko'r"}
+                {showMeaning ? "Front side" : "Flip card"}
               </KumiButton>
               <KumiButton
                 variant="ghost"
@@ -543,6 +906,7 @@ export default function LessonDetailPage({
                   setShowMeaning(false);
                 }}
                 disabled={wordIndex === 0}
+                className="w-full"
               >
                 Oldingi
               </KumiButton>
@@ -553,13 +917,14 @@ export default function LessonDetailPage({
                   setShowMeaning(false);
                 }}
                 disabled={wordIndex === totalWords - 1}
+                className="w-full"
               >
                 Keyingi
               </KumiButton>
             </div>
           </div>
           {/* All words mini table */}
-          <div className="mt-4 grid grid-cols-2 gap-1.5">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {lesson.words.map((w, i) => (
               <button
                 key={w.english}
