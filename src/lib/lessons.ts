@@ -44,7 +44,7 @@ export interface LessonContent {
   grammar: LessonGrammar;
 }
 
-export const LESSONS: LessonContent[] = [
+const BASE_LESSONS: LessonContent[] = [
   // ── DAY 1 ──────────────────────────────────────────────────────────────────
   {
     id: "alphabet-a-to-m",
@@ -3031,6 +3031,64 @@ export const LESSONS: LessonContent[] = [
     },
   },
 ];
+
+const LESSON_LOGICAL_ORDER = [
+  "alphabet-a-to-m",
+  "alphabet-n-to-z",
+  "vocabulary-basics",
+  "animal-friends",
+  "numbers-1-to-20",
+  "vocabulary-colors",
+  "vocabulary-body",
+  "vocabulary-family",
+  "vocabulary-food",
+  "vocabulary-school",
+  "vocabulary-home",
+  "vocabulary-days",
+  "vocabulary-time",
+  "vocabulary-weather",
+  "vocabulary-clothes",
+  "vocabulary-sports",
+  "vocabulary-emotions",
+  "vocabulary-transport",
+  "vocabulary-nature",
+  "numbers-20-to-100",
+  "grammar-am-is-are",
+  "grammar-this-that",
+  "grammar-have-has",
+  "grammar-simple-present",
+  "reading-easy-sentences",
+  "reading-animal-story",
+  "reading-school-day",
+  "reading-my-family",
+  "reading-park-day",
+  "reading-review",
+] as const;
+
+const lessonOrderIndex = new Map<string, number>(
+  LESSON_LOGICAL_ORDER.map((id, index) => [id, index]),
+);
+
+const ORDERED_LESSONS = [...BASE_LESSONS].sort((left, right) => {
+  const leftIndex = lessonOrderIndex.get(left.id);
+  const rightIndex = lessonOrderIndex.get(right.id);
+
+  if (leftIndex === undefined && rightIndex === undefined) {
+    return left.day - right.day;
+  }
+
+  if (leftIndex === undefined) return 1;
+  if (rightIndex === undefined) return -1;
+
+  return leftIndex - rightIndex;
+});
+
+export const LESSONS: LessonContent[] = ORDERED_LESSONS.map(
+  (lesson, index) => ({
+    ...lesson,
+    day: index + 1,
+  }),
+);
 
 // ---------------------------------------------------------------------------
 // Helpers

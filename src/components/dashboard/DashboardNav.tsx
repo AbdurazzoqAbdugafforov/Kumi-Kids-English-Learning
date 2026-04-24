@@ -6,7 +6,6 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import ModernSidebar from "./ModernSidebar";
 import {
   LayoutDashboard,
-  GraduationCap,
   BookOpen,
   BarChart2,
   Gamepad2,
@@ -86,7 +85,7 @@ export function DashboardNav() {
 
   let navItems = [
     { href: "/dashboard", label: "Home 🏠", icon: LayoutDashboard },
-    { href: "/lessons", label: "Learn 📚", icon: GraduationCap },
+    { href: "/lessons", label: "Lessons 📚", icon: BookOpen },
     { href: "/tests", label: "Quiz 📝", icon: BookOpen },
     { href: "/analytics", label: "My Progress ⭐", icon: BarChart2 },
     { href: "/games", label: "Play 🎮", icon: Gamepad2 },

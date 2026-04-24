@@ -1,292 +1,176 @@
-"use client";
-
 import Link from "next/link";
-import { useMemo, useState, useEffect } from "react";
-import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Clock3,
-  Crown,
-  GraduationCap,
-  ListTree,
-  Lock,
-  MessageCircle,
-  Play,
-  Rocket,
-  Sparkles,
-  Star,
-  Target,
-} from "lucide-react";
-import { KumiCard } from "@/components/ui/KumiCard";
-import { KumiBadge } from "@/components/ui/KumiBadge";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { getLessonLimit, getTodayLessonsCompleted } from "@/lib/lesson-limits";
-import { CURRICULUM_LEVEL, KIDS_CURRICULUM_UNITS } from "@/lib/kids-curriculum";
-import { findLessonByDay } from "@/lib/lessons";
 
-function getUnitDayRange(unit: number) {
-  const totalUnits = KIDS_CURRICULUM_UNITS.length;
-  const totalDays = 30;
-  const startDay = Math.floor(((unit - 1) * totalDays) / totalUnits) + 1;
-  const endDay = Math.floor((unit * totalDays) / totalUnits);
-  return { startDay, endDay };
-}
-
-function getLessonsForUnit(unit: number) {
-  const { startDay, endDay } = getUnitDayRange(unit);
-  const lessons: {
-    day: number;
-    id: string;
-    title: string;
-    emoji: string;
-    category: string;
-  }[] = [];
-
-  for (let day = startDay; day <= endDay; day++) {
-    const lesson = findLessonByDay(day);
-    if (!lesson) continue;
-    lessons.push({
-      day,
-      id: lesson.id,
-      title: lesson.title,
-      emoji: lesson.emoji,
-      category: lesson.category,
-    });
-  }
-
-  return lessons;
-}
-
-const UNIT_COLORS = [
-  { bg: 'bg-[#58CC02]', bgLight: 'bg-[#58CC02]/20', text: 'text-white', border: 'border-[#58A700]', btn: 'text-[#58CC02] bg-white hover:bg-gray-50', hover: 'hover:bg-[#4CA801]' },
-  { bg: 'bg-[#CE82FF]', bgLight: 'bg-[#CE82FF]/20', text: 'text-white', border: 'border-[#A559DB]', btn: 'text-[#CE82FF] bg-white hover:bg-gray-50', hover: 'hover:bg-[#B362E6]' },
-  { bg: 'bg-[#00D3E6]', bgLight: 'bg-[#00D3E6]/20', text: 'text-white', border: 'border-[#00A5B5]', btn: 'text-[#00D3E6] bg-white hover:bg-gray-50', hover: 'hover:bg-[#00B4C4]' },
-  { bg: 'bg-[#FF9600]', bgLight: 'bg-[#FF9600]/20', text: 'text-white', border: 'border-[#CC7900]', btn: 'text-[#FF9600] bg-white hover:bg-gray-50', hover: 'hover:bg-[#D98000]' },
-  { bg: 'bg-[#FF4B4B]', bgLight: 'bg-[#FF4B4B]/20', text: 'text-white', border: 'border-[#CC3C3C]', btn: 'text-[#FF4B4B] bg-white hover:bg-gray-50', hover: 'hover:bg-[#E23B3B]' },
-  { bg: 'bg-[#2B70C9]', bgLight: 'bg-[#2B70C9]/20', text: 'text-white', border: 'border-[#1E5294]', btn: 'text-[#2B70C9] bg-white hover:bg-gray-50', hover: 'hover:bg-[#2561B0]' },
+const LESSONS = [
+  {
+    id: "a1-L5",
+    num: 5,
+    title: "Boss Level: Picnic",
+    locked: true,
+    emoji: "🏰",
+    color: "bg-purple-500",
+    shadow: "shadow-[0_8px_0_#9333ea]",
+    isBoss: true,
+  },
+  {
+    id: "a1-L4",
+    num: 4,
+    title: "Yuck or Yum?",
+    locked: true,
+    emoji: "🤢",
+    color: "bg-gray-300",
+    shadow: "shadow-[0_8px_0_#9ca3af]",
+  },
+  {
+    id: "a1-L3",
+    num: 3,
+    title: "Breakfast Time!",
+    locked: true,
+    emoji: "🍳",
+    color: "bg-gray-300",
+    shadow: "shadow-[0_8px_0_#9ca3af]",
+  },
+  {
+    id: "a1-L2",
+    num: 2,
+    title: "Kumi's Fruit Basket",
+    locked: true,
+    emoji: "🍌",
+    color: "bg-gray-300",
+    shadow: "shadow-[0_8px_0_#9ca3af]",
+  },
+  {
+    id: "a1-L1",
+    num: 1,
+    title: "The Hungry Monster",
+    locked: false,
+    emoji: "🍎",
+    color: "bg-green-400",
+    shadow: "shadow-[0_8px_0_#16a34a]",
+  },
 ];
 
-const PATH_OFFSETS = [
-  "translate-x-0",
-  "-translate-x-8",
-  "-translate-x-14",
-  "-translate-x-8",
-  "translate-x-0",
-  "translate-x-8",
-  "translate-x-14",
-  "translate-x-8",
-];
-
-export default function LessonsPage() {
-  const { user } = useAuth();
-  const [openPlanUnit, setOpenPlanUnit] = useState<number | null>(null);
-
-  const currentPlan = ((user?.plan as "free" | "pro" | "premium") ?? "free") || "free";
-  const completedToday = getTodayLessonsCompleted(user?.id ?? "guest").length;
-  const dailyLimit = getLessonLimit(currentPlan);
-  const remainingToday = dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - completedToday);
-
-  const unitLessonsMap = useMemo(() => {
-    const map: Record<number, ReturnType<typeof getLessonsForUnit>> = {};
-    for (const unit of KIDS_CURRICULUM_UNITS) {
-      map[unit.unit] = getLessonsForUnit(unit.unit);
-    }
-    return map;
-  }, []);
-
-  const [passedLessons, setPassedLessons] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const userScope = user?.id ?? "guest";
-    const scorePrefix = `kumi-lesson-score-${userScope}-`;
-    const extraPrefix = "kumi-extra-passed-";
-    const newPassed: Record<string, boolean> = {};
-
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith(scorePrefix)) {
-        const raw = localStorage.getItem(key);
-        const num = Number(raw);
-        if (!isNaN(num) && num >= 67) {
-          newPassed[key.replace(scorePrefix, "")] = true;
-        }
-      }
-      if (key?.startsWith(extraPrefix)) {
-        const raw = localStorage.getItem(key);
-        if (raw === "true") {
-          newPassed[key.replace(extraPrefix, "")] = true;
-        }
-      }
-    }
-    setPassedLessons(newPassed);
-  }, [user?.id]);
-
-  // Determine active lesson
-  const allLessons = KIDS_CURRICULUM_UNITS.flatMap(u => unitLessonsMap[u.unit] || []);
-  const activeLessonIndex = allLessons.findIndex(l => !passedLessons[l.id]);
-  const activeLessonId = activeLessonIndex >= 0 ? allLessons[activeLessonIndex].id : allLessons[0]?.id;
-
+export default function LessonsMapPage() {
   return (
-    <div className="space-y-6 pb-24 max-w-2xl mx-auto w-full">
-      {/* Top Banner */}
-      <div className="rounded-3xl border-2 border-kumi-blue/20 bg-gradient-to-r from-kumi-blue/10 via-kumi-yellow/10 to-kumi-green/10 p-5 shadow-sm text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-kumi-text flex items-center justify-center sm:justify-start gap-2">
-            <GraduationCap className="w-7 h-7 text-kumi-blue" />
-            {CURRICULUM_LEVEL} CEFR Path
-          </h1>
-          <p className="text-kumi-muted font-bold text-sm mt-1">
-            Follow the path to master English!
-          </p>
-        </div>
-        <div className="flex gap-2 text-sm font-semibold">
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-white border-2 border-kumi-green/20 px-4 py-2 text-kumi-green-dark">
-            <span className="text-xl font-black">{dailyLimit === Infinity ? "∞" : remainingToday}</span>
-            <span className="text-[10px] uppercase font-bold text-kumi-muted">Available</span>
-          </div>
-          {currentPlan !== "premium" && (
-            <Link href="/profile" className="flex flex-col items-center justify-center rounded-2xl bg-white border-2 border-kumi-yellow/20 px-3 py-2 text-kumi-yellow-dark hover:bg-yellow-50 transition-colors">
-              <Crown className="w-5 h-5 mb-0.5" />
-              <span className="text-[10px] uppercase font-bold text-kumi-muted">Upgrade</span>
-            </Link>
-          )}
+    <div className="w-full min-h-[85vh] rounded-3xl overflow-hidden relative bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-300 via-sky-200 to-green-100 flex flex-col items-center py-12 px-4 shadow-[inset_0_-10px_20px_rgba(0,0,0,0.1)] border-8 border-sky-400">
+      {/* Background Decorations */}
+      <div className="absolute top-10 left-[5%] text-7xl opacity-90 animate-bounce blur-[1px]">
+        ☁️
+      </div>
+      <div className="absolute top-40 right-[10%] text-8xl opacity-80 animate-pulse blur-[1px]">
+        ⛅
+      </div>
+      <div className="absolute bottom-60 left-[15%] text-6xl opacity-70 animate-bounce">
+        ☁️
+      </div>
+      <div className="absolute bottom-20 right-[25%] text-7xl opacity-50 animate-pulse blur-[1px]">
+        ⛅
+      </div>
+
+      <div className="text-center mb-8 relative z-10 w-full">
+        <h1 className="text-6xl md:text-7xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.3)] mb-4 tracking-wider">
+          Food Island
+        </h1>
+        <div className="bg-white/80 backdrop-blur-md px-6 py-3 rounded-full inline-flex font-bold text-xl text-sky-800 border-2 border-white/50">
+          🏆 Collect Stars to unlock the Boss!
         </div>
       </div>
 
-      {/* Path List */}
-      <div className="space-y-8 mt-6">
-        {KIDS_CURRICULUM_UNITS.map((unit, unitIdx) => {
-          const unitLessons = unitLessonsMap[unit.unit] ?? [];
-          const isUnitCompleted = unitLessons.length > 0 && unitLessons.every((l) => passedLessons[l.id]);
-          const colorTheme = UNIT_COLORS[unitIdx % UNIT_COLORS.length];
-          const isPlanOpen = openPlanUnit === unit.unit;
+      <div className="relative w-full max-w-[400px] flex flex-col justify-end mt-[20px]">
+        {/* Winding Path SVG Line going Behind the Nodes */}
+        <div className="absolute top-10 bottom-24 w-full flex justify-center z-0 opacity-80 pointer-events-none">
+          <svg
+            width="100%"
+            height="100%"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="overflow-visible"
+          >
+            <path
+              d="M 50 5 Q 80 20 60 40 T 40 60 Q 10 80 50 95"
+              className="stroke-yellow-400 stroke-[8px] drop-shadow-lg"
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray="20 20"
+            />
+          </svg>
+        </div>
 
-          return (
-            <div key={unit.unit} className="relative">
-              {/* Unit Header */}
-              <div className={`rounded-3xl border-b-4 ${colorTheme.bg} ${colorTheme.border} p-4 sm:p-5 flex items-center justify-between text-white mb-6 relative z-10 shadow-sm`}>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black flex items-center gap-2">
-                    Unit {unit.unit}
-                    {isUnitCompleted && (
-                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-green-500">
-                        <Check className="w-4 h-4" strokeWidth={4} />
-                      </span>
-                    )}
-                  </h2>
-                  <p className="text-sm font-bold opacity-90 mt-1">
-                    {unit.title}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setOpenPlanUnit(isPlanOpen ? null : unit.unit)}
-                  className={`px-4 py-2 rounded-2xl font-bold uppercase tracking-wide text-sm shadow-[0_4px_0_rgba(0,0,0,0.1)] transition-transform active:translate-y-1 active:shadow-none ${colorTheme.btn}`}
-                >
-                  <span className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" />
-                    <span className="hidden sm:inline">Guidebook</span>
-                  </span>
-                </button>
-              </div>
+        {/* Level Nodes */}
+        <div className="flex flex-col w-full relative z-10 pb-20 space-y-16 md:space-y-24 justify-end">
+          {LESSONS.map((lesson, index) => {
+            // Zigzag alignment depending on row
+            const alignments = [
+              "self-center translate-x-0",
+              "self-start ml-4 md:ml-0",
+              "self-end mr-4 md:mr-0",
+              "self-start ml-8 md:ml-4",
+              "self-center translate-x-0",
+            ];
 
-              {/* Guidebook expansion */}
-              {isPlanOpen && (
-                <div className="mb-8 rounded-3xl border-2 border-black/10 bg-white p-5 shadow-sm">
-                  <div className="space-y-4">
-                    <div className="rounded-2xl bg-kumi-blue/10 p-4">
-                      <p className="text-sm font-extrabold text-kumi-blue-dark">Grammar</p>
-                      <ul className="mt-2 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
-                        {unit.grammar.map((g) => (
-                          <li key={g.point}>
-                            <span className="font-black text-kumi-text">{g.point}:</span> {g.explanation}
-                          </li>
-                        ))}
-                      </ul>
+            const isCurrent = !lesson.locked && lesson.id === "a1-L1";
+
+            return (
+              <div
+                key={lesson.id}
+                className={`relative flex flex-col items-center ${alignments[index % alignments.length]} group`}
+              >
+                {/* Floating "Start Here!" Avatar indicator */}
+                {isCurrent && (
+                  <div className="absolute -top-28 flex flex-col items-center z-30 animate-bounce cursor-pointer pointer-events-none">
+                    <div className="bg-white px-5 py-2 rounded-2xl font-black text-blue-600 shadow-[0_4px_0_#93c5fd] text-xl border-4 border-blue-100 whitespace-nowrap">
+                      Start Here!
                     </div>
-                    <div className="rounded-2xl bg-kumi-green/10 p-4">
-                      <p className="text-sm font-extrabold text-kumi-green-dark">Flow</p>
-                      <ul className="mt-2 list-disc pl-5 text-sm font-semibold text-kumi-muted space-y-1">
-                        <li>{unit.flow.warmUp}</li>
-                        <li>{unit.flow.presentation}</li>
-                        <li>{unit.flow.wrapUp}</li>
-                      </ul>
+                    <div className="w-5 h-5 bg-white rotate-45 -mt-3 border-r-4 border-b-4 border-blue-100"></div>
+                    <div className="text-6xl mt-1 drop-shadow-xl hover:scale-125 transition-transform">
+                      👽
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Nodes Path */}
-              <div className="flex flex-col items-center space-y-4 py-4 relative">
-                {unitLessons.map((lesson, lessonIdx) => {
-                  const isPassed = passedLessons[lesson.id];
-                  const isActive = lesson.id === activeLessonId;
-                  const isLocked = !isPassed && !isActive;
-                  const offsetClass = PATH_OFFSETS[lessonIdx % PATH_OFFSETS.length];
-
-                  let nodeStyles = "";
-                  let iconContent = null;
-
-                  if (isPassed) {
-                    nodeStyles = `bg-[#FFC800] border-b-[6px] border-[#E5B400] text-white`;
-                    iconContent = <Check className="w-8 h-8 opacity-90" strokeWidth={4} />;
-                  } else if (isActive) {
-                    nodeStyles = `${colorTheme.bg} border-b-[6px] ${colorTheme.border} text-white ring-4 ring-offset-4 ring-black/10 shadow-xl scale-110`;
-                    iconContent = <Star className="w-8 h-8 fill-white/20" strokeWidth={3} />;
-                  } else {
-                    nodeStyles = `bg-[#E5E5E5] border-b-[6px] border-[#CECECE] text-gray-400`;
-                    iconContent = <Lock className="w-6 h-6" strokeWidth={3} />;
-                  }
-
-                  return (
-                    <div key={lesson.id} className={`w-full flex justify-center`}>
-                      <div className={`relative ${offsetClass} transition-transform duraiton-300 hover:scale-105`}>
-                        {/* Start Popover for active lesson */}
-                        {isActive && (
-                          <div className="absolute -top-12 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer z-20">
-                            <Link href={`/lessons/${lesson.id}`}>
-                              <div className={`px-4 py-2 ${colorTheme.bg} text-white font-black uppercase tracking-wider text-sm rounded-xl shadow-lg whitespace-nowrap`}>
-                                Start
-                                <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[8px] border-r-[8px] border-t-[8px] border-l-transparent border-r-transparent border-t-[${colorTheme.bg.replace('bg-[', '').replace(']', '')}]`} />
-                              </div>
-                            </Link>
-                          </div>
-                        )}
-
-                        <Link 
-                          href={`/lessons/${lesson.id}`} 
-                          className={`
-                            block rounded-full w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] 
-                            flex items-center justify-center relative active:translate-y-1 active:border-b-0
-                            transition-all duration-200 z-10
-                            ${nodeStyles}
-                          `}
-                        >
-                          {/* Inner white light ring if active for 3D effect */}
-                          {isActive && <div className="absolute inset-0 rounded-full border-t-[4px] border-white/20" />}
-                          {isPassed && <div className="absolute inset-0 rounded-full border-t-[4px] border-white/30" />}
-                          
-                          {/* Crown for completed or Star/Lock */}
-                          <div className="relative z-10">
-                            {iconContent}
-                          </div>
-                        </Link>
-                        
-                        {/* Label */}
-                        <div className="opacity-0 hover:opacity-100 absolute left-full ml-4 top-1/2 -translate-y-1/2 bg-white px-3 py-1.5 rounded-xl border-2 border-black/10 text-xs font-bold text-gray-500 whitespace-nowrap shadow-sm pointer-events-none transition-opacity">
-                          Day {lesson.day}: {lesson.title}
-                        </div>
-                      </div>
+                <Link
+                  href={lesson.locked ? "#" : `/lessons/${lesson.id}`}
+                  className={`
+                    relative transition-transform duration-200 z-10 flex items-center justify-center
+                    ${lesson.locked ? "cursor-not-allowed" : "cursor-pointer hover:scale-110 active:translate-y-2"}
+                  `}
+                >
+                  {/* Circular Node Shape */}
+                  <div
+                    className={`
+                    flex items-center justify-center rounded-full border-[6px] border-white/70 relative
+                    ${lesson.color} ${lesson.shadow}
+                    ${lesson.isBoss ? "w-36 h-36 md:w-44 md:h-44 !rounded-[3rem] border-yellow-300" : "w-28 h-28 md:w-32 md:h-32"}
+                    ${isCurrent ? "ring-8 ring-green-300 ring-offset-4 ring-offset-sky-200" : ""}
+                    ${lesson.locked ? "grayscale opacity-90 shadow-[0_4px_0_#9ca3af] !border-gray-400" : "active:shadow-none"}
+                  `}
+                  >
+                    <div
+                      className={`${lesson.isBoss ? "text-7xl md:text-8xl" : "text-6xl md:text-7xl"} drop-shadow-md`}
+                    >
+                      {lesson.emoji}
                     </div>
-                  );
-                })}
+
+                    {lesson.locked && (
+                      <div className="absolute -top-2 -right-2 bg-gray-800 w-12 h-12 rounded-full flex items-center justify-center text-white text-xl border-4 border-gray-400 z-20 shadow-[0_4px_0_#374151]">
+                        🔒
+                      </div>
+                    )}
+                  </div>
+                </Link>
+
+                <div
+                  className={`
+                    mt-5 font-black px-5 py-2 rounded-2xl whitespace-nowrap text-center shadow-lg
+                    ${lesson.isBoss ? "text-2xl text-yellow-300 bg-purple-800 border-4 border-purple-600 z-20 relative" : "text-xl text-sky-900 bg-white/90 border-4 border-white"}
+                    ${lesson.locked ? "text-gray-600 bg-gray-200 border-gray-300 shadow-none" : ""}
+                `}
+                >
+                  {lesson.num}. {lesson.title}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

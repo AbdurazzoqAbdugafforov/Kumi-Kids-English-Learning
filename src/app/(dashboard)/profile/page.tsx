@@ -219,7 +219,7 @@ export default function ProfileePage() {
 
   const stats = [
     {
-      label: "Total XP",
+      label: "Total XP",    
       value: user.xp.toLocaleString(),
       icon: Star,
       bg: "bg-[#FFC800]/10",

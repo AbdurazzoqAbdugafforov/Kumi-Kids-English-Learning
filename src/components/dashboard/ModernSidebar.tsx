@@ -141,24 +141,33 @@ export default function ModernSidebar({
       <button
         aria-label="Open flower menu"
         onClick={onFlowerPress}
-        className={`fixed left-4 bottom-5 z-50 w-14 h-14 rounded-full border-2 border-kumi-purple/35 bg-white shadow-[0_8px_20px_rgba(206,147,216,0.35)] flex items-center justify-center transition-transform duration-500 ${
+        className={`fixed left-4 bottom-5 z-50 flex items-center gap-2 rounded-full border-2 border-kumi-purple/35 bg-white/95 px-3 py-2 shadow-[0_8px_20px_rgba(206,147,216,0.35)] transition-transform duration-500 hover:scale-105 ${
           isFlowerSpinning ? "rotate-[360deg] scale-110" : "rotate-0"
         }`}
       >
-        <span className="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-yellow/50" />
-        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-purple/45" />
-        <span className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-green/45" />
-        <span className="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-blue/45" />
-        <span className="relative z-10 text-lg leading-none">🌸</span>
+        <span className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-kumi-blue/20 bg-white px-3 py-1 text-[10px] font-extrabold text-kumi-text shadow-[0_6px_14px_rgba(15,23,42,0.08)]">
+          👇 Tap menu
+        </span>
+        <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-kumi-purple/20 bg-gradient-to-br from-white to-kumi-purple/10">
+          <span className="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-yellow/50" />
+          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-kumi-purple/45" />
+          <span className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-green/45" />
+          <span className="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-kumi-blue/45" />
+          <span className="relative z-10 text-lg leading-none">🌸</span>
+        </span>
+        <span className="mr-1 text-[12px] font-extrabold text-kumi-text">
+          Menu
+        </span>
       </button>
 
       <aside
-        className={`fixed top-0 left-0 z-50 flex flex-col w-72 max-w-[90vw] h-screen bg-gradient-to-b from-white via-kumi-blue/8 to-kumi-green/10 border-r border-kumi-blue/20 shadow-[10px_0_35px_rgba(56,189,248,0.14)] p-4 gap-3 text-kumi-text transition-transform duration-300 ${
+        className={`fixed top-0 left-0 z-50 flex flex-col w-72 max-w-[90vw] h-screen rounded-r-[1.75rem] bg-gradient-to-b from-white via-kumi-blue/8 to-kumi-green/10 border-r border-y border-kumi-blue/20 shadow-[12px_0_40px_rgba(56,189,248,0.16)] p-4 gap-3 text-kumi-text transition-transform duration-300 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="pointer-events-none absolute top-10 right-5 w-28 h-28 rounded-full bg-kumi-blue/15 blur-2xl" />
         <div className="pointer-events-none absolute bottom-20 left-4 w-24 h-24 rounded-full bg-kumi-purple/15 blur-2xl" />
+        <div className="pointer-events-none absolute left-0 top-0 h-full w-2 bg-gradient-to-b from-kumi-yellow via-kumi-blue to-kumi-purple opacity-80" />
         {/* Brand */}
         <div className="flex items-center justify-between gap-2 mb-2 px-2 py-1.5 rounded-2xl border border-kumi-blue/20 bg-white/75 backdrop-blur-sm">
           <div className="flex items-center gap-3 min-w-0">
@@ -181,6 +190,15 @@ export default function ModernSidebar({
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        <div className="rounded-2xl border border-dashed border-kumi-yellow/35 bg-kumi-yellow/10 px-3 py-2 text-center shadow-sm">
+          <p className="text-[11px] font-extrabold text-kumi-text">
+            Your side menu is here ✨
+          </p>
+          <p className="text-[10px] font-medium text-kumi-muted">
+            Use the flower button to show or hide it.
+          </p>
         </div>
 
         {/* User Info */}

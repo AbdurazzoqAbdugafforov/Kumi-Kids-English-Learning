@@ -191,10 +191,10 @@ export default function DashboardPage() {
 
           <div className="mt-6 flex flex-wrap gap-4">
             <button
-              onClick={() => router.push("/lessons")}
+              onClick={() => router.push("/tests")}
               className="bg-[#58CC02] hover:bg-[#4CA801] text-white font-black text-lg py-3 px-6 rounded-2xl shadow-[0_4px_0_#4CA801] active:shadow-none active:translate-y-1 transition-all uppercase tracking-wide flex items-center gap-2"
             >
-              Continue Learning <ArrowRight className="w-5 h-5" />
+              Start Quiz <ArrowRight className="w-5 h-5" />
             </button>
             <button
               onClick={() => router.push("/tests")}

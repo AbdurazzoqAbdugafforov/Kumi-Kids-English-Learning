@@ -1,18 +1,54 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { findLessonById } from "@/lib/lessons";
 import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/lib/db";
+import User from "@/models/User";
 
 interface AiRequest {
   message: string;
   lessonId: string;
 }
 
-function buildResponse(message: string, lessonId: string): string {
+function buildResponse(
+  message: string,
+  lessonId: string,
+  mode: "basic" | "advanced",
+): string {
   const lesson = findLessonById(lessonId);
   const msg = message.toLowerCase().trim();
 
   if (!lesson)
     return "Kechirasiz, bu darsni topolmadim. Iltimos sahifani yangilang.";
+
+  if (mode === "advanced") {
+    if (
+      msg.includes("study plan") ||
+      (msg.includes("plan") && msg.includes("dars")) ||
+      (msg.includes("reja") && msg.includes("o'rgan"))
+    ) {
+      return `🧠 Advanced Study Plan (${lesson.title})\n\n1) Vocabulary (10-12 daqiqa): ${lesson.words
+        .slice(0, 5)
+        .map((w) => w.english)
+        .join(", ")} so'zlarini misol bilan yodlang.\n2) Grammar (10 daqiqa): ${lesson.grammar.title} qoidasini 3 ta o'z misolingizda ishlating.\n3) Reading + Check (10 daqiqa): reading matnini ovoz chiqarib o'qing, keyin 2 ta savolga javob yozing.\n\nXohlasangiz, shu plan bo'yicha hozir mini-quiz ham beraman ✅`;
+    }
+
+    if (
+      msg.includes("mini quiz") ||
+      msg.includes("quiz ber") ||
+      msg.includes("test qil")
+    ) {
+      const quizWords = lesson.words.slice(0, 3);
+      return `🎯 Mini Quiz (Advanced)\n\n1) "${quizWords[0]?.english}" so'zining ma'nosi nima?\n2) ${lesson.grammar.title} qoidasidan foydalanib bitta gap tuzing.\n3) Readingdagi asosiy g'oya nima?\n\nJavoblaringizni yozing, men tekshiraman.`;
+    }
+
+    if (
+      msg.includes("xato") ||
+      msg.includes("mistake") ||
+      msg.includes("tekshir")
+    ) {
+      return `🔍 Advanced feedback rejimi:\n- Javobingizni yuboring\n- Men grammatik xatolarni topaman\n- To'g'ri variant va qisqa sababini beraman\n\nBoshlash uchun biror gap yoki javob yozing.`;
+    }
+  }
 
   // Word lookup
   const wordQueries = [
@@ -131,6 +167,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    await connectDB();
+    const dbUser = await User.findById(authUser.userId).select("plan").lean();
+    if (!dbUser) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const mode: "basic" | "advanced" =
+      dbUser.plan === "pro" || dbUser.plan === "premium"
+        ? "advanced"
+        : "basic";
+
     const body = (await req.json()) as AiRequest;
     const { message, lessonId } = body;
 
@@ -141,8 +188,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const reply = buildResponse(message, lessonId);
-    return NextResponse.json({ reply });
+    const reply = buildResponse(message, lessonId, mode);
+    return NextResponse.json({ reply, mode });
   } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }

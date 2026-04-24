@@ -31,24 +31,6 @@ export function DailyQuestCard({
   const [claiming, setClaiming] = useState(false);
 
   const today = todayKey();
-  const questType = useMemo(
-    () => (new Date().getDate() % 2 === 0 ? "lessons" : "tests"),
-    [],
-  );
-
-  const lessonStartedTodayCount = useMemo(() => {
-    if (typeof window === "undefined") return 0;
-    try {
-      const raw = localStorage.getItem(
-        `kumi-lessons-started-${userId}-${today}`,
-      );
-      if (!raw) return 0;
-      const arr = JSON.parse(raw) as string[];
-      return arr.length;
-    } catch {
-      return 0;
-    }
-  }, [today, userId]);
 
   const tests60TodayCount = useMemo(() => {
     return recent.filter(
@@ -56,9 +38,8 @@ export function DailyQuestCard({
     ).length;
   }, [recent, today]);
 
-  const target = questType === "lessons" ? 3 : 5;
-  const progress =
-    questType === "lessons" ? lessonStartedTodayCount : tests60TodayCount;
+  const target = 5;
+  const progress = tests60TodayCount;
   const done = progress >= target;
 
   useEffect(() => {
@@ -87,10 +68,7 @@ export function DailyQuestCard({
     void run();
   }, [done, claimed, claiming, onGrantBonus, today, userId]);
 
-  const title =
-    questType === "lessons"
-      ? "Complete 3 lessons and earn 100 XP!"
-      : "Score 60%+ in 5 tests!";
+  const title = "Score 60%+ in 5 tests!";
 
   return (
     <KumiCard variant="green" bordered className="space-y-3">
@@ -132,7 +110,7 @@ export function DailyQuestCard({
           <p className="text-xs font-bold text-kumi-muted">
             The bonus XP is awarded automatically after you finish the quest.
           </p>
-          <Link href={questType === "lessons" ? "/lessons" : "/tests"}>
+          <Link href="/tests">
             <KumiButton size="sm" variant="primary">
               Start
             </KumiButton>

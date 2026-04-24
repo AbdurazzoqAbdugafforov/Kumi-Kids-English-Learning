@@ -6,7 +6,6 @@ import {
   Gamepad2,
   Trophy,
   BarChart2,
-  GraduationCap,
   Sparkles,
   Crown,
 } from "lucide-react";
@@ -27,14 +26,6 @@ const bigButtons = [
     emoji: "🎮",
     icon: Gamepad2,
     color: "bg-kumi-green border-kumi-green-dark text-kumi-text",
-    shadow: "shadow-kumi",
-  },
-  {
-    href: "/lessons",
-    label: "Lessons",
-    emoji: "📚",
-    icon: GraduationCap,
-    color: "bg-kumi-yellow border-kumi-yellow-dark text-kumi-text",
     shadow: "shadow-kumi",
   },
   {
