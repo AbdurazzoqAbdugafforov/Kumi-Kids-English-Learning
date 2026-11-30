@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import SeasonalEvent from "@/models/SeasonalEvent";
-import { getUserFromRequest } from "@/lib/auth";
-import { SEASONAL_EVENT } from "@/lib/gamification";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import SeasonalEvent from "@/backend/models/SeasonalEvent";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { SEASONAL_EVENT } from "@/shared/constants/gamification";
 
 function parseDateLocal(input: string) {
   const [datePart, timePart] = input.split("T");

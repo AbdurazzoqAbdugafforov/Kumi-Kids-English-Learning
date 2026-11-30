@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Progress from "@/models/Progress";
-import Test from "@/models/Test";
-import User from "@/models/User";
-import { getUserFromRequest } from "@/lib/auth";
-import { submitProgressSchema } from "@/lib/validations";
-import { xpForScore, streakMultiplier, calculateLevel } from "@/lib/utils";
+import connectDB from "@/backend/db/mongoose";
+import Progress from "@/backend/models/Progress";
+import Test from "@/backend/models/Test";
+import User from "@/backend/models/User";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { submitProgressSchema } from "@/shared/validations/schemas";
+import { xpForScore, streakMultiplier, calculateLevel } from "@/shared/utils/utils";
 import mongoose from "mongoose";
 
 // POST /api/progress — submit test results

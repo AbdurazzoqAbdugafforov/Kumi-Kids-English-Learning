@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import { comparePassword, getUserFromRequest, hashPassword } from "@/lib/auth";
-import { changePasswordSchema } from "@/lib/validations";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { comparePassword, getUserFromRequest, hashPassword } from "@/backend/auth/jwt";
+import { changePasswordSchema } from "@/shared/validations/schemas";
 
 // PATCH /api/profile/password — change current user's password
 export async function PATCH(req: NextRequest) {

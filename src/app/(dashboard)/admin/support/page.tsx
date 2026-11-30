@@ -11,9 +11,9 @@ import {
   Megaphone,
   Info,
 } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiBadge } from "@/components/ui/KumiBadge";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
 
 type SupportCategory = "problem" | "news" | "info";
 

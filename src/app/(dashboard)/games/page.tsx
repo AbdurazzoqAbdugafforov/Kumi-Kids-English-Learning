@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { KumiCard } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { GameEngine } from "@/components/games/GameEngine";
+import { KumiCard } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { GameEngine } from "@/frontend/components/games/GameEngine";
 import { 
   Puzzle, 
   MessageCircle, 

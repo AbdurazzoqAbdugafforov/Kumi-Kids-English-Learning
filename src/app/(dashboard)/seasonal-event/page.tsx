@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Gift, Sparkles, CalendarDays, Trophy } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiBadge } from "@/components/ui/KumiBadge";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
 
 type EventState = {
   event: {

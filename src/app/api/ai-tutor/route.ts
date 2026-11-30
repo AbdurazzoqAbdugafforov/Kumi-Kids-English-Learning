@@ -1,8 +1,8 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-import { findLessonById } from "@/lib/lessons";
-import { getUserFromRequest } from "@/lib/auth";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
+import { NextRequest, NextResponse } from "next/server";
+import { findLessonById } from "@/shared/curriculum/lessons";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
 
 interface AiRequest {
   message: string;

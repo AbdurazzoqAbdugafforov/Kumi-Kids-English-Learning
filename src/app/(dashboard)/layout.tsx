@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { buildPageMetadata } from "@/lib/seo";
+import { DashboardNav } from "@/frontend/components/dashboard/DashboardNav";
+import { buildPageMetadata } from "@/shared/utils/seo";
 
 export const metadata: Metadata = {
   title: {

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
-import { getStripeClient } from "@/lib/stripe";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
+import { getStripeClient } from "@/backend/stripe/client";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 

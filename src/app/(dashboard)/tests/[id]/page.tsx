@@ -12,13 +12,13 @@ import {
   ListChecks,
   Trophy,
 } from "lucide-react";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiCard } from "@/components/ui/KumiCard";
-import { MultipleChoice, AnswerState } from "@/components/tests/MultipleChoice";
-import { PictureMatching } from "@/components/tests/PictureMatching";
-import { TestProgressBar } from "@/components/tests/TestProgressBar";
-import { DifficultyBadge, KumiBadge } from "@/components/ui/KumiBadge";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiCard } from "@/frontend/components/ui/KumiCard";
+import { MultipleChoice, AnswerState } from "@/frontend/components/tests/MultipleChoice";
+import { PictureMatching } from "@/frontend/components/tests/PictureMatching";
+import { TestProgressBar } from "@/frontend/components/tests/TestProgressBar";
+import { DifficultyBadge, KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
 
 interface Question {
   _id: string;

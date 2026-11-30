@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import connectDB from "@/lib/db";
-import { GameItem } from "@/models/GameItem";
-import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/backend/db/mongoose";
+import { GameItem } from "@/backend/models/GameItem";
+import { getUserFromRequest } from "@/backend/auth/jwt";
 
 const ALLOWED_TYPES = new Set(["quiz", "match", "translate", "listen"]);
 

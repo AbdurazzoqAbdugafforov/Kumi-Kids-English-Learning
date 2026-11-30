@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import { GameItem } from "@/models/GameItem";
-import { GameProgress } from "@/models/GameProgress";
-import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/backend/db/mongoose";
+import { GameItem } from "@/backend/models/GameItem";
+import { GameProgress } from "@/backend/models/GameProgress";
+import { getUserFromRequest } from "@/backend/auth/jwt";
 
 export async function GET(req: NextRequest) {
   try {

@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Crown, CheckCircle2 } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiBadge } from "@/components/ui/KumiBadge";
-import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { resolveAvatar } from "@/lib/avatar";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { CurrencyIcon } from "@/frontend/components/ui/CurrencyIcon";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { resolveAvatar } from "@/shared/constants/avatar";
 
 type ShopItem = {
   id: string;

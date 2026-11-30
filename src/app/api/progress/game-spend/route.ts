@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { getUserFromRequest } from "@/backend/auth/jwt";
 
 const ALLOWED_SOURCES = new Set(["lucky-machine-spin", "house-builder-build"]);
 

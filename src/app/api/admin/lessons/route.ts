@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import { Lesson } from "@/models/Lesson";
-import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/backend/db/mongoose";
+import { Lesson } from "@/backend/models/Lesson";
+import { getUserFromRequest } from "@/backend/auth/jwt";
 
 export async function GET(req: NextRequest) {
   try {

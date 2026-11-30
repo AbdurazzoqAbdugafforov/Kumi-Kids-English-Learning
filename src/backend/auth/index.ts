@@ -1,10 +1,10 @@
-export { verifyEdgeToken, type EdgeJwtUser } from "@/core/auth/edge-jwt";
+export { verifyEdgeToken, type EdgeJwtUser } from "@/backend/auth/edge-jwt";
 export {
   serializeUser,
   type SerializedAuthUser,
   type UserLike,
-} from "@/core/auth/serialize-user";
-export { computeUpdatedStreak } from "@/core/auth/streak";
+} from "@/backend/auth/serialize-user";
+export { computeUpdatedStreak } from "@/backend/auth/streak";
 export {
   COOKIE_NAME,
   hashPassword,
@@ -17,4 +17,4 @@ export {
   getCurrentUser,
   getUserFromRequest,
   type JWTPayload,
-} from "@/lib/auth";
+} from "@/backend/auth/jwt";

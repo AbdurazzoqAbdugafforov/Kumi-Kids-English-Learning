@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import KidsLessonRunner from "@/components/lessons/KidsLessonRunner";
-import { findFoodIslandLesson } from "@/features/lessons/data/food-island";
+import KidsLessonRunner from "@/frontend/components/lessons/KidsLessonRunner";
+import { findFoodIslandLesson } from "@/frontend/features/lessons/data/food-island";
 
 export default function LessonPage({ params }: { params: { id: string } }) {
   const lesson = findFoodIslandLesson(params.id);

@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Trophy, Medal, Flame, Star } from "lucide-react";
-import { KumiCard } from "@/components/ui/KumiCard";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { cn } from "@/lib/utils";
-import { avatarUrl, resolveAvatar } from "@/lib/avatar";
+import { KumiCard } from "@/frontend/components/ui/KumiCard";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { cn } from "@/shared/utils/utils";
+import { avatarUrl, resolveAvatar } from "@/shared/constants/avatar";
 
 interface Leader {
   _id: string;

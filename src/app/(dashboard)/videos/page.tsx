@@ -1,8 +1,8 @@
 "use client";
 
 import { Video } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiBadge } from "@/components/ui/KumiBadge";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
 
 export default function VideosPage() {
   return (

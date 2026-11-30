@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyEdgeToken } from "@/core/auth/edge-jwt";
+import { verifyEdgeToken } from "@/backend/auth/edge-jwt";
 import { COOKIE_NAME } from "@/shared/constants/auth";
 
 const PUBLIC_PATHS = [

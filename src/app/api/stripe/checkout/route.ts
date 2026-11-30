@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStripeClient } from "@/lib/stripe";
-import { getUserFromRequest } from "@/lib/auth";
-import { getSiteUrl } from "@/lib/seo";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
+import { getStripeClient } from "@/backend/stripe/client";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { getSiteUrl } from "@/shared/utils/seo";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
 
 const proPriceId = process.env.STRIPE_PRO_PRICE_ID;
 const premiumPriceId = process.env.STRIPE_PREMIUM_PRICE_ID;

@@ -4,9 +4,9 @@ import { useState, FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { User, Mail, Lock, Eye, EyeOff } from "lucide-react";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiCard } from "@/components/ui/KumiCard";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiCard } from "@/frontend/components/ui/KumiCard";
 
 export default function RegisterPage() {
   const { register } = useAuth();

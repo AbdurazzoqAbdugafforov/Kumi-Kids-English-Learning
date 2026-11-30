@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import connectDB from "@/lib/db";
-import { GameItem } from "@/models/GameItem";
-import { GameProgress } from "@/models/GameProgress";
-import User from "@/models/User";
-import { getUserFromRequest } from "@/lib/auth";
-import { calculateLevel } from "@/lib/utils";
+import connectDB from "@/backend/db/mongoose";
+import { GameItem } from "@/backend/models/GameItem";
+import { GameProgress } from "@/backend/models/GameProgress";
+import User from "@/backend/models/User";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { calculateLevel } from "@/shared/utils/utils";
 
 export async function POST(req: NextRequest) {
   try {

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import connectDB from "@/lib/db";
-import { getUserFromRequest } from "@/lib/auth";
-import SupportMessage from "@/models/SupportMessage";
+import connectDB from "@/backend/db/mongoose";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import SupportMessage from "@/backend/models/SupportMessage";
 
 export async function GET(req: NextRequest) {
   try {

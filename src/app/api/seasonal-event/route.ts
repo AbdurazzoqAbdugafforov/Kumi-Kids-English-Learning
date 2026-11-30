@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import Progress from "@/models/Progress";
-import SeasonalEvent from "@/models/SeasonalEvent";
-import { getUserFromRequest } from "@/lib/auth";
-import { SEASONAL_EVENT } from "@/lib/gamification";
-import { calculateLevel } from "@/lib/utils";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import Progress from "@/backend/models/Progress";
+import SeasonalEvent from "@/backend/models/SeasonalEvent";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { SEASONAL_EVENT } from "@/shared/constants/gamification";
+import { calculateLevel } from "@/shared/utils/utils";
 
 type EventShape = {
   eventId: string;

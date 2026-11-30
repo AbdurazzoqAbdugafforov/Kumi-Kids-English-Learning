@@ -13,10 +13,10 @@ import {
   TimerReset,
   Brain,
 } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { DifficultyBadge, KumiBadge } from "@/components/ui/KumiBadge";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { formatTime } from "@/lib/utils";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { DifficultyBadge, KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { formatTime } from "@/shared/utils/utils";
 
 interface Test {
   _id: string;

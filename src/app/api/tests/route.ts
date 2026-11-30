@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Test from "@/models/Test";
-import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/backend/db/mongoose";
+import Test from "@/backend/models/Test";
+import { getUserFromRequest } from "@/backend/auth/jwt";
 
 // GET /api/tests — list published tests (optionally filter by category/difficulty)
 export async function GET(req: NextRequest) {

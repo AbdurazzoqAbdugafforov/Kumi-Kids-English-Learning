@@ -13,14 +13,14 @@ import {
   Gamepad2,
   Inbox,
 } from "lucide-react";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { TestsTab } from "@/features/admin/TestsTab";
-import { LessonsTab } from "@/features/admin/LessonsTab";
-import { UsersTab } from "@/features/admin/UsersTab";
-import { EventTab } from "@/features/admin/EventTab";
-import { ShopTab } from "@/features/admin/ShopTab";
-import { GameItemAdmin } from "@/components/admin/GameItemAdmin";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { TestsTab } from "@/frontend/features/admin/TestsTab";
+import { LessonsTab } from "@/frontend/features/admin/LessonsTab";
+import { UsersTab } from "@/frontend/features/admin/UsersTab";
+import { EventTab } from "@/frontend/features/admin/EventTab";
+import { ShopTab } from "@/frontend/features/admin/ShopTab";
+import { GameItemAdmin } from "@/frontend/components/admin/GameItemAdmin";
 
 type AdminTab = "tests" | "lessons" | "users" | "event" | "shop" | "games";
 

@@ -3,9 +3,9 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { Mail, Lock, Eye, EyeOff, BookOpen, Sparkles } from "lucide-react";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiCard } from "@/components/ui/KumiCard";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiCard } from "@/frontend/components/ui/KumiCard";
 
 export default function LoginPage() {
   const { login } = useAuth();

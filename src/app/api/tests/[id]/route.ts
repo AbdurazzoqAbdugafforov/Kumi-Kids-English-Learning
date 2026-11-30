@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Test from "@/models/Test";
+import connectDB from "@/backend/db/mongoose";
+import Test from "@/backend/models/Test";
 import mongoose from "mongoose";
 
 export async function GET(

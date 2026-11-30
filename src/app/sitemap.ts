@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl } from "@/shared/utils/seo";
 
 // Revalidate daily so search engines get fresh lastModified timestamps
 export const revalidate = 60 * 60 * 24;

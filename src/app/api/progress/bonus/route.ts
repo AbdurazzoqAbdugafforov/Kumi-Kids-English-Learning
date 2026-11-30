@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import { getUserFromRequest } from "@/lib/auth";
-import { calculateLevel } from "@/lib/utils";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { calculateLevel } from "@/shared/utils/utils";
 
 const BONUS_BY_REASON: Record<string, number> = {
   daily_quest: 50,

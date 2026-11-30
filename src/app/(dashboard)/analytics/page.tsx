@@ -12,11 +12,11 @@ import {
   Gauge,
   Activity,
 } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiBadge } from "@/components/ui/KumiBadge";
-import { ScoreChart } from "@/components/analytics/ScoreChart";
-import { CategoryChart } from "@/components/analytics/CategoryChart";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { ScoreChart } from "@/frontend/components/analytics/ScoreChart";
+import { CategoryChart } from "@/frontend/components/analytics/CategoryChart";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
 
 interface AnalyticsData {
   scoreTrend: {

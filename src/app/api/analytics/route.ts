@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Progress from "@/models/Progress";
-import "@/models/Test";
-import { getUserFromRequest } from "@/lib/auth";
+import connectDB from "@/backend/db/mongoose";
+import Progress from "@/backend/models/Progress";
+import "@/backend/models/Test";
+import { getUserFromRequest } from "@/backend/auth/jwt";
 
 // GET /api/analytics — score & time analytics for the current user
 export async function GET(req: NextRequest) {

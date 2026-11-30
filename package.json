@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx src/scripts/seed.ts",
-    "reset:users": "tsx src/scripts/reset-users-progress.ts",
-    "seed:games": "tsx src/scripts/seed-games.ts"
+    "seed": "tsx src/backend/scripts/seed.ts",
+    "reset:users": "tsx src/backend/scripts/reset-users-progress.ts",
+    "seed:games": "tsx src/backend/scripts/seed-games.ts"
   },
   "dependencies": {
     "@stripe/stripe-js": "^9.2.0",

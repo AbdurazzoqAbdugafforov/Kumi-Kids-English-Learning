@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/core/db/mongoose";
-import User from "@/models/User";
-import { signToken, hashPassword, attachAuthCookie } from "@/lib/auth";
-import { avatarUrl } from "@/lib/avatar";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { signToken, hashPassword, attachAuthCookie } from "@/backend/auth/jwt";
+import { avatarUrl } from "@/shared/constants/avatar";
 import { computeUpdatedStreak } from "@/backend/auth";
 import { OAUTH_STATE_COOKIE, isAllowedEmail } from "@/shared/constants/auth";
 

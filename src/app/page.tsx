@@ -13,10 +13,10 @@ import {
   Users,
   Clock3,
 } from "lucide-react";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiBadge } from "@/components/ui/KumiBadge";
-import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { buildPageMetadata, getSiteUrl } from "@/shared/utils/seo";
 
 export const metadata: Metadata = {
   ...buildPageMetadata({

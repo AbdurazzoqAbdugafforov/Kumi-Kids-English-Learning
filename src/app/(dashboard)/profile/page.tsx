@@ -18,12 +18,12 @@ import {
   Settings,
   Trophy,
 } from "lucide-react";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { KumiCard } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { XPBar } from "@/components/ui/XPBar";
-import { cn, xpProgress } from "@/lib/utils";
-import { SubscriptionTiers } from "@/components/dashboard/SubscriptionTiers";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { KumiCard } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { XPBar } from "@/frontend/components/ui/XPBar";
+import { cn, xpProgress } from "@/shared/utils/utils";
+import { SubscriptionTiers } from "@/frontend/components/dashboard/SubscriptionTiers";
 import { frontendConfig } from "@/frontend/config/site";
 import {
   FREE_AVATAR_SEEDS,
@@ -31,7 +31,7 @@ import {
   avatarUrl,
   normalizeAvatarValue,
   resolveAvatar,
-} from "@/lib/avatar";
+} from "@/shared/constants/avatar";
 
 export default function ProfileePage() {
   const { user, refresh } = useAuth();

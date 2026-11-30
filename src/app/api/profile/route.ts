@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import { getUserFromRequest } from "@/lib/auth";
-import { FREE_AVATAR_SEEDS, normalizeAvatarValue } from "@/lib/avatar";
-import { AVATAR_SHOP_ITEMS } from "@/lib/gamification";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { FREE_AVATAR_SEEDS, normalizeAvatarValue } from "@/shared/constants/avatar";
+import { AVATAR_SHOP_ITEMS } from "@/shared/constants/gamification";
 
 // PATCH /api/profile — update name and/or avatar
 export async function PATCH(req: NextRequest) {

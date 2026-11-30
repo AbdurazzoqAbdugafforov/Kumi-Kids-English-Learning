@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
-import AvatarShopPromo from "@/models/AvatarShopPromo";
-import { getUserFromRequest } from "@/lib/auth";
-import { AVATAR_SHOP_ITEMS, FEATURED_AVATAR } from "@/lib/gamification";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import AvatarShopPromo from "@/backend/models/AvatarShopPromo";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { AVATAR_SHOP_ITEMS, FEATURED_AVATAR } from "@/shared/constants/gamification";
 
 function findItem(avatarId: string) {
   return AVATAR_SHOP_ITEMS.find((item) => item.id === avatarId);

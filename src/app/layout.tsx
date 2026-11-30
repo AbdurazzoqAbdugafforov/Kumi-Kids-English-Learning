@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/components/providers/AuthProvider";
-import { buildPageMetadata, getSiteUrl, seoDefaults } from "@/lib/seo";
+import { AuthProvider } from "@/frontend/components/providers/AuthProvider";
+import { buildPageMetadata, getSiteUrl, seoDefaults } from "@/shared/utils/seo";
 
 const nunito = Nunito({
   subsets: ["latin"],

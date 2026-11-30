@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import { getUserFromRequest } from "@/lib/auth";
-import AvatarShopPromo from "@/models/AvatarShopPromo";
-import { AVATAR_SHOP_ITEMS } from "@/lib/gamification";
+import connectDB from "@/backend/db/mongoose";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import AvatarShopPromo from "@/backend/models/AvatarShopPromo";
+import { AVATAR_SHOP_ITEMS } from "@/shared/constants/gamification";
 
 const PROMO_KEY = "default";
 

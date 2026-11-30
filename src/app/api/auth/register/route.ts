@@ -1,10 +1,10 @@
 import { NextRequest } from "next/server";
-import connectDB from "@/core/db/mongoose";
-import User from "@/models/User";
-import { hashPassword, signToken, attachAuthCookie } from "@/lib/auth";
-import { registerSchema } from "@/lib/validations";
-import { avatarUrl } from "@/lib/avatar";
-import { serializeUser } from "@/core/auth/serialize-user";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { hashPassword, signToken, attachAuthCookie } from "@/backend/auth/jwt";
+import { registerSchema } from "@/shared/validations/schemas";
+import { avatarUrl } from "@/shared/constants/avatar";
+import { serializeUser } from "@/backend/auth/serialize-user";
 import {
   apiError,
   apiSuccess,

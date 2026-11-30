@@ -13,16 +13,16 @@ import {
   Trophy,
   Flame,
 } from "lucide-react";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { KumiCard, KumiCardTitle } from "@/components/ui/KumiCard";
-import { KumiButton } from "@/components/ui/KumiButton";
-import { KumiBadge } from "@/components/ui/KumiBadge";
-import { XPBar } from "@/components/ui/XPBar";
-import { BigButtonNav } from "@/components/dashboard/BigButtonNav";
-import { StreakFlame } from "@/components/dashboard/StreakFlame";
-import { DailyQuestCard } from "@/components/dashboard/DailyQuestCard";
-import { LevelUpCelebration } from "@/components/dashboard/LevelUpCelebration";
-import { resolveAvatar } from "@/lib/avatar";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { KumiCard, KumiCardTitle } from "@/frontend/components/ui/KumiCard";
+import { KumiButton } from "@/frontend/components/ui/KumiButton";
+import { KumiBadge } from "@/frontend/components/ui/KumiBadge";
+import { XPBar } from "@/frontend/components/ui/XPBar";
+import { BigButtonNav } from "@/frontend/components/dashboard/BigButtonNav";
+import { StreakFlame } from "@/frontend/components/dashboard/StreakFlame";
+import { DailyQuestCard } from "@/frontend/components/dashboard/DailyQuestCard";
+import { LevelUpCelebration } from "@/frontend/components/dashboard/LevelUpCelebration";
+import { resolveAvatar } from "@/shared/constants/avatar";
 
 interface RecentProgress {
   _id: string;

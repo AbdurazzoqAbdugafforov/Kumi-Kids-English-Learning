@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Test from "@/models/Test";
-import { getUserFromRequest } from "@/lib/auth";
-import { updateTestSchema } from "@/lib/validations";
+import connectDB from "@/backend/db/mongoose";
+import Test from "@/backend/models/Test";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import { updateTestSchema } from "@/shared/validations/schemas";
 import mongoose from "mongoose";
 
 interface RouteContext {

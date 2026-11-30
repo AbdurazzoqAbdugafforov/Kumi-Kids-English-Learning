@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { FOOD_ISLAND_LESSONS } from "@/features/lessons/data/food-island";
-import { getCompletedLessonIds } from "@/features/lessons/progress";
+import { useAuth } from "@/frontend/components/providers/AuthProvider";
+import { FOOD_ISLAND_LESSONS } from "@/frontend/features/lessons/data/food-island";
+import { getCompletedLessonIds } from "@/frontend/features/lessons/progress";
 
 const ALIGNMENTS = [
   "self-center translate-x-0",

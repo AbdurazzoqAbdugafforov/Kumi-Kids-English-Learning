@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import connectDB from "@/lib/db";
-import { getUserFromRequest } from "@/lib/auth";
-import User from "@/models/User";
-import SupportMessage from "@/models/SupportMessage";
+import connectDB from "@/backend/db/mongoose";
+import { getUserFromRequest } from "@/backend/auth/jwt";
+import User from "@/backend/models/User";
+import SupportMessage from "@/backend/models/SupportMessage";
 
 const ALLOWED_CATEGORIES = ["problem", "news", "info"] as const;
 type SupportCategory = (typeof ALLOWED_CATEGORIES)[number];

@@ -1,15 +1,15 @@
 import { NextRequest } from "next/server";
-import connectDB from "@/core/db/mongoose";
-import User from "@/models/User";
-import { comparePassword, signToken, attachAuthCookie } from "@/lib/auth";
-import { loginSchema } from "@/lib/validations";
-import { computeUpdatedStreak } from "@/core/auth/streak";
-import { serializeUser } from "@/core/auth/serialize-user";
+import connectDB from "@/backend/db/mongoose";
+import User from "@/backend/models/User";
+import { comparePassword, signToken, attachAuthCookie } from "@/backend/auth/jwt";
+import { loginSchema } from "@/shared/validations/schemas";
+import { computeUpdatedStreak } from "@/backend/auth/streak";
+import { serializeUser } from "@/backend/auth/serialize-user";
 import {
   apiError,
   apiSuccess,
   handleApiError,
-} from "@/core/http/api-response";
+} from "@/backend/http/api-response";
 
 export async function POST(req: NextRequest) {
   try {
