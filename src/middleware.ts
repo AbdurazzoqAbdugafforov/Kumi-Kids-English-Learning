@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyTokenAsync } from "@/lib/auth-edge";
+import { verifyEdgeToken } from "@/core/auth/edge-jwt";
 
 const PUBLIC_PATHS = [
   "/login",
@@ -25,9 +25,9 @@ export async function middleware(req: NextRequest) {
   }
 
   const token = req.cookies.get(COOKIE_NAME)?.value;
-  const user = token ? await verifyTokenAsync(token) : null;
+  const user = token ? await verifyEdgeToken(token) : null;
 
-  // Redirect authenticated users away from auth/public routes towards dashboard
+  // Redirect authenticated users away from auth/landing routes to dashboard
   if (
     user &&
     (pathname === "/login" || pathname === "/register" || pathname === "/")
@@ -35,7 +35,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
-  // Allow public paths and Next.js internals / API routes
+  // Allow public paths, Next.js internals, and API routes
   if (
     PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith("/api/") ||
@@ -45,7 +45,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Redirect unauthenticated users to login
+  // Require authentication for dashboard/app routes
   if (!user) {
     return NextResponse.redirect(new URL("/login", req.url));
   }

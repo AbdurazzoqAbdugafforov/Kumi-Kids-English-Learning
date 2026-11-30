@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KumiButton } from "@/components/ui/KumiButton";
 import { KumiCard } from "@/components/ui/KumiCard";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { markLessonCompleted } from "@/features/lessons/progress";
 
 // Types for the Gamified Lesson
 type LessonData = {
@@ -34,6 +36,7 @@ type LessonData = {
 
 export default function KidsLessonRunner({ lesson }: { lesson: LessonData }) {
   const router = useRouter();
+  const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState<
     | "hook"
     | "vocab"
@@ -49,6 +52,12 @@ export default function KidsLessonRunner({ lesson }: { lesson: LessonData }) {
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizLocked, setQuizLocked] = useState(false);
   const [gameError, setGameError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (currentStep === "reward") {
+      markLessonCompleted(lesson.id, user?.id);
+    }
+  }, [currentStep, lesson.id, user?.id]);
 
   const nextStep = (step: typeof currentStep) => {
     setGameError(null);
