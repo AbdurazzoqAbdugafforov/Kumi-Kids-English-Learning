@@ -114,9 +114,9 @@ export async function PUT(req: NextRequest) {
     } = body;
 
     await connectDB();
-    const event = await SeasonalEvent.findOne({ isActive: true }).sort({
-      createdAt: -1,
-    });
+    const event =
+      (await SeasonalEvent.findOne({ isActive: true }).sort({ createdAt: -1 })) ||
+      (await SeasonalEvent.findOne({}).sort({ createdAt: -1 }));
 
     if (!event) {
       return NextResponse.json(
@@ -127,14 +127,66 @@ export async function PUT(req: NextRequest) {
 
     if (title !== undefined) event.title = String(title).trim();
     if (mission !== undefined) event.mission = String(mission).trim();
-    if (rewardXp !== undefined) event.rewardXp = Number(rewardXp);
-    if (rewardCoins !== undefined) event.rewardCoins = Number(rewardCoins);
-    if (startsAt !== undefined) event.startsAt = atSevenAM(startsAt);
-    if (endsAt !== undefined) event.endsAt = new Date(endsAt);
-    if (weeklySessions !== undefined)
-      event.requirements.weeklySessions = Number(weeklySessions);
-    if (minAverageScore !== undefined)
-      event.requirements.minAverageScore = Number(minAverageScore);
+    if (rewardXp !== undefined) {
+      const val = Number(rewardXp);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json(
+          { success: false, message: "Invalid rewardXp" },
+          { status: 400 },
+        );
+      }
+      event.rewardXp = val;
+    }
+    if (rewardCoins !== undefined) {
+      const val = Number(rewardCoins);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json(
+          { success: false, message: "Invalid rewardCoins" },
+          { status: 400 },
+        );
+      }
+      event.rewardCoins = val;
+    }
+    if (startsAt !== undefined) {
+      const d = atSevenAM(startsAt);
+      if (Number.isNaN(d.getTime())) {
+        return NextResponse.json(
+          { success: false, message: "Invalid startsAt date" },
+          { status: 400 },
+        );
+      }
+      event.startsAt = d;
+    }
+    if (endsAt !== undefined) {
+      const d = new Date(endsAt);
+      if (Number.isNaN(d.getTime())) {
+        return NextResponse.json(
+          { success: false, message: "Invalid endsAt date" },
+          { status: 400 },
+        );
+      }
+      event.endsAt = d;
+    }
+    if (weeklySessions !== undefined) {
+      const val = Number(weeklySessions);
+      if (!Number.isFinite(val) || val < 1) {
+        return NextResponse.json(
+          { success: false, message: "Invalid weeklySessions" },
+          { status: 400 },
+        );
+      }
+      event.requirements.weeklySessions = val;
+    }
+    if (minAverageScore !== undefined) {
+      const val = Number(minAverageScore);
+      if (!Number.isFinite(val) || val < 0 || val > 100) {
+        return NextResponse.json(
+          { success: false, message: "Invalid minAverageScore" },
+          { status: 400 },
+        );
+      }
+      event.requirements.minAverageScore = val;
+    }
     if (isActive !== undefined) event.isActive = Boolean(isActive);
 
     await event.save();
@@ -236,20 +288,46 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Deactivate all current events
+      const parsedRewardXp = Number(rewardXp ?? 100);
+      const parsedRewardCoins = Number(rewardCoins ?? 100);
+      const parsedWeeklySessions = Number(weeklySessions ?? 3);
+      const parsedMinAvg = Number(minAverageScore ?? 60);
+      const parsedStartsAt = atSevenAM(startsAt);
+      const parsedEndsAt = new Date(endsAt);
+
+      if (
+        !Number.isFinite(parsedRewardXp) ||
+        parsedRewardXp < 0 ||
+        !Number.isFinite(parsedRewardCoins) ||
+        parsedRewardCoins < 0 ||
+        !Number.isFinite(parsedWeeklySessions) ||
+        parsedWeeklySessions < 1 ||
+        !Number.isFinite(parsedMinAvg) ||
+        parsedMinAvg < 0 ||
+        parsedMinAvg > 100 ||
+        Number.isNaN(parsedStartsAt.getTime()) ||
+        Number.isNaN(parsedEndsAt.getTime())
+      ) {
+        return NextResponse.json(
+          { success: false, message: "Invalid event configuration values" },
+          { status: 400 },
+        );
+      }
+
+      // Deactivate all current events only after all inputs are validated
       await SeasonalEvent.updateMany({}, { isActive: false });
 
       const newEvent = await SeasonalEvent.create({
         eventId: cleanEventId,
         title: cleanTitle,
         mission: cleanMission,
-        rewardXp: Number(rewardXp ?? 100),
-        rewardCoins: Number(rewardCoins ?? 100),
-        startsAt: atSevenAM(startsAt),
-        endsAt: new Date(endsAt),
+        rewardXp: parsedRewardXp,
+        rewardCoins: parsedRewardCoins,
+        startsAt: parsedStartsAt,
+        endsAt: parsedEndsAt,
         requirements: {
-          weeklySessions: Number(weeklySessions ?? 3),
-          minAverageScore: Number(minAverageScore ?? 60),
+          weeklySessions: parsedWeeklySessions,
+          minAverageScore: parsedMinAvg,
         },
         isActive: true,
       });

@@ -65,9 +65,16 @@ export default function TestRunnerPage({ params }: { params: { id: string } }) {
     newLevel: number;
   } | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTime = useRef<number>(0);
+  const answersRef = useRef<AnswerRecord[]>([]);
+  const submittedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
 
   // ── Load test ──────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -104,61 +111,79 @@ export default function TestRunnerPage({ params }: { params: { id: string } }) {
   // ── Timer ──────────────────────────────────────────────────────────────────
   const submitTest = useCallback(
     async (finalAnswers: AnswerRecord[], elapsed: number) => {
-      if (!test) return;
-      setPhase("result");
+      if (!test || submittedRef.current) return;
+      submittedRef.current = true;
+      setSubmitError(null);
       if (timerRef.current) clearInterval(timerRef.current);
 
-      // Score is validated server-side; client sends selected answers
-      const res = await fetch("/api/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          testId: test._id,
-          score: Math.round(
-            (finalAnswers.filter((a) => a.correct).length /
-              test.questions.length) *
-              100,
-          ),
-          timeSpent: elapsed,
-          answers: finalAnswers,
-        }),
-      });
-
-      const json = await res.json();
-      if (json.success) {
-        setElapsedSeconds(elapsed);
-        setResult({
-          score: json.data.progress.score,
-          xpEarned: json.data.xpEarned,
-          newLevel: json.data.newLevel,
+      try {
+        // Score is validated server-side; client sends selected answers
+        const res = await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            testId: test._id,
+            score:
+              test.questions.length > 0
+                ? Math.round(
+                    (finalAnswers.filter((a) => a.correct).length /
+                      test.questions.length) *
+                      100,
+                  )
+                : 0,
+            timeSpent: elapsed,
+            answers: finalAnswers,
+          }),
         });
-        if (json.data.progress.score >= 70) {
-          // Visual celebration — CSS animation suffices without extra package
-          document.body.classList.add("celebrate");
-          setTimeout(() => document.body.classList.remove("celebrate"), 2000);
+
+        const json = await res.json();
+        if (res.ok && json.success) {
+          setElapsedSeconds(elapsed);
+          setResult({
+            score: json.data.progress.score,
+            xpEarned: json.data.xpEarned,
+            newLevel: json.data.newLevel,
+          });
+          setPhase("result");
+          if (json.data.progress.score >= 70) {
+            document.body.classList.add("celebrate");
+            setTimeout(() => document.body.classList.remove("celebrate"), 2000);
+          }
+          await refresh();
+        } else {
+          submittedRef.current = false;
+          setSubmitError(json.message || "Failed to submit test results");
         }
-        await refresh();
+      } catch {
+        submittedRef.current = false;
+        setSubmitError("Network error while submitting test results");
       }
     },
     [test, refresh],
   );
 
   const startTimer = useCallback(() => {
+    submittedRef.current = false;
     startTime.current = Date.now();
     timerRef.current = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
-          clearInterval(timerRef.current!);
-          submitTest(
-            answers,
-            Math.round((Date.now() - startTime.current) / 1000),
-          );
+          if (timerRef.current) clearInterval(timerRef.current);
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
-  }, [answers, submitTest]);
+  }, []);
+
+  useEffect(() => {
+    if (phase === "running" && timeLeft === 0 && startTime.current > 0) {
+      submitTest(
+        answersRef.current,
+        Math.round((Date.now() - startTime.current) / 1000),
+      );
+    }
+  }, [phase, timeLeft, submitTest]);
 
   useEffect(() => {
     return () => {
@@ -322,6 +347,23 @@ export default function TestRunnerPage({ params }: { params: { id: string } }) {
             </KumiButton>
             <KumiButton fullWidth onClick={() => router.push("/dashboard")}>
               Dashboard
+            </KumiButton>
+          </div>
+        </KumiCard>
+      </div>
+    );
+  }
+
+  if (phase === "result" && !result) {
+    return (
+      <div className="max-w-xl mx-auto text-center space-y-4">
+        <KumiCard padding="lg" bordered>
+          <p className="text-lg font-bold text-red-600">
+            {submitError || "Natijani saqlashda xatolik yuz berdi."}
+          </p>
+          <div className="mt-4 flex gap-3 justify-center">
+            <KumiButton variant="outline" onClick={() => router.push("/tests")}>
+              Back to Tests
             </KumiButton>
           </div>
         </KumiCard>

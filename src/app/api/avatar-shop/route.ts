@@ -116,12 +116,12 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const action = body?.action as "buy" | "equip" | undefined;
+    const action = body?.action;
     const avatarId = String(body?.avatarId ?? "").trim();
 
-    if (!action || !avatarId) {
+    if ((action !== "buy" && action !== "equip") || !avatarId) {
       return NextResponse.json(
-        { success: false, message: "action and avatarId are required" },
+        { success: false, message: "Valid action ('buy' | 'equip') and avatarId are required" },
         { status: 400 },
       );
     }
@@ -144,7 +144,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const owned = new Set(user.ownedAvatars ?? ["Penguin"]);
+    const hasAllByPlan = user.plan === "premium" || user.plan === "pro";
+    const computeEffectiveOwned = (dbOwned?: string[]) => {
+      const base = dbOwned ?? ["Penguin"];
+      return hasAllByPlan
+        ? Array.from(new Set([...base, ...AVATAR_SHOP_ITEMS.map((a) => a.id)]))
+        : base;
+    };
+
+    const owned = new Set(computeEffectiveOwned(user.ownedAvatars));
 
     if (action === "buy") {
       if (owned.has(item.id)) {
@@ -154,9 +162,9 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Apply featured discount if applicable
+      // Apply featured discount if applicable (matches GET calculation)
       const now = new Date();
-      let finalPrice = item.price;
+      let finalPrice: number = item.price;
       const promo = await getActivePromo();
       const source = promo
         ? {
@@ -166,43 +174,40 @@ export async function POST(req: NextRequest) {
           }
         : FEATURED_AVATAR;
       if (source && source.id === item.id && new Date(source.endsAt) > now) {
-        const discounted = Math.max(
+        finalPrice = Math.max(
           0,
           Math.round((item.price * (100 - source.discountPercent)) / 100),
         );
-        // Find the closest allowed price to the discounted value
-        const allowedPrices = AVATAR_SHOP_ITEMS.map((a) => a.price);
-        const closestPrice = allowedPrices.reduce(
-          (prev, curr) =>
-            Math.abs(curr - discounted) < Math.abs(prev - discounted)
-              ? curr
-              : prev,
-          allowedPrices[0],
-        );
-        finalPrice = closestPrice as typeof item.price;
       }
 
-      const coins = user.coins ?? 0;
-      if (coins < finalPrice) {
+      const updatedUser = await User.findOneAndUpdate(
+        {
+          _id: authUser.userId,
+          coins: { $gte: finalPrice },
+          ownedAvatars: { $ne: item.id },
+        },
+        {
+          $inc: { coins: -finalPrice },
+          $addToSet: { ownedAvatars: item.id },
+        },
+        { new: true },
+      );
+
+      if (!updatedUser) {
         return NextResponse.json(
-          { success: false, message: "Not enough Kumi Dollar" },
+          { success: false, message: "Not enough Kumi Dollar or already owned" },
           { status: 400 },
         );
       }
-
-      user.coins = coins - finalPrice;
-      owned.add(item.id);
-      user.ownedAvatars = Array.from(owned);
-      await user.save();
 
       return NextResponse.json({
         success: true,
         data: {
           action,
           user: {
-            coins: user.coins,
-            avatar: user.avatar,
-            ownedAvatars: user.ownedAvatars,
+            coins: updatedUser.coins,
+            avatar: updatedUser.avatar,
+            ownedAvatars: computeEffectiveOwned(updatedUser.ownedAvatars),
           },
         },
       });
@@ -225,7 +230,7 @@ export async function POST(req: NextRequest) {
         user: {
           coins: user.coins,
           avatar: user.avatar,
-          ownedAvatars: user.ownedAvatars,
+          ownedAvatars: computeEffectiveOwned(user.ownedAvatars),
         },
       },
     });

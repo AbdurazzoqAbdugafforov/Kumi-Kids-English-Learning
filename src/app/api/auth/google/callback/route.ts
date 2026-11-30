@@ -6,11 +6,19 @@ import { getAvatarUrl as avatarUrl } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
+  const state = req.nextUrl.searchParams.get("state");
+  const storedState = req.cookies.get("kumi_oauth_state")?.value;
   const baseUrl = req.nextUrl.origin;
 
   if (!code) {
     return NextResponse.redirect(
       `${baseUrl}/login?error=GoogleAuthFailed_NoCode`,
+    );
+  }
+
+  if (!state || !storedState || state !== storedState) {
+    return NextResponse.redirect(
+      `${baseUrl}/login?error=GoogleAuthFailed_InvalidState`,
     );
   }
 
@@ -70,13 +78,16 @@ export async function GET(req: NextRequest) {
         Math.random().toString(36).slice(-8) +
         Math.random().toString(36).slice(-8);
       const hashedPassword = await hashPassword(dummyPassword);
+      const rawName = String(profileData.name || "Student").trim();
+      const safeName =
+        rawName.length >= 2 ? rawName.slice(0, 50) : "Student";
 
       user = await User.create({
-        name: profileData.name || "Student",
+        name: safeName,
         email: normalizedEmail,
         password: hashedPassword,
         role: "student",
-        avatar: avatarUrl(profileData.name || "Student"),
+        avatar: avatarUrl("Penguin"),
         coins: 0,
       });
     }
@@ -120,6 +131,8 @@ export async function GET(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 7, // 7 days in seconds
       path: "/",
     });
+
+    response.cookies.set("kumi_oauth_state", "", { maxAge: 0, path: "/" });
 
     return response;
   } catch (error) {

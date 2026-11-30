@@ -112,7 +112,7 @@ export default function LeaderboardPage() {
                 const realRank = i === 0 ? 1 : i === 1 ? 0 : 2;
                 const heights = ["h-28", "h-36", "h-24"];
                 const avatarSrc =
-                  resolveAvatar(leader.avatar || "") ?? avatarUrl(leader.name);
+                  resolveAvatar(leader.avatar || "") ?? avatarUrl("Penguin");
                 return (
                   <div
                     key={leader._id}
@@ -161,10 +161,9 @@ export default function LeaderboardPage() {
           <div className="space-y-3">
             {leaders.map((leader, idx) => {
               const rank = idx + 1;
-              const isMe =
-                leader._id === (user as any)?._id || leader.name === user?.name;
+              const isMe = leader._id === user?.id;
               const avatarSrc =
-                resolveAvatar(leader.avatar || "") ?? avatarUrl(leader.name);
+                resolveAvatar(leader.avatar || "") ?? avatarUrl("Penguin");
               return (
                 <KumiCard
                   key={leader._id}

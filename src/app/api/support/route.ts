@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import { getUserFromRequest } from "@/lib/auth";
 import User from "@/models/User";
@@ -130,9 +131,9 @@ export async function PATCH(req: NextRequest) {
     const id = String(body?.id ?? "").trim();
     const markReplyRead = Boolean(body?.markReplyRead ?? true);
 
-    if (!id) {
+    if (!id || !mongoose.isValidObjectId(id)) {
       return NextResponse.json(
-        { success: false, message: "Message id is required" },
+        { success: false, message: "Valid message id is required" },
         { status: 400 },
       );
     }

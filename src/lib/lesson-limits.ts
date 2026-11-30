@@ -29,7 +29,13 @@ export function getTodayLessonsCompleted(userId: string): string[] {
   if (typeof window === "undefined") return [];
   const key = `kumi-lessons-completed-${userId}-${getTodayKey()}`;
   const stored = window.localStorage.getItem(key);
-  return stored ? JSON.parse(stored) : [];
+  if (!stored) return [];
+  try {
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 /**

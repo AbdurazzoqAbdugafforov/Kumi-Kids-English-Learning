@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 import { getUserFromRequest } from "@/lib/auth";
-import { normalizeAvatarValue } from "@/lib/avatar";
+import { FREE_AVATAR_SEEDS, normalizeAvatarValue } from "@/lib/avatar";
+import { AVATAR_SHOP_ITEMS } from "@/lib/gamification";
 
 // PATCH /api/profile — update name and/or avatar
 export async function PATCH(req: NextRequest) {
@@ -17,14 +18,20 @@ export async function PATCH(req: NextRequest) {
 
     const body = await req.json();
     const { name, avatar, learningFocus } = body as {
-      name?: string;
-      avatar?: string;
-      learningFocus?: string;
+      name?: unknown;
+      avatar?: unknown;
+      learningFocus?: unknown;
     };
 
     const updates: Record<string, string> = {};
 
     if (name !== undefined) {
+      if (typeof name !== "string") {
+        return NextResponse.json(
+          { success: false, message: "Name must be a string" },
+          { status: 400 },
+        );
+      }
       const trimmed = name.trim();
       if (trimmed.length < 2 || trimmed.length > 50) {
         return NextResponse.json(
@@ -35,12 +42,46 @@ export async function PATCH(req: NextRequest) {
       updates.name = trimmed;
     }
 
+    await connectDB();
+
     if (avatar !== undefined) {
-      updates.avatar = normalizeAvatarValue(avatar);
+      if (typeof avatar !== "string") {
+        return NextResponse.json(
+          { success: false, message: "Avatar must be a string" },
+          { status: 400 },
+        );
+      }
+      const normalized = normalizeAvatarValue(avatar);
+      const currentUser = await User.findById(authUser.userId)
+        .select("ownedAvatars plan")
+        .lean();
+      if (!currentUser) {
+        return NextResponse.json(
+          { success: false, message: "User not found" },
+          { status: 404 },
+        );
+      }
+
+      const allowed = new Set<string>([
+        ...FREE_AVATAR_SEEDS,
+        ...(currentUser.ownedAvatars ?? []),
+      ]);
+      if (currentUser.plan === "pro" || currentUser.plan === "premium") {
+        for (const item of AVATAR_SHOP_ITEMS) allowed.add(item.id);
+      }
+
+      if (!normalized || !allowed.has(normalized)) {
+        return NextResponse.json(
+          { success: false, message: "Avatar is not unlocked" },
+          { status: 403 },
+        );
+      }
+      updates.avatar = normalized;
     }
 
     if (learningFocus !== undefined) {
       if (
+        typeof learningFocus === "string" &&
         [
           "vocabulary",
           "reading",
@@ -60,8 +101,6 @@ export async function PATCH(req: NextRequest) {
         { status: 400 },
       );
     }
-
-    await connectDB();
 
     const updated = await User.findByIdAndUpdate(
       authUser.userId,

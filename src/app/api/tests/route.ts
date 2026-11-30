@@ -11,8 +11,12 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const difficulty = searchParams.get("difficulty");
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "12");
+    const rawPage = parseInt(searchParams.get("page") || "1", 10);
+    const rawLimit = parseInt(searchParams.get("limit") || "12", 10);
+    const page = Number.isNaN(rawPage) ? 1 : Math.max(1, rawPage);
+    const limit = Number.isNaN(rawLimit)
+      ? 12
+      : Math.max(1, Math.min(100, rawLimit));
 
     const query: Record<string, unknown> = { isPublished: true };
     if (category) query.category = category;

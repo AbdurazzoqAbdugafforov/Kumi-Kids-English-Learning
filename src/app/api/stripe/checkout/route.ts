@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
 
     const priceId = plan === "pro" ? proPriceId : premiumPriceId;
-    const returnUrl = `${getSiteUrl()}/profile`;
+    const returnUrl = `${getSiteUrl().origin}/profile`;
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],

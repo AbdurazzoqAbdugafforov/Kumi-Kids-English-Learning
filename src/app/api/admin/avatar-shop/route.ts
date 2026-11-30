@@ -66,16 +66,20 @@ export async function PUT(req: NextRequest) {
     const endsAtRaw = body?.endsAt;
     const isActive = Boolean(body?.isActive);
 
-    if (!featuredId) {
+    if (!featuredId || !AVATAR_SHOP_ITEMS.some((a) => a.id === featuredId)) {
       return NextResponse.json(
-        { success: false, message: "featuredId is required" },
+        { success: false, message: "Valid featuredId is required" },
         { status: 400 },
       );
     }
 
-    if (Number.isNaN(discountPercent) || discountPercent < 0) {
+    if (
+      Number.isNaN(discountPercent) ||
+      discountPercent < 0 ||
+      discountPercent > 95
+    ) {
       return NextResponse.json(
-        { success: false, message: "discountPercent is invalid" },
+        { success: false, message: "discountPercent must be between 0 and 95" },
         { status: 400 },
       );
     }
@@ -98,7 +102,7 @@ export async function PUT(req: NextRequest) {
         endsAt: endsAt ?? new Date(),
         isActive,
       },
-      { new: true, upsert: true },
+      { new: true, upsert: true, runValidators: true },
     ).lean();
 
     return NextResponse.json({

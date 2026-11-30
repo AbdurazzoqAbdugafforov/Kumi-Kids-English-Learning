@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import { Lesson } from "@/models/Lesson";
 import { getUserFromRequest } from "@/lib/auth";
@@ -13,6 +14,12 @@ export async function GET(
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 },
+      );
+    }
+    if (!mongoose.isValidObjectId(params.id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid lesson id" },
+        { status: 400 },
       );
     }
     await connectDB();
@@ -44,10 +51,17 @@ export async function PUT(
         { status: 403 },
       );
     }
+    if (!mongoose.isValidObjectId(params.id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid lesson id" },
+        { status: 400 },
+      );
+    }
     await connectDB();
     const body = await req.json();
     const lesson = await Lesson.findByIdAndUpdate(params.id, body, {
       new: true,
+      runValidators: true,
     }).lean();
     if (!lesson)
       return NextResponse.json(
@@ -76,8 +90,20 @@ export async function DELETE(
         { status: 403 },
       );
     }
+    if (!mongoose.isValidObjectId(params.id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid lesson id" },
+        { status: 400 },
+      );
+    }
     await connectDB();
-    await Lesson.findByIdAndDelete(params.id);
+    const deleted = await Lesson.findByIdAndDelete(params.id);
+    if (!deleted) {
+      return NextResponse.json(
+        { success: false, message: "Not found" },
+        { status: 404 },
+      );
+    }
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
     console.error("[Admin Lessons DELETE/:id]", error);

@@ -47,23 +47,25 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
 
-    const user = await User.findById(authUser.userId);
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "User not found" },
-        { status: 404 },
-      );
-    }
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: authUser.userId, coins: { $gte: spendCoins } },
+      { $inc: { coins: -spendCoins } },
+      { new: true },
+    );
 
-    if (user.coins < spendCoins) {
+    if (!updatedUser) {
+      const exists = await User.exists({ _id: authUser.userId });
+      if (!exists) {
+        return NextResponse.json(
+          { success: false, message: "User not found" },
+          { status: 404 },
+        );
+      }
       return NextResponse.json(
         { success: false, message: "Not enough Kumi Dollar" },
         { status: 400 },
       );
     }
-
-    user.coins -= spendCoins;
-    await user.save();
 
     return NextResponse.json(
       {
@@ -71,7 +73,7 @@ export async function POST(req: NextRequest) {
         data: {
           source,
           coinsSpent: spendCoins,
-          newCoins: user.coins,
+          newCoins: updatedUser.coins,
         },
       },
       { status: 200 },

@@ -18,15 +18,13 @@ export async function GET(req: NextRequest) {
     const query: any = {};
     if (type) query.type = type;
 
-    let progress = await GameProgress.findOne({ userId: user.userId });
-    if (!progress) {
-      progress = await GameProgress.create({
-        userId: user.userId,
-        answeredIds: [],
-      });
-    }
+    const progress = await GameProgress.findOneAndUpdate(
+      { userId: user.userId },
+      { $setOnInsert: { userId: user.userId, answeredIds: [] } },
+      { upsert: true, new: true },
+    );
 
-    const answeredIds = progress.answeredIds || [];
+    const answeredIds = progress?.answeredIds || [];
 
     // Prioritize unanswered questions
     let items = await GameItem.find({ ...query, _id: { $nin: answeredIds } });
@@ -42,8 +40,18 @@ export async function GET(req: NextRequest) {
 
     const randomItem = items[Math.floor(Math.random() * items.length)];
 
-    return NextResponse.json(randomItem);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({
+      _id: randomItem._id,
+      type: randomItem.type,
+      question: randomItem.question,
+      options: randomItem.options,
+      ...(randomItem.type === "listen" ? { audioText: randomItem.answer } : {}),
+    });
+  } catch (error) {
+    console.error("[Games Fetch]", error);
+    return NextResponse.json(
+      { error: "Failed to load game question" },
+      { status: 500 },
+    );
   }
 }

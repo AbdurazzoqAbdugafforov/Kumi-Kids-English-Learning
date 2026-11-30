@@ -5,6 +5,7 @@ import Progress from "@/models/Progress";
 import SeasonalEvent from "@/models/SeasonalEvent";
 import { getUserFromRequest } from "@/lib/auth";
 import { SEASONAL_EVENT } from "@/lib/gamification";
+import { calculateLevel } from "@/lib/utils";
 
 type EventShape = {
   eventId: string;
@@ -235,11 +236,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    user.seasonalClaims = [...claims, event.eventId];
-    user.coins = (user.coins ?? 0) + event.rewardCoins;
-    user.xp = (user.xp ?? 0) + event.rewardXp;
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: authUser.userId,
+        seasonalClaims: { $ne: event.eventId },
+      },
+      {
+        $addToSet: { seasonalClaims: event.eventId },
+        $inc: { coins: event.rewardCoins, xp: event.rewardXp },
+      },
+      { new: true },
+    );
 
-    await user.save();
+    if (!updatedUser) {
+      return NextResponse.json(
+        { success: false, message: "Reward already claimed" },
+        { status: 409 },
+      );
+    }
+
+    const newLevel = calculateLevel(updatedUser.xp ?? 0);
+    if (updatedUser.level !== newLevel) {
+      updatedUser.level = newLevel;
+      await updatedUser.save();
+    }
 
     return NextResponse.json({
       success: true,
@@ -248,8 +268,9 @@ export async function POST(req: NextRequest) {
         claimed: true,
         status: { ...status, eligible: true, expired: false },
         user: {
-          coins: user.coins,
-          xp: user.xp,
+          coins: updatedUser.coins,
+          xp: updatedUser.xp,
+          level: updatedUser.level,
         },
       },
     });

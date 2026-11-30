@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, ChangeEvent } from "react";
 import {
   ShieldCheck,
   Plus,
@@ -667,7 +667,7 @@ export default function AdminPage() {
     }
   };
 
-  const loadEvent = async () => {
+  const loadEvent = useCallback(async () => {
     setEventLoading(true);
     setEventMsg(null);
     try {
@@ -691,7 +691,7 @@ export default function AdminPage() {
     } finally {
       setEventLoading(false);
     }
-  };
+  }, []);
 
   const loadShopPromo = async () => {
     setShopLoading(true);
@@ -1186,12 +1186,8 @@ export default function AdminPage() {
       loadUsers();
       loadEvent();
       loadShopPromo();
-      loadGamesConfig();
-      loadGameBankStats();
-      loadAllGameBanks();
-      loadGameBank("word-match");
     }
-  }, [user, authLoading, router]);
+  }, [user?.role, authLoading, router, loadEvent]);
 
   const handleDeleteTest = async (id: string) => {
     if (!confirm("Delete this test? This cannot be undone.")) return;

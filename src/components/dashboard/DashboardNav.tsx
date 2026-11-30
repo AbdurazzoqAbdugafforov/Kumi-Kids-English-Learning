@@ -23,8 +23,11 @@ export function DashboardNav() {
   const pathname = usePathname();
   const [supportUnreadCount, setSupportUnreadCount] = useState(0);
 
+  const userId = user?.id;
+  const userRole = user?.role;
+
   const loadUnreadSupport = useCallback(async () => {
-    if (!user || user.role === "admin") {
+    if (!userId || userRole === "admin") {
       setSupportUnreadCount(0);
       return;
     }
@@ -47,7 +50,7 @@ export function DashboardNav() {
     } catch {
       setSupportUnreadCount(0);
     }
-  }, [user?.id, user?.role]);
+  }, [userId, userRole]);
 
   useEffect(() => {
     void loadUnreadSupport();

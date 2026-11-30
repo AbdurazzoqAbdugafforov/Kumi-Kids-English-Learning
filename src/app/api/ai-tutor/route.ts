@@ -178,8 +178,10 @@ export async function POST(req: NextRequest) {
         ? "advanced"
         : "basic";
 
-    const body = (await req.json()) as AiRequest;
-    const { message, lessonId } = body;
+    const body = (await req.json()) as Partial<AiRequest>;
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const lessonId =
+      typeof body?.lessonId === "string" ? body.lessonId.trim() : "";
 
     if (!message || !lessonId) {
       return NextResponse.json(

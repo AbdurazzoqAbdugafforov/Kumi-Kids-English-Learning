@@ -32,6 +32,13 @@ export async function POST(req: NextRequest) {
 
     const { testId, timeSpent, answers } = parsed.data;
 
+    if (!mongoose.isValidObjectId(testId)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid testId" },
+        { status: 400 },
+      );
+    }
+
     const test = await Test.findById(testId);
     if (!test) {
       return NextResponse.json(
@@ -42,24 +49,36 @@ export async function POST(req: NextRequest) {
 
     const normalize = (value: string) => value.trim().toLowerCase();
 
-    const evaluatedAnswers = answers.map((item) => {
-      const matchedQuestion = test.questions.find(
-        (question) => question._id.toString() === item.questionId,
-      );
+    // Deduplicate answers by questionId to prevent score inflation
+    const seenQuestions = new Set<string>();
+    const evaluatedAnswers = answers
+      .filter((item) => {
+        if (!mongoose.isValidObjectId(item.questionId)) return false;
+        if (seenQuestions.has(item.questionId)) return false;
+        seenQuestions.add(item.questionId);
+        return true;
+      })
+      .map((item) => {
+        const matchedQuestion = test.questions.find(
+          (question) => question._id.toString() === item.questionId,
+        );
 
-      const correct = matchedQuestion
-        ? normalize(item.selected) === normalize(matchedQuestion.answer)
-        : false;
+        const correct = matchedQuestion
+          ? normalize(item.selected) === normalize(matchedQuestion.answer)
+          : false;
 
-      return {
-        questionId: item.questionId,
-        selected: item.selected,
-        correct,
-      };
-    });
+        return {
+          questionId: item.questionId,
+          selected: item.selected,
+          correct,
+        };
+      });
 
     const correctCount = evaluatedAnswers.filter((item) => item.correct).length;
-    const rawScore = Math.round((correctCount / test.questions.length) * 100);
+    const rawScore =
+      test.questions.length > 0
+        ? Math.round((correctCount / test.questions.length) * 100)
+        : 0;
     // Pass = score ≥ 70% → record as 100%; fail → keep raw score
     const calculatedScore = rawScore >= 70 ? 100 : rawScore;
 
@@ -89,7 +108,7 @@ export async function POST(req: NextRequest) {
     // Update user XP, level, and completed tests
     dbUser.xp += xpEarned;
     dbUser.level = calculateLevel(dbUser.xp);
-    if (!dbUser.completed_tests.includes(new mongoose.Types.ObjectId(testId))) {
+    if (!dbUser.completed_tests.some((id) => id.toString() === testId)) {
       dbUser.completed_tests.push(new mongoose.Types.ObjectId(testId));
     }
     await dbUser.save();
@@ -129,7 +148,10 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     const { searchParams } = new URL(req.url);
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const rawLimit = parseInt(searchParams.get("limit") || "20", 10);
+    const limit = Number.isNaN(rawLimit)
+      ? 20
+      : Math.max(1, Math.min(100, rawLimit));
 
     const records = await Progress.find({ userId: authUser.userId })
       .populate("testId", "title difficulty category")

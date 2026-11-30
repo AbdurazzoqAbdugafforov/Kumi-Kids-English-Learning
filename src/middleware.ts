@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken } from "@/lib/auth-edge";
+import { verifyTokenAsync } from "@/lib/auth-edge";
 
 const PUBLIC_PATHS = [
   "/login",
@@ -12,7 +12,7 @@ const PUBLIC_PATHS = [
 const ADMIN_PATHS = ["/admin", "/dashboard/admin"];
 const COOKIE_NAME = "kumi_token";
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   const isStaticAsset =
@@ -25,7 +25,7 @@ export function middleware(req: NextRequest) {
   }
 
   const token = req.cookies.get(COOKIE_NAME)?.value;
-  const user = token ? verifyToken(token) : null;
+  const user = token ? await verifyTokenAsync(token) : null;
 
   // Redirect authenticated users away from auth/public routes towards dashboard
   if (

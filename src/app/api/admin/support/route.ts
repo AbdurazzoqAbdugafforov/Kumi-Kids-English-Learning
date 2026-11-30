@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import { getUserFromRequest } from "@/lib/auth";
 import SupportMessage from "@/models/SupportMessage";
@@ -52,15 +53,21 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = await req.json();
-    const id = String(body?.id ?? "").trim();
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, message: "Invalid request body" },
+        { status: 400 },
+      );
+    }
+    const id = String(body.id ?? "").trim();
     const hasIsRead = Object.prototype.hasOwnProperty.call(body, "isRead");
     const hasReply = Object.prototype.hasOwnProperty.call(body, "reply");
-    const isRead = Boolean(body?.isRead);
-    const reply = String(body?.reply ?? "").trim();
+    const isRead = Boolean(body.isRead);
+    const reply = String(body.reply ?? "").trim();
 
-    if (!id) {
+    if (!id || !mongoose.isValidObjectId(id)) {
       return NextResponse.json(
-        { success: false, message: "Message id is required" },
+        { success: false, message: "Valid message id is required" },
         { status: 400 },
       );
     }

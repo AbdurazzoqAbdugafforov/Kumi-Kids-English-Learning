@@ -48,6 +48,27 @@ interface AuthContextValue {
 // ─── Context ──────────────────────────────────────────────────────────────────
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function normalizeAuthUser(payload: RawAuthUser | null): AuthUser | null {
+  if (!payload) return null;
+  const normalizedUser: AuthUser = {
+    id: String(payload.id ?? payload._id ?? ""),
+    name: String(payload.name ?? ""),
+    email: String(payload.email ?? ""),
+    role: payload.role === "admin" ? "admin" : "student",
+    plan: (payload.plan as "free" | "pro" | "premium" | undefined) ?? "free",
+    learningFocus: (payload.learningFocus as AuthUser["learningFocus"]) ?? "none",
+    avatar: String(payload.avatar ?? ""),
+    coins: Number(payload.coins ?? 0),
+    ownedAvatars: payload.ownedAvatars ?? [],
+    seasonalClaims: payload.seasonalClaims ?? [],
+    xp: Number(payload.xp ?? 0),
+    level: Number(payload.level ?? 1),
+    streak: Number(payload.streak ?? 0),
+    completed_tests: payload.completed_tests ?? [],
+  };
+  return normalizedUser.id ? normalizedUser : null;
+}
+
 // ─── Provider ─────────────────────────────────────────────────────────────────
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -60,34 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (res.ok) {
         const json = await res.json();
         const payload = (json.data?.user ?? null) as RawAuthUser | null;
-        if (!payload) {
-          setUser(null);
-          return;
-        }
-
-        const normalizedUser: AuthUser = {
-          id: String(payload.id ?? payload._id ?? ""),
-          name: String(payload.name ?? ""),
-          email: String(payload.email ?? ""),
-          role: payload.role === "admin" ? "admin" : "student",
-          plan: payload.plan as "free" | "pro" | "premium" | undefined,
-          learningFocus: payload.learningFocus as any,
-          avatar: String(payload.avatar ?? ""),
-          coins: Number(payload.coins ?? 0),
-          ownedAvatars: payload.ownedAvatars ?? [],
-          seasonalClaims: payload.seasonalClaims ?? [],
-          xp: Number(payload.xp ?? 0),
-          level: Number(payload.level ?? 1),
-          streak: Number(payload.streak ?? 0),
-          completed_tests: payload.completed_tests ?? [],
-        };
-
-        if (!normalizedUser.id) {
-          setUser(null);
-          return;
-        }
-
-        setUser(normalizedUser);
+        setUser(normalizeAuthUser(payload));
       } else {
         setUser(null);
       }
@@ -113,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || "Login failed");
 
-      setUser(json.data.user as AuthUser);
+      setUser(normalizeAuthUser((json.data?.user ?? null) as RawAuthUser | null));
       router.push("/dashboard");
     },
     [router],
@@ -130,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || "Registration failed");
 
-      setUser(json.data.user as AuthUser);
+      setUser(normalizeAuthUser((json.data?.user ?? null) as RawAuthUser | null));
       router.push("/dashboard");
     },
     [router],

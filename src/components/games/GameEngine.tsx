@@ -1,56 +1,91 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { KumiButton } from "@/components/ui/KumiButton";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { Trophy, Zap, AlertCircle, Headphones, Check, X } from "lucide-react";
+import { Trophy, Zap, Headphones, Check, X } from "lucide-react";
 
 interface GameEngineProps {
   gameType: "quiz" | "match" | "translate" | "listen";
   title: string;
 }
 
+interface GameQuestionItem {
+  _id?: string;
+  type?: "quiz" | "match" | "translate" | "listen";
+  question: string;
+  options: string[];
+  answer?: string;
+  audioText?: string;
+}
+
+const ITEM_FALLBACK: Record<GameEngineProps["gameType"], GameQuestionItem> = {
+  quiz: {
+    question: "What is the capital of France?",
+    options: ["London", "Paris", "Berlin", "Rome"],
+    answer: "Paris",
+  },
+  listen: {
+    question: "Listen and click what you hear",
+    options: ["Hello", "World", "Goodbye", "Please"],
+    answer: "Hello",
+    audioText: "Hello",
+  },
+  translate: {
+    question: "Translate 'Olma'",
+    options: ["Banana", "Apple", "Orange", "Pear"],
+    answer: "Apple",
+  },
+  match: {
+    question: "Match the following",
+    options: ["Cat", "Dog", "Bird", "Fish"],
+    answer: "Cat",
+  },
+};
+
 export function GameEngine({ gameType, title }: GameEngineProps) {
-  const [item, setItem] = useState<any>(null);
+  const [item, setItem] = useState<GameQuestionItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [score, setScore] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [feedback, setFeedback] = useState<"correct" | "incorrect" | null>(null);
+  const [feedback, setFeedback] = useState<"correct" | "incorrect" | null>(
+    null,
+  );
   const [answer, setAnswer] = useState("");
+  const [correctAnswer, setCorrectAnswer] = useState("");
   const [processing, setProcessing] = useState(false);
+  const nextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fallback data if DB fetch fails
-  const itemFallback = {
-    quiz: { question: "What is the capital of France?", options: ["London", "Paris", "Berlin", "Rome"], answer: "Paris" },
-    listen: { question: "Listen and click what you hear", options: ["Hello", "World", "Goodbye", "Please"], answer: "Hello" },
-    translate: { question: "Translate 'Olma'", options: ["Banana", "Apple", "Orange", "Pear"], answer: "Apple" },
-    match: { question: "Match the following", options: ["Cat", "Dog", "Bird", "Fish"], answer: "Cat" }
-  };
-
-  const loadQuestion = async () => {
+  const loadQuestion = useCallback(async () => {
     setLoading(true);
     setFeedback(null);
     setAnswer("");
+    setCorrectAnswer("");
     try {
       const res = await fetch(`/api/games/fetch?type=${gameType}`);
       if (res.ok) {
-        const data = await res.json();
+        const data = (await res.json()) as GameQuestionItem;
         setItem(data);
       } else {
-        setItem(itemFallback[gameType]);
+        setItem(ITEM_FALLBACK[gameType]);
       }
     } catch {
-      setItem(itemFallback[gameType]);
+      setItem(ITEM_FALLBACK[gameType]);
     }
     setLoading(false);
-  };
+  }, [gameType]);
 
   useEffect(() => {
     loadQuestion();
-  }, [gameType]);
+    return () => {
+      if (nextTimerRef.current) {
+        clearTimeout(nextTimerRef.current);
+        nextTimerRef.current = null;
+      }
+    };
+  }, [loadQuestion]);
 
   const speak = (text: string) => {
-    if ("speechSynthesis" in window) {
+    if (typeof window !== "undefined" && "speechSynthesis" in window && text) {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US";
       utterance.rate = 0.8;
@@ -59,30 +94,45 @@ export function GameEngine({ gameType, title }: GameEngineProps) {
   };
 
   const handleSubmit = async (selectedOpt: string) => {
-    if (processing || feedback) return;
+    if (processing || feedback || !item) return;
     setProcessing(true);
     setAnswer(selectedOpt);
 
-    const isCorrect = selectedOpt === item?.answer;
-    
-    if (isCorrect) {
-      setFeedback("correct");
-      setScore(s => s + 10);
-      setProgress(p => Math.min(p + 10, 100)); // Cap progress at 100% per session visually
-      
+    let isCorrect = false;
+    let resolvedAnswer = item.answer || "";
+
+    if (item._id) {
       try {
-        const res = await fetch("/api/games/submit", {
+        const res = await fetch("/api/games/check", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gameType, isCorrect, xpGained: 10, coinsGained: 2 })
+          body: JSON.stringify({ id: item._id, answer: selectedOpt }),
         });
-      } catch (e) {}
+        if (res.ok) {
+          const data = await res.json();
+          isCorrect = Boolean(data.correct);
+          resolvedAnswer = typeof data.answer === "string" ? data.answer : "";
+        }
+      } catch {
+        isCorrect = false;
+      }
+    } else {
+      isCorrect =
+        selectedOpt.toLowerCase().trim() ===
+        (item.answer || "").toLowerCase().trim();
+    }
 
+    setCorrectAnswer(resolvedAnswer);
+
+    if (isCorrect) {
+      setFeedback("correct");
+      setScore((s) => s + 10);
+      setProgress((p) => Math.min(p + 10, 100));
     } else {
       setFeedback("incorrect");
     }
 
-    setTimeout(() => {
+    nextTimerRef.current = setTimeout(() => {
       setProcessing(false);
       loadQuestion();
     }, 1500);
@@ -131,8 +181,8 @@ export function GameEngine({ gameType, title }: GameEngineProps) {
         <div className="text-center mb-10">
           {gameType === "listen" ? (
             <div className="flex flex-col items-center gap-4">
-              <button 
-                onClick={() => speak(item?.answer || "")}
+              <button
+                onClick={() => speak(item?.audioText || item?.answer || "")}
                 className="w-20 h-20 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center hover:bg-purple-200 transition-colors shadow-inner"
               >
                 <Headphones className="w-10 h-10" />
@@ -152,7 +202,9 @@ export function GameEngine({ gameType, title }: GameEngineProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {item?.options?.map((opt: string, i: number) => {
             const isSelected = answer === opt;
-            const isCorrectAnswer = opt === item.answer;
+            const isCorrectAnswer =
+              Boolean(correctAnswer) &&
+              opt.toLowerCase().trim() === correctAnswer.toLowerCase().trim();
 
             let btnClass = `p-5 rounded-2xl border-2 text-xl font-bold transition-all text-left group flex items-center gap-3 bg-white `;
             

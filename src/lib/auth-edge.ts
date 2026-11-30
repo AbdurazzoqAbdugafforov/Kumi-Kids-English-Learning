@@ -11,8 +11,9 @@ export interface JwtUser extends JWTPayload {
   role: "student" | "admin";
 }
 
-function getSecret() {
-  const secret = process.env.JWT_SECRET ?? "fallback_secret_change_me";
+function getSecret(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return null;
   return new TextEncoder().encode(secret);
 }
 
@@ -51,7 +52,9 @@ export function verifyToken(token: string): JwtUser | null {
  */
 export async function verifyTokenAsync(token: string): Promise<JwtUser | null> {
   try {
-    const { payload } = await jwtVerify(token, getSecret());
+    const secret = getSecret();
+    if (!secret) return null;
+    const { payload } = await jwtVerify(token, secret);
     return payload as unknown as JwtUser;
   } catch {
     return null;

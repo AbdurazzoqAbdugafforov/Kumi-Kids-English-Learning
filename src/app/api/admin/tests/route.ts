@@ -18,7 +18,6 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     const tests = await Test.find({})
-      .select("-questions.answer")
       .sort({ createdAt: -1 })
       .lean();
 

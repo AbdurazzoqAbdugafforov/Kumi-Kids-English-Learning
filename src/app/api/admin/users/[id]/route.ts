@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 import { getUserFromRequest } from "@/lib/auth";
@@ -16,14 +17,20 @@ export async function PATCH(
         { status: 403 },
       );
     }
+    if (!mongoose.isValidObjectId(params.id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid user id" },
+        { status: 400 },
+      );
+    }
     await connectDB();
     const body = await req.json();
 
-    let updateData: any = {};
-    if (body.role && ["student", "admin"].includes(body.role)) {
+    const updateData: Record<string, string> = {};
+    if (body?.role && ["student", "admin"].includes(body.role)) {
       updateData.role = body.role;
     }
-    if (body.plan && ["free", "pro", "premium"].includes(body.plan)) {
+    if (body?.plan && ["free", "pro", "premium"].includes(body.plan)) {
       updateData.plan = body.plan;
     }
 
@@ -35,6 +42,7 @@ export async function PATCH(
     }
     const updated = await User.findByIdAndUpdate(params.id, updateData, {
       new: true,
+      runValidators: true,
       select: "-password",
     }).lean();
     if (!updated) {
@@ -66,8 +74,20 @@ export async function DELETE(
         { status: 403 },
       );
     }
+    if (!mongoose.isValidObjectId(params.id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid user id" },
+        { status: 400 },
+      );
+    }
     await connectDB();
-    await User.findByIdAndDelete(params.id);
+    const deleted = await User.findByIdAndDelete(params.id);
+    if (!deleted) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
+      );
+    }
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
     console.error("[Admin Users DELETE/:id]", error);

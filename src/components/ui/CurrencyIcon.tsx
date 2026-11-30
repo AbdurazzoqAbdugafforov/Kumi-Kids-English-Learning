@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface CurrencyIconProps {
@@ -10,28 +8,14 @@ interface CurrencyIconProps {
 }
 
 export function CurrencyIcon({ size = 16, className }: CurrencyIconProps) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <span
-        aria-label="Kumi Dollar"
-        className={cn("inline-flex leading-none", className)}
-      >
-        🪙
-      </span>
-    );
-  }
-
   return (
-    <Image
-      src="/kumi-dollar.png"
-      alt="Kumi Dollar"
-      width={size}
-      height={size}
-      className={cn("inline-block rounded-sm object-cover", className)}
-      onError={() => setFailed(true)}
-      unoptimized
-    />
+    <span
+      role="img"
+      aria-label="Kumi Dollar"
+      style={{ fontSize: `${size}px`, lineHeight: 1 }}
+      className={cn("inline-flex items-center justify-center leading-none", className)}
+    >
+      🪙
+    </span>
   );
 }

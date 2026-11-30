@@ -49,7 +49,7 @@ export default function ModernSidebar({
   );
 
   const avatarSrc =
-    resolveAvatar(user.avatar ?? "") ?? avatarUrl(user.name ?? "Kid");
+    resolveAvatar(user.avatar ?? "") ?? avatarUrl("Penguin");
 
   const bubbleColors = [
     "bg-kumi-blue/20 text-kumi-blue",

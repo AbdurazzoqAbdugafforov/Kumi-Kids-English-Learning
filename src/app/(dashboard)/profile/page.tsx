@@ -215,7 +215,7 @@ export default function ProfileePage() {
   const xpLeft = Math.max(needed - current, 0);
   const previewAvatar =
     resolveAvatar(editing ? normalizedDraftAvatar : normalizedCurrentAvatar) ??
-    avatarUrl((editing ? trimmedDraftName : user.name) || user.name);
+    avatarUrl("Penguin");
 
   const stats = [
     {
@@ -528,6 +528,12 @@ export default function ProfileePage() {
           </button>
         </div>
 
+        {passwordSuccess && (
+          <p className="text-[#58CC02] font-bold text-sm bg-[#58CC02]/10 p-3 rounded-xl border-2 border-[#58CC02]/20 mb-4 max-w-sm">
+            {passwordSuccess}
+          </p>
+        )}
+
         {showPasswordForm && (
           <div className="space-y-4 max-w-sm">
             <div>
@@ -569,11 +575,6 @@ export default function ProfileePage() {
             {passwordError && (
               <p className="text-[#FF4B4B] font-bold text-sm bg-[#FF4B4B]/10 p-3 rounded-xl border-2 border-[#FF4B4B]/20">
                 {passwordError}
-              </p>
-            )}
-            {passwordSuccess && (
-              <p className="text-[#58CC02] font-bold text-sm bg-[#58CC02]/10 p-3 rounded-xl border-2 border-[#58CC02]/20">
-                {passwordSuccess}
               </p>
             )}
 

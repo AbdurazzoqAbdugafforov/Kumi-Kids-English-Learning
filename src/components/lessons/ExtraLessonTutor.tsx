@@ -170,35 +170,37 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     addStudentMessage(selectedOption);
 
     if (isCorrect) {
-      setScore((prev) => prev + 1);
+      const nextScore = score + 1;
+      setScore(nextScore);
       addAIMessage(randomFrom(AI_CORRECT));
-      setTimeout(() => goNextQuestion(), 900);
+      setTimeout(() => goNextQuestion(nextScore), 900);
     } else {
       if (attempt === "idle") {
-        // First wrong attempt в†’ hint
+        // First wrong attempt -> hint
         const hint = currentQuestion.answer;
-        const hintMsg = `${randomFrom(AI_HINT)}To'g'ri javob "${hint}" bilan boshlanadi.`;
-        setHintText(hint.charAt(0));
+        const firstLetter = hint.charAt(0);
+        const hintMsg = `${randomFrom(AI_HINT)}To'g'ri javob "${firstLetter}" harfi bilan boshlanadi.`;
+        setHintText(firstLetter);
         setAttempt("wrong-once");
         setSelectedOption("");
         addAIMessage(hintMsg);
       } else {
-        // Second wrong attempt в†’ reveal answer
+        // Second wrong attempt -> reveal answer
         setAttempt("revealed");
         const revealMsg = `${randomFrom(AI_REVEAL)}"${currentQuestion.answer}"`;
         addAIMessage(revealMsg);
-        setTimeout(() => goNextQuestion(), 1500);
+        setTimeout(() => goNextQuestion(score), 1500);
       }
     }
   };
 
-  const goNextQuestion = () => {
+  const goNextQuestion = (currentScore: number) => {
     const next = questionIndex + 1;
     setSelectedOption("");
     setAttempt("idle");
     setHintText("");
     if (next >= totalQuestions) {
-      finishQuiz();
+      finishQuiz(currentScore);
       return;
     }
     setQuestionIndex(next);
@@ -207,15 +209,15 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     );
   };
 
-  const finishQuiz = () => {
+  const finishQuiz = (finalScore: number) => {
     setStage("result");
-    const percentage = Math.round((score / totalQuestions) * 100);
+    const percentage = Math.round((finalScore / totalQuestions) * 100);
     const passed = percentage === 100; // must get ALL correct to unlock next lesson
 
     if (passed) {
       addAIMessage(randomFrom(AI_RESULT_PASS));
       addAIMessage(
-        `Natijangiz: ${score}/${totalQuestions} (${percentage}%) вЂ” 100%! Keyingi lesson ochildi! вњ…`,
+        `Natijangiz: ${finalScore}/${totalQuestions} (${percentage}%) — 100%! Keyingi lesson ochildi! ✅`,
       );
       // Save pass to localStorage
       if (typeof window !== "undefined") {
@@ -224,7 +226,7 @@ export default function ExtraLessonTutor({ lesson, onPass, onRetry }: Props) {
     } else {
       addAIMessage(randomFrom(AI_RESULT_FAIL));
       addAIMessage(
-        `Natijangiz: ${score}/${totalQuestions} (${percentage}%) вЂ” Keyingi lesson uchun 100% kerak. Qayta urinib ko'ring!`,
+        `Natijangiz: ${finalScore}/${totalQuestions} (${percentage}%) — Keyingi lesson uchun 100% kerak. Qayta urinib ko'ring!`,
       );
     }
   };

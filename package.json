@@ -9,8 +9,7 @@
     "lint": "next lint",
     "seed": "tsx src/scripts/seed.ts",
     "reset:users": "tsx src/scripts/reset-users-progress.ts",
-    "seed:games": "tsx src/scripts/seed-games.ts",
-    "delete:games": "tsx src/scripts/delete-games.ts"
+    "seed:games": "tsx src/scripts/seed-games.ts"
   },
   "dependencies": {
     "@stripe/stripe-js": "^9.2.0",

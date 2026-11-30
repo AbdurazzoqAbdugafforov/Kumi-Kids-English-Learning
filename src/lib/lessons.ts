@@ -3121,10 +3121,11 @@ export function getUnlockedLessonDayByLevel(level: number): number {
 export function getCurrentPlanDay(startDateIso: string | null): number | null {
   if (!startDateIso) return null;
   const start = new Date(startDateIso);
+  if (Number.isNaN(start.getTime())) return null;
   const now = new Date();
   const diffMs = now.getTime() - start.getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   const day = diffDays + 1;
-  if (day < 1 || day > 30) return null;
+  if (!Number.isFinite(day) || day < 1 || day > 30) return null;
   return day;
 }

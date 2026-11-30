@@ -18,7 +18,10 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z
+    .string()
+    .email("Invalid email address")
+    .transform((value) => value.trim().toLowerCase()),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -54,7 +57,7 @@ export const createTestSchema = z.object({
   difficulty: z.enum(["easy", "medium", "hard"]),
   category: z.string().min(1, "Category is required"),
   questions: z.array(questionSchema).min(1, "At least 1 question required"),
-  timeLimit: z.number().int().positive().default(300), // seconds
+  timeLimit: z.number().int().min(30, "Time limit must be at least 30 seconds").default(300), // seconds
   isPublished: z.boolean().default(false),
 });
 

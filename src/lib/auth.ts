@@ -3,14 +3,17 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 
-const JWT_SECRET = process.env.JWT_SECRET as string;
 const JWT_EXPIRES = process.env.JWT_EXPIRES_IN || "7d";
 const COOKIE_NAME = "kumi_token";
 
-if (!JWT_SECRET) {
-  throw new Error(
-    "Please define the JWT_SECRET environment variable in .env.local",
-  );
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error(
+      "Please define the JWT_SECRET environment variable in .env.local",
+    );
+  }
+  return secret;
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -36,14 +39,14 @@ export async function comparePassword(
 
 // ─── Token helpers ─────────────────────────────────────────────────────────────
 export function signToken(payload: Omit<JWTPayload, "iat" | "exp">): string {
-  return jwt.sign(payload, JWT_SECRET, {
+  return jwt.sign(payload, getJwtSecret(), {
     expiresIn: JWT_EXPIRES,
   } as jwt.SignOptions);
 }
 
 export function verifyToken(token: string): JWTPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload;
+    return jwt.verify(token, getJwtSecret()) as JWTPayload;
   } catch {
     return null;
   }

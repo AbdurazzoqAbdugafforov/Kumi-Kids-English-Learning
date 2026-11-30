@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Inbox,
   RefreshCw,
@@ -61,7 +61,7 @@ export default function AdminSupportPage() {
   const [replyDraft, setReplyDraft] = useState("");
   const [info, setInfo] = useState("");
 
-  const loadMessages = async () => {
+  const loadMessages = useCallback(async () => {
     setError("");
     setLoading(true);
     try {
@@ -88,11 +88,11 @@ export default function AdminSupportPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [sortBy]);
 
   useEffect(() => {
     loadMessages();
-  }, [sortBy]);
+  }, [loadMessages]);
 
   const unreadCount = useMemo(
     () => messages.filter((message) => !message.isRead).length,

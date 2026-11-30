@@ -266,16 +266,30 @@ export default function AvatarShopPage() {
               </div>
             </div>
             <div className="ml-auto">
-              <KumiButton
-                variant="primary"
-                loading={busyId === data.featured.id + "buy"}
-                disabled={data.user.coins < data.featured.discountedPrice}
-                onClick={() => mutate("buy", data.featured!.id)}
-              >
-                {data.user.coins >= data.featured.discountedPrice
-                  ? `Buy for ${data.featured.discountedPrice} Kumi Dollar`
-                  : "Not enough Kumi Dollar"}
-              </KumiButton>
+              {data.user.avatar === data.featured.id ? (
+                <KumiButton variant="secondary" disabled>
+                  Equipped
+                </KumiButton>
+              ) : ownedSet.has(data.featured.id) ? (
+                <KumiButton
+                  variant="secondary"
+                  loading={busyId === data.featured.id + "equip"}
+                  onClick={() => mutate("equip", data.featured!.id)}
+                >
+                  Equip
+                </KumiButton>
+              ) : (
+                <KumiButton
+                  variant="primary"
+                  loading={busyId === data.featured.id + "buy"}
+                  disabled={data.user.coins < data.featured.discountedPrice}
+                  onClick={() => mutate("buy", data.featured!.id)}
+                >
+                  {data.user.coins >= data.featured.discountedPrice
+                    ? `Buy for ${data.featured.discountedPrice} Kumi Dollar`
+                    : "Not enough Kumi Dollar"}
+                </KumiButton>
+              )}
             </div>
           </div>
         </KumiCard>
@@ -444,10 +458,21 @@ export default function AvatarShopPage() {
                   <KumiButton
                     variant="primary"
                     fullWidth
+                    disabled={
+                      data.user.coins <
+                      (data.featured?.id === previewItem.id
+                        ? data.featured.discountedPrice
+                        : previewItem.price)
+                    }
                     loading={busyId === previewItem.id + "buy"}
                     onClick={() => mutate("buy", previewItem.id)}
                   >
-                    Buy
+                    {data.user.coins >=
+                    (data.featured?.id === previewItem.id
+                      ? data.featured.discountedPrice
+                      : previewItem.price)
+                      ? "Buy"
+                      : "Not enough"}
                   </KumiButton>
                 ) : data.user.avatar !== previewItem.id ? (
                   <KumiButton

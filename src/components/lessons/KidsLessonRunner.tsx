@@ -47,8 +47,13 @@ export default function KidsLessonRunner({ lesson }: { lesson: LessonData }) {
   const [vocabIndex, setVocabIndex] = useState(0);
   const [quizScore, setQuizScore] = useState(0);
   const [quizIndex, setQuizIndex] = useState(0);
+  const [quizLocked, setQuizLocked] = useState(false);
+  const [gameError, setGameError] = useState<string | null>(null);
 
-  const nextStep = (step: typeof currentStep) => setCurrentStep(step);
+  const nextStep = (step: typeof currentStep) => {
+    setGameError(null);
+    setCurrentStep(step);
+  };
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 flex flex-col min-h-[85vh] justify-center relative">
@@ -237,12 +242,24 @@ export default function KidsLessonRunner({ lesson }: { lesson: LessonData }) {
              <div className="absolute -bottom-4 bg-white px-4 py-1 rounded-full text-orange-500 font-bold border-2 border-orange-200">Drop Here 👇</div>
           </div>
 
+          {gameError && (
+            <p className="mb-4 text-lg font-extrabold text-rose-500">
+              {gameError}
+            </p>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {lesson.steps.games.game1.options.map((opt, i) => (
               <button
                 key={i}
                 className="bg-white hover:bg-orange-50 hover:scale-105 h-32 md:h-40 text-4xl font-black rounded-3xl border-[6px] border-orange-300 shadow-[0_8px_0_#fdba74] active:shadow-none active:translate-y-2 transition-all flex items-center justify-center p-4 text-gray-800"
-                onClick={() => nextStep("game2")}
+                onClick={() => {
+                  const target = lesson.steps.games.game1.target.toLowerCase();
+                  if (opt.toLowerCase().includes(target) || target.includes(opt.toLowerCase())) {
+                    nextStep("game2");
+                  } else {
+                    setGameError("Qayta urinib ko'ring! 😊");
+                  }
+                }}
               >
                 {opt}
               </button>
@@ -262,12 +279,24 @@ export default function KidsLessonRunner({ lesson }: { lesson: LessonData }) {
             <p className="text-3xl font-black text-sky-800">{lesson.steps.games.game2.instruction}</p>
           </div>
 
+          {gameError && (
+            <p className="mb-4 text-lg font-extrabold text-rose-500">
+              {gameError}
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {lesson.steps.games.game2.options.map((opt, i) => (
               <button
                 key={i}
                 className="bg-white group relative hover:scale-105 h-48 md:h-56 rounded-[2rem] border-[6px] border-blue-300 shadow-[0_10px_0_#93c5fd] active:shadow-none active:translate-y-2 transition-all flex flex-col items-center justify-center p-6 text-gray-800"
-                onClick={() => nextStep("speaking")}
+                onClick={() => {
+                  const correct = lesson.steps.games.game2.correct.toLowerCase();
+                  if (opt.toLowerCase().includes(correct) || correct.includes(opt.toLowerCase())) {
+                    nextStep("speaking");
+                  } else {
+                    setGameError("Qayta urinib ko'ring! 😊");
+                  }
+                }}
               >
                 {/* Splitting the emoji and text assuming the format is "🍎 Apple" */}
                 {opt.includes(" ") ? (
@@ -356,15 +385,22 @@ export default function KidsLessonRunner({ lesson }: { lesson: LessonData }) {
               {lesson.steps.quiz[quizIndex].options.map((opt, i) => (
                 <button
                   key={i}
-                  className="bg-indigo-50 hover:bg-indigo-100 h-24 md:h-32 rounded-2xl border-4 text-2xl font-bold border-indigo-200 text-indigo-900 shadow-[0_6px_0_#c7d2fe] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center p-4 hover:scale-105"
+                  disabled={quizLocked}
+                  className="bg-indigo-50 hover:bg-indigo-100 disabled:opacity-60 h-24 md:h-32 rounded-2xl border-4 text-2xl font-bold border-indigo-200 text-indigo-900 shadow-[0_6px_0_#c7d2fe] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center p-4 hover:scale-105"
                   onClick={() => {
+                    if (quizLocked) return;
+                    setQuizLocked(true);
                     const isCorrect = opt === lesson.steps.quiz[quizIndex].answer;
                     if (isCorrect) setQuizScore((s) => s + 1);
-                    
+
                     setTimeout(() => {
-                        if (quizIndex < lesson.steps.quiz.length - 1) setQuizIndex((i) => i + 1);
-                        else nextStep("reward");
-                    }, 400); // Tiny visual delay feeling
+                      if (quizIndex < lesson.steps.quiz.length - 1) {
+                        setQuizIndex((idx) => idx + 1);
+                      } else {
+                        nextStep("reward");
+                      }
+                      setQuizLocked(false);
+                    }, 400);
                   }}
                 >
                   {opt}
