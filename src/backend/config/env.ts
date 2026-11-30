@@ -37,10 +37,6 @@ export const backendEnv = {
     );
   },
 
-  get allowMockUpgrade(): boolean {
-    return process.env.ALLOW_MOCK_UPGRADE === "true";
-  },
-
   get isProduction(): boolean {
     return process.env.NODE_ENV === "production";
   },

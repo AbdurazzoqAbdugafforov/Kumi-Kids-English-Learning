@@ -10,7 +10,7 @@ interface GameEngineProps {
 }
 
 interface GameQuestionItem {
-  _id?: string;
+  _id: string;
   type?: "quiz" | "match" | "translate" | "listen";
   question: string;
   options: string[];
@@ -18,33 +18,10 @@ interface GameQuestionItem {
   audioText?: string;
 }
 
-const ITEM_FALLBACK: Record<GameEngineProps["gameType"], GameQuestionItem> = {
-  quiz: {
-    question: "What is the capital of France?",
-    options: ["London", "Paris", "Berlin", "Rome"],
-    answer: "Paris",
-  },
-  listen: {
-    question: "Listen and click what you hear",
-    options: ["Hello", "World", "Goodbye", "Please"],
-    answer: "Hello",
-    audioText: "Hello",
-  },
-  translate: {
-    question: "Translate 'Olma'",
-    options: ["Banana", "Apple", "Orange", "Pear"],
-    answer: "Apple",
-  },
-  match: {
-    question: "Match the following",
-    options: ["Cat", "Dog", "Bird", "Fish"],
-    answer: "Cat",
-  },
-};
-
 export function GameEngine({ gameType, title }: GameEngineProps) {
   const [item, setItem] = useState<GameQuestionItem | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [progress, setProgress] = useState(0);
   const [feedback, setFeedback] = useState<"correct" | "incorrect" | null>(
@@ -57,6 +34,7 @@ export function GameEngine({ gameType, title }: GameEngineProps) {
 
   const loadQuestion = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     setFeedback(null);
     setAnswer("");
     setCorrectAnswer("");
@@ -66,10 +44,16 @@ export function GameEngine({ gameType, title }: GameEngineProps) {
         const data = (await res.json()) as GameQuestionItem;
         setItem(data);
       } else {
-        setItem(ITEM_FALLBACK[gameType]);
+        const data = await res.json().catch(() => ({}));
+        setItem(null);
+        setLoadError(
+          data.error ||
+            "Hozircha bu o'yin uchun savollar bazada yo'q. Admin paneldan qo'shing.",
+        );
       }
     } catch {
-      setItem(ITEM_FALLBACK[gameType]);
+      setItem(null);
+      setLoadError("Server bilan bog'lanishda xatolik yuz berdi.");
     }
     setLoading(false);
   }, [gameType]);
@@ -143,6 +127,22 @@ export function GameEngine({ gameType, title }: GameEngineProps) {
       <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl shadow-sm border-2 border-slate-200 min-h-[400px]">
         <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mb-4" />
         <p className="text-slate-500 font-bold">Yuklanmoqda...</p>
+      </div>
+    );
+  }
+
+  if (!item) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl shadow-sm border-2 border-slate-200 min-h-[400px] text-center space-y-4">
+        <p className="text-slate-700 font-extrabold text-lg">
+          {loadError || "Savollar topilmadi."}
+        </p>
+        <button
+          onClick={() => loadQuestion()}
+          className="px-5 py-2.5 rounded-2xl bg-indigo-500 text-white font-bold hover:bg-indigo-600 transition-colors"
+        >
+          Qayta urinish
+        </button>
       </div>
     );
   }
