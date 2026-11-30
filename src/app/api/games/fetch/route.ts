@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/backend/db/mongoose";
 import { GameItem } from "@/backend/models/GameItem";
