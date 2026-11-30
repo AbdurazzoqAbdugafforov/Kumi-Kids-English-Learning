@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyEdgeToken } from "@/core/auth/edge-jwt";
+import { COOKIE_NAME } from "@/shared/constants/auth";
 
 const PUBLIC_PATHS = [
   "/login",
@@ -10,7 +11,6 @@ const PUBLIC_PATHS = [
   "/manifest.webmanifest",
 ];
 const ADMIN_PATHS = ["/admin", "/dashboard/admin"];
-const COOKIE_NAME = "kumi_token";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

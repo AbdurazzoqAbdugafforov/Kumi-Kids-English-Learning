@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { OAUTH_STATE_COOKIE } from "@/shared/constants/auth";
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
 
   const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
   const response = NextResponse.redirect(authUrl);
-  response.cookies.set("kumi_oauth_state", state, {
+  response.cookies.set(OAUTH_STATE_COOKIE, state, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

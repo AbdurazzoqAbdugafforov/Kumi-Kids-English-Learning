@@ -3,21 +3,12 @@
 import { KumiButton } from "@/components/ui/KumiButton";
 import { cn } from "@/lib/utils";
 import { Check, Crown, Star } from "lucide-react";
+import {
+  SUBSCRIPTION_TIERS,
+  type SubscriptionTierConfig,
+} from "@/frontend/config/plans";
 
-type TierName = "Free" | "Pro" | "Premium";
-
-type TierBase = {
-  name: TierName;
-  price: string;
-  priceAnnotation: string;
-  subtitle: string;
-  features: string[];
-  badge: string;
-  main?: boolean;
-};
-
-type Tier = TierBase & {
-  name: "Free" | "Pro" | "Premium";
+type Tier = SubscriptionTierConfig & {
   cta: string;
   disabled: boolean;
   onUpgrade?: () => void;
@@ -25,54 +16,7 @@ type Tier = TierBase & {
   current?: boolean;
 };
 
-const tiers: TierBase[] = [
-  {
-    name: "Free",
-    price: "$0",
-    priceAnnotation: "forever",
-    subtitle: "Best for unupgraded students who are just starting",
-    badge: "Starter",
-    features: [
-      "3 lessons per day",
-      "Basic AI tutor",
-      "Starter avatar pack",
-      "Daily streak rewards",
-      "Community support",
-    ],
-  },
-  {
-    name: "Pro",
-    price: "$5",
-    priceAnnotation: "per month",
-    subtitle: "For focused learners who want faster progress",
-    badge: "Most Popular",
-    features: [
-      "10 lessons per day",
-      "Advanced AI tutor",
-      "Voice practice mode",
-      "120+ avatar collection",
-      "Detailed progress analytics",
-      "Ad-free learning",
-    ],
-  },
-  {
-    name: "Premium",
-    price: "$9",
-    priceAnnotation: "per month",
-    subtitle: "For full power learning with all premium tools",
-    badge: "All Access",
-    features: [
-      "Unlimited lessons",
-      "Premium AI coach",
-      "Smart speaking feedback",
-      "All avatars + premium drops",
-      "Priority support",
-      "Early access to new games",
-      "Family progress report",
-    ],
-    main: true,
-  },
-];
+const tiers = SUBSCRIPTION_TIERS;
 
 type TierCardProps = { tier: Tier; currentPlan: string };
 

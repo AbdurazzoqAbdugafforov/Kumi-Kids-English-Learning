@@ -3,12 +3,13 @@ import connectDB from "@/core/db/mongoose";
 import User from "@/models/User";
 import { signToken, hashPassword, attachAuthCookie } from "@/lib/auth";
 import { avatarUrl } from "@/lib/avatar";
-import { computeUpdatedStreak } from "@/core/auth/streak";
+import { computeUpdatedStreak } from "@/backend/auth";
+import { OAUTH_STATE_COOKIE, isAllowedEmail } from "@/shared/constants/auth";
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
-  const storedState = req.cookies.get("kumi_oauth_state")?.value;
+  const storedState = req.cookies.get(OAUTH_STATE_COOKIE)?.value;
   const baseUrl = req.nextUrl.origin;
 
   if (!code) {
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
     }
 
     const normalizedEmail = String(profileData.email).trim().toLowerCase();
-    if (!normalizedEmail.endsWith("@gmail.com")) {
+    if (!isAllowedEmail(normalizedEmail)) {
       return NextResponse.redirect(`${baseUrl}/login?error=Only_Gmail_Allowed`);
     }
 
@@ -94,7 +95,7 @@ export async function GET(req: NextRequest) {
 
     const response = NextResponse.redirect(`${baseUrl}/dashboard`);
     attachAuthCookie(response, token);
-    response.cookies.set("kumi_oauth_state", "", { maxAge: 0, path: "/" });
+    response.cookies.set(OAUTH_STATE_COOKIE, "", { maxAge: 0, path: "/" });
     return response;
   } catch (error) {
     console.error("[Google Auth Callback Error]", error);

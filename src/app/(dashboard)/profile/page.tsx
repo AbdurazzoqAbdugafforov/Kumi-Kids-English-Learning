@@ -24,6 +24,7 @@ import { KumiButton } from "@/components/ui/KumiButton";
 import { XPBar } from "@/components/ui/XPBar";
 import { cn, xpProgress } from "@/lib/utils";
 import { SubscriptionTiers } from "@/components/dashboard/SubscriptionTiers";
+import { frontendConfig } from "@/frontend/config/site";
 import {
   FREE_AVATAR_SEEDS,
   PREMIUM_AVATAR_IDS,
@@ -185,7 +186,7 @@ export default function ProfileePage() {
     setIsRedirecting(true);
     setUpgradeError("");
     try {
-      const telegramUsername = "Abu_1232";
+      const telegramUsername = frontendConfig.supportTelegramUsername;
       const message = encodeURIComponent(
         `Assalomu alaykum, men ${plan.toUpperCase()} plan sotib olmoqchiman.`,
       );

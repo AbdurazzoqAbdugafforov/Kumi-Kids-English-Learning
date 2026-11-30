@@ -16,16 +16,31 @@ export const AVATAR_SHOP_ITEMS = [
   { id: "MoonOwl", name: "Moon Owl", price: 190, rarity: "Rare" },
 ] as const;
 
-// Featured avatar promotion
+function daysFromNowIso(days: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
+function startOfTodayIso(): string {
+  const d = new Date();
+  d.setUTCHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+// Dynamic default featured avatar promotion (used only when no DB promo is configured)
 export const FEATURED_AVATAR = {
   id: "NinjaFox",
-  discountPercent: 30, // percent off
-  endsAt: "2026-04-10T23:59:59.000Z",
+  discountPercent: 30,
+  get endsAt(): string {
+    return daysFromNowIso(7);
+  },
 };
 
+// Dynamic default seasonal event (used only when no DB event exists yet)
 export const SEASONAL_EVENT = {
-  id: "spring-2026",
-  title: "Spring XP Festival",
+  id: "kumi-weekly-festival",
+  title: "Kumi XP Festival",
   rewardXp: 120,
   rewardCoins: 150,
   mission: "Complete 3 tests this week and keep average score at least 60%.",
@@ -33,8 +48,12 @@ export const SEASONAL_EVENT = {
     weeklySessions: 3,
     minAverageScore: 60,
   },
-  startsAt: "2026-04-01T07:00:00.000Z",
-  endsAt: "2026-04-15T23:59:59.000Z",
-} as const;
+  get startsAt(): string {
+    return startOfTodayIso();
+  },
+  get endsAt(): string {
+    return daysFromNowIso(14);
+  },
+};
 
 export type AvatarShopItem = (typeof AVATAR_SHOP_ITEMS)[number];

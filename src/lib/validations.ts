@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from "@/shared/constants/auth";
 
 // ─── Auth ──────────────────────────────────────────────────────────────────────
 export const registerSchema = z.object({
@@ -7,8 +8,11 @@ export const registerSchema = z.object({
     .string()
     .email("Invalid email address")
     .transform((value) => value.trim().toLowerCase())
-    .refine((value) => value.endsWith("@gmail.com"), {
-      message: "Only Gmail addresses are allowed",
+    .refine((value) => isAllowedEmail(value), {
+      message:
+        ALLOWED_EMAIL_DOMAIN === "@gmail.com"
+          ? "Only Gmail addresses are allowed"
+          : `Email must end with ${ALLOWED_EMAIL_DOMAIN}`,
     }),
   password: z
     .string()

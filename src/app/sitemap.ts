@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
 
 // Revalidate daily so search engines get fresh lastModified timestamps
 export const revalidate = 60 * 60 * 24;
 
 const PUBLIC_PATHS: string[] = ["/", "/login", "/register"];
-const BASE_URL = "https://kumi-kids.uz";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = getSiteUrl().origin;
   const lastModified = new Date();
 
   return PUBLIC_PATHS.map((path) => ({
-    url: `${BASE_URL}${path}`,
+    url: `${baseUrl}${path}`,
     lastModified,
     changeFrequency: path === "/" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : 0.5,

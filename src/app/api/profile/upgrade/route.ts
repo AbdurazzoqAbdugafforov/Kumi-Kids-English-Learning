@@ -1,43 +1,53 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getUserFromRequest } from "@/lib/auth";
-import connectDB from "@/lib/db";
-import User from "@/models/User";
+import { NextRequest } from "next/server";
+import connectDB from "@/backend/db/mongoose";
+import { User } from "@/backend/models";
+import { backendEnv } from "@/backend/config/env";
+import {
+  apiError,
+  apiSuccess,
+  handleApiError,
+  requireAuth,
+} from "@/backend/http/api-response";
 
 export async function POST(req: NextRequest) {
   try {
-    const { plan } = await req.json();
-    const payload = getUserFromRequest(req);
-    if (!payload) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!["pro", "premium"].includes(plan)) {
-      return NextResponse.json({ message: "Invalid plan" }, { status: 400 });
-    }
-
-    await connectDB();
-    const user = await User.findById(payload.userId);
-    if (!user) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
-
-    if (user.plan === plan || (user.plan === "premium" && plan === "pro")) {
-      return NextResponse.json(
-        { message: `You are already on the ${user.plan.toUpperCase()} plan` },
-        { status: 400 },
+    if (!backendEnv.allowMockUpgrade) {
+      return apiError(
+        "Direct plan upgrade is disabled. Please complete payment via checkout or contact support.",
+        403,
       );
     }
 
-    // Mock logic: directly upgrade
+    const auth = requireAuth(req);
+    if (auth.error) return auth.error;
+
+    const { plan } = await req.json();
+    if (!["pro", "premium"].includes(plan)) {
+      return apiError("Invalid plan", 400);
+    }
+
+    await connectDB();
+    const user = await User.findById(auth.user.userId);
+    if (!user) {
+      return apiError("User not found", 404);
+    }
+
+    if (user.plan === plan || (user.plan === "premium" && plan === "pro")) {
+      return apiError(
+        `You are already on the ${user.plan.toUpperCase()} plan`,
+        400,
+      );
+    }
+
     user.plan = plan;
     await user.save();
 
-    return NextResponse.json({
-      success: true,
-      message: `Successfully upgraded to ${plan.toUpperCase()}!`,
-    });
-  } catch (error: any) {
-    console.error("[Profile Upgrade]", error);
-    return NextResponse.json({ message: error.message }, { status: 500 });
+    return apiSuccess(
+      { plan },
+      200,
+      `Successfully upgraded to ${plan.toUpperCase()}!`,
+    );
+  } catch (error) {
+    return handleApiError("Profile Upgrade", error);
   }
 }

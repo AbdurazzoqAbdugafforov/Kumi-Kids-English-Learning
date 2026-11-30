@@ -9,7 +9,8 @@ import {
   apiError,
   apiSuccess,
   handleApiError,
-} from "@/core/http/api-response";
+} from "@/backend/http/api-response";
+import { isAllowedEmail, ALLOWED_EMAIL_DOMAIN } from "@/shared/constants/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,8 +25,13 @@ export async function POST(req: NextRequest) {
     const { name, email, password } = parsed.data;
     const normalizedEmail = email.trim().toLowerCase();
 
-    if (!normalizedEmail.endsWith("@gmail.com")) {
-      return apiError("Only Gmail addresses are allowed", 400);
+    if (!isAllowedEmail(normalizedEmail)) {
+      return apiError(
+        ALLOWED_EMAIL_DOMAIN === "@gmail.com"
+          ? "Only Gmail addresses are allowed"
+          : `Email must end with ${ALLOWED_EMAIL_DOMAIN}`,
+        400,
+      );
     }
 
     const existing = await User.findOne({ email: normalizedEmail }).lean();
