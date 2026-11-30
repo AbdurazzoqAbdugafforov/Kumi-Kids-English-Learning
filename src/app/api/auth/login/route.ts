@@ -100,8 +100,31 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("[Login]", error);
+    const err = error as { name?: string; message?: string };
+    if (err?.message?.includes("MONGODB_URI")) {
+      return NextResponse.json(
+        { success: false, message: "Server database configuration is missing (MONGODB_URI)" },
+        { status: 500 },
+      );
+    }
+    if (err?.message?.includes("JWT_SECRET")) {
+      return NextResponse.json(
+        { success: false, message: "Server auth configuration is missing (JWT_SECRET)" },
+        { status: 500 },
+      );
+    }
+    if (
+      err?.name === "MongooseServerSelectionError" ||
+      err?.name === "MongoNetworkError" ||
+      err?.name === "MongoServerError"
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Database connection failed. Check MONGODB_URI and MongoDB Atlas Network Access." },
+        { status: 500 },
+      );
+    }
     return NextResponse.json(
       { success: false, message: "Internal server error" },
       { status: 500 },

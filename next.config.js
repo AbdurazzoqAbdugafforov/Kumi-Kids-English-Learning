@@ -22,7 +22,10 @@ const nextConfig = {
     optimizePackageImports: ["lucide-react", "recharts"],
   },
   compiler: {
-    removeConsole: process.env.NODE_ENV === "production",
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? { exclude: ["error", "warn"] }
+        : false,
   },
   async headers() {
     return [
